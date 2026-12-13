@@ -1,4 +1,5 @@
 import { btn, icon, db, ui, save, toast, $, esc, dialog, closeDialog, redraw } from './ui.js'
+import { playLaugh, stopLaugh, laughLevel } from './audio.js'
 import { openAvatar } from './avatar.js'
 import { avatarTracks, isAvatarTrack, lines } from './lines.js'
 let actor,
@@ -37,6 +38,7 @@ function unavailable(audio) {
   toast('Voice is unavailable. You can keep playing with the sound off.')
 }
 function play() {
+  stopLaugh()
   stop()
   if (current === -1 || !db.settings.voice) return
   // Refresh only the two replaced clips in returning visitors' browser caches.
@@ -77,7 +79,10 @@ function pause(stopNow) {
     audio.play().catch(() => unavailable(audio))
   }
 }
-window.addEventListener('pagehide', stop)
+window.addEventListener('pagehide', () => {
+  stopLaugh()
+  stop()
+})
 document.addEventListener('visibilitychange', () => pause(document.hidden || ui.paused))
 ui.pauseHost = pause
 ui.cheer = () => actor?.act('cheer')
@@ -102,6 +107,7 @@ function homeHost() {
 function chooseHost() {
   const looks = db.avatars
   const choose = (name) => {
+    stopLaugh()
     db.homeAvatar = name
     closeDialog()
     save()
@@ -130,6 +136,30 @@ function chooseHost() {
     })
     .catch(() => toast('Portraits are unavailable. Choose a name to switch hosts.'))
 }
+// A first tap can arrive before the 3D module finishes loading.
+function stageAction(action, level) {
+  if (actor) return actor.act(action, level)
+  const slot = $('#hostSocket')
+  model?.then(() => {
+    if (slot?.isConnected) actor?.act(action, level)
+  })
+}
+let nextGiggle = 0
+function laugh() {
+  if (!db.settings.effects || !db.settings.sv) {
+    stageAction('laugh')
+    toast('To hear the laugh, turn up Sound effects in the speaker menu.')
+    return
+  }
+  if (playing) stop()
+  const name = homeHost() ? ['giggle', 'chuckle'][nextGiggle++ % 2] : 'laughrina'
+  playLaugh(name, () => toast('The laugh didn’t play. Tap Make me laugh to try again.'))
+  stageAction('laugh', laughLevel)
+}
+function dance() {
+  stopLaugh()
+  stageAction('dance')
+}
 export function welcome() {
   const guest = homeHost()
   const name = guest ? esc(guest.name) : 'Laughrina'
@@ -139,7 +169,7 @@ export function welcome() {
  <p class="greet">${guest ? `It’s your show, <bdi>${name}</bdi>!` : 'Hi, I’m Laughrina!'}</p>
  <h1>Choose your <em>world!</em></h1>
  <p class="motto">Less fighting. More laughing. One giggle at a time.</p>
- <div class="show-controls">${speakButton()}${btn('Dance!', () => actor?.act('dance'), 'Music', 'compact dance')}${btn('Make me laugh', () => actor?.act('laugh'), 'Smile', 'compact laugh')}${btn('Change host', chooseHost, 'ArrowLeftRight', 'compact host-switch', 'aria-haspopup="dialog"')}</div>
+ <div class="show-controls">${speakButton()}${btn('Dance!', dance, 'Music', 'compact dance')}${btn('Make me laugh', laugh, 'Smile', 'compact laugh', 'data-own-sound')}${btn('Change host', chooseHost, 'ArrowLeftRight', 'compact host-switch', 'aria-haspopup="dialog"')}</div>
  </div>
  <a id="original" href="./studio.html"><span class="micicon">${icon('MicVocal', 24)}</span><span><strong>Original Laughrina</strong></span></a>
  </div>`

@@ -117,14 +117,15 @@ export function hostRig(look = null) {
   ball(platform, '#6843ae', 0, 0.109, 0, 0.847, 0.018, 0.47)
   for (let j = 0; j < 14; j++)
     ball(platform, j % 2 ? aqua : cream, Math.sin(j * 0.449) * 1.494, -0.045, Math.cos(j * 0.449) * 1.494, 0.043)
-  return (t, action = 'welcome', talk = false, quiet = false) => {
+  return (t, action = 'welcome', talk = false, quiet = false, level) => {
     if (quiet) t = 0.47
     const dance = action === 'dance',
       laugh = action === 'laugh',
       cheer = action === 'cheer'
     const beat = Math.sin(t * 5.82),
       bounce = Math.abs(beat),
-      giggle = Math.sin(t * 13.1),
+      synced = !quiet && level != null,
+      giggle = synced ? 2 * level - 1 : Math.sin(t * 13.1),
       breathe = Math.sin(2 * t)
     animate(t, 0.095 + 0.082 * Math.sin(t * 2), quiet)
     const energy = quiet ? 0 : dance ? 1 : cheer ? 0.69 : 0
@@ -140,7 +141,11 @@ export function hostRig(look = null) {
     head.rotation.x = laugh ? -0.205 + 0.058 * giggle : talk ? 0.06 * Math.sin(7 * t) : 0.022 * breathe
     head.rotation.y = dance ? beat * 0.41 : Math.sin(t * 1.49) * 0.103
     mouth.scale.x = laugh ? 1.18 : talk ? 0.928 + 0.189 * Math.cos(14 * t) : 1
-    mouth.scale.y = laugh ? 1.35 + 0.184 * giggle : talk ? 0.88 + 0.368 * Math.sin(19 * t) : cheer ? 1.22 : 1
+    mouth.scale.y = laugh
+      ? 1.35 + (synced ? 0.36 : 0.184) * giggle
+      : talk
+        ? 0.88 + 0.368 * Math.sin(19 * t)
+        : cheer ? 1.22 : 1
     mouth.position.z = 0.861
     if (laugh) for (const e of eyes) e.scale.y = 0.075
     if (eyes[1] && !quiet && !talk && !dance && t % 6.02 > 4.89 && t % 6.02 < 5.25) eyes[1].scale.y = 0.062
@@ -199,7 +204,8 @@ export function createHost() {
     frame = 0,
     stamp = 0,
     slot,
-    resetAction
+    resetAction,
+    readLevel
   const observer = new IntersectionObserver((items) => {
     visible = items.at(-1).isIntersecting
     if (visible) loop()
@@ -247,15 +253,17 @@ export function createHost() {
     }
   }
   function render(now = performance.now()) {
-    if (now > until) action = 'welcome'
-    rig(0.36 + (now - started) * 0.001, action, talk, quiet)
+    const level = action === 'laugh' && !quiet ? readLevel?.() : undefined
+    if (now > until && level == null) action = 'welcome'
+    rig(0.36 + (now - started) * 0.001, action, talk, quiet, level)
     paint()
     c.dataset.action = action
     c.dataset.ready = 'yes'
   }
   function loop(now = performance.now()) {
     if (frame || paused || !visible || document.hidden || !c.isConnected) return
-    if (now - stamp > (face ? 124 : renderer ? 33 : 83)) {
+    // Even the software renderer should catch the short bursts in a giggle.
+    if (now - stamp > (face ? 124 : renderer ? 33 : action === 'laugh' ? 49 : 83)) {
       render(now)
       stamp = now
     }
@@ -312,12 +320,13 @@ export function createHost() {
       if (changed || prior !== size || !c.dataset.ready || quiet) render()
       loop()
     },
-    act(which) {
+    act(which, level) {
       if (!slot || paused) return
       started = performance.now()
       const duration = which === 'dance' ? 6300 : 2180
       until = started + duration
       action = which
+      readLevel = level
       render()
       loop()
       clearTimeout(resetAction)
@@ -329,6 +338,7 @@ export function createHost() {
       }, duration)
     },
     speaking(v) {
+      if (v && action === 'laugh') action = 'welcome'
       talk = v
       if (slot) {
         render()

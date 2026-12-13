@@ -45,6 +45,14 @@ test('only the avatar greeting and maker get the childlike voice', () => {
   assert.match(lines[avatarTracks.maker], /make your own character/)
   assert.match(lines[avatarTracks.home], /star of the show/)
 })
+test('the home stage has three distinct bundled laugh clips', () => {
+  const hashes = ['giggle', 'chuckle', 'laughrina'].map((name) => {
+    const track = readFileSync('public/voice/' + name + '.mp3')
+    assert.ok(track.length > 10000)
+    return createHash('sha256').update(track).digest('hex')
+  })
+  assert.equal(new Set(hashes).size, 3)
+})
 test('Laughrina poses animate in 3D, and reduced motion holds a still pose', () => {
   const animate = hostRig()
   const pose = (t, act, still = false) => {
@@ -79,6 +87,17 @@ test('home avatar survives backups and older wardrobes can join the show', () =>
   assert.equal(roundTrip().homeAvatar, null)
   data.homeAvatar = { name: 'Star' }
   assert.equal(roundTrip().homeAvatar, null)
+})
+test('laugh volume drives the mouth and shoulders unless motion is reduced', () => {
+  for (const look of [null, standard(), { ...standard(), eye: 5, mouth: 5 }]) {
+    const rig = hostRig(look)
+    const pose = (level, quiet) => {
+      const actor = rig(0.6, 'laugh', false, quiet, level)
+      return [actor.getObjectByName('smile').scale.y, actor.getObjectByName('sleeve1').rotation.z]
+    }
+    assert.ok(pose(1, false).every((value, i) => value > pose(0, false)[i]))
+    assert.deepEqual(pose(0, true), pose(1, true))
+  }
 })
 test('all avatar styles can wave, laugh, dance and speak without losing the original look', () => {
   for (const [k, opts] of Object.entries(looks)) {

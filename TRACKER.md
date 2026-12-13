@@ -7,11 +7,11 @@
 | Unchanged Laughrina baseline | Tested before integration at GitHub commit `49555c9`. The original browser run found 4 failing assertions out of 152, covering three problems. |
 | Original content | A SHA-256 comparison of the combined modes, labels, moods, jokes and roasts matches the original. All 85 jokes, five moods and 21 Gentle Fire lines remain. |
 | Original Studio after repairs | 211 browser checks passed. Covered the entry screen, host, modes, dial, favorites, light and dark settings, dashboard, daily prompt, coaching, joke edits, sets, timer, rating, cancel, deletion, escaping typed text, invalid backup rejection and export/import. |
-| Family hub and worlds | 2,747 browser checks passed. All 36 screens, 65 questions in seven rounds, 356 nonempty 3D canvas checks, all ten voice tracks with playback progression, dance, laugh, voice mute, pause/resume, effects and music toggles, sliders, 15 name games, galleries, drawing and synthetic mouse and touch input. |
+| Family hub and worlds | 2,831 browser checks passed. All 36 screens, 65 questions in seven rounds, 356 nonempty 3D canvas checks, all ten voice tracks with playback progression, dance, laugh, voice mute, pause/resume, effects and music toggles, sliders, 15 name games, galleries, drawing and synthetic mouse and touch input. |
 | Saving and recovery | Reload retained 171 sample stars, saved designs, inventions and ornaments. Family export, invalid file rejection, confirmed reset, cancelled restore and complete JSON round trip passed. Studio uses a separate file and confirmed restore. Test builds use isolated storage keys. |
 | Character maker | All ten categories, 75 styles, 92 color selections, rotation, zoom, four poses, backgrounds, shuffle, undo, redo, reset, named looks, reopening, updates, PNG previews, reuse on posters and switching to an original mascot. |
 | Browser and devices | Chromium with software 3D at 320 × 680, 360 × 800, 390 × 844, 768 × 1024, 1024 × 768 and 1366 × 900 CSS pixels. Screen sizes are simulated using browser frames. Checks count assertions, including repeated navigation and layout measurements. |
-| Tooling | Lint and syntax checks passed. All 23 Node tests passed. npm audit reported zero known vulnerabilities. All ten local voice clips decoded with audible signal in FFmpeg. |
+| Tooling | Lint and syntax checks passed. All 25 Node tests passed. npm audit reported zero known vulnerabilities. All ten spoken clips and three laughs decoded with audible signal in FFmpeg. |
 
 ## Home page avatars
 
@@ -22,6 +22,12 @@ The browser tests cover choosing a host, switching back, keeping a look off stag
 ## Avatar voice
 
 The avatar uses a playful kid voice in the character maker and on the home stage. Laughrina’s original greeting and all seven world introductions are unchanged. The browser checks cover both sound menu labels, full greeting playback, an interruption when switching from a world to the home stage, and muting. The optional Laughrina voice generator preserved both new clips byte for byte in a separate test directory.
+
+## Home stage laughter
+
+**Make me laugh** alternates two giggles for a saved avatar. Laughrina has her own laugh. The speaker menu’s **Sound effects** switch and volume control laughter independently of the voice guide. With motion enabled, the host’s mouth and shoulders follow the laugh’s audio level. With reduced motion enabled, the host holds a happy pose.
+
+Browser checks confirmed audio playback, a nonzero waveform, replay without overlap, muting, zero volume, full playback and cleanup. Tests also covered switching hosts, starting the voice guide, dancing and leaving for a world during a laugh.
 
 ## Repairs in this review
 

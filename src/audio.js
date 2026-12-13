@@ -6,7 +6,7 @@ let audio,
   step = 0,
   settings,
   paused
-let lastTrack
+let lastTrack, laughter
 const notes = [0, 4, 7, 12, 9, 7, 4, 2, 5, 9, 12, 16, 14, 12, 7, 4]
 function note(freq, duration, delay, gain, type = 'sine', end = freq, level = 0.16) {
   const osc = audio.createOscillator(),
@@ -41,6 +41,8 @@ export function unlock() {
 export function syncAudio(s, pause = false) {
   settings = s
   paused = pause
+  if (pause || !s.effects || !s.sv) stopLaugh()
+  if (laughter && !laughter.source) laughter.clip.volume = s.sv / 100
   if (!audio) return
   musicGain.gain.setTargetAtTime(!pause && s.music ? s.mv / 100 : 0, audio.currentTime, 0.025)
   fxGain.gain.setTargetAtTime(!pause && s.effects ? s.sv / 100 : 0, audio.currentTime, 0.025)
@@ -76,6 +78,59 @@ export function syncAudio(s, pause = false) {
     noise.connect(fxGain)
     noise.start()
   }
+}
+// One home-stage laugh at a time, independent of spoken guidance.
+export function stopLaugh() {
+  if (!laughter) return
+  const { clip, source, meter } = laughter
+  laughter = null
+  clip.onended = clip.onerror = null
+  clip.pause()
+  clip.remove()
+  source?.disconnect()
+  meter?.disconnect()
+}
+export function playLaugh(name, onError) {
+  stopLaugh()
+  if (paused || !settings?.effects || !settings.sv) return
+  const clip = new Audio('./voice/' + name + '.mp3')
+  const active = (laughter = { clip })
+  clip.id = 'laugh-track'
+  clip.hidden = true
+  document.body.append(clip)
+  // Sample only the laugh, before the effects slider. Music and button sounds never move the mouth.
+  if (unlock() && audio.createMediaElementSource) {
+    try {
+      const meter = audio.createAnalyser()
+      meter.fftSize = 2048
+      active.samples = new Float32Array(meter.fftSize)
+      active.source = audio.createMediaElementSource(clip)
+      active.source.connect(meter).connect(fxGain)
+      active.meter = meter
+    } catch {
+      // Older browsers may play media but lack a working analyser.
+      active.source?.connect(fxGain)
+    }
+  }
+  if (!active.source) clip.volume = settings.sv / 100
+  clip.onended = () => {
+    if (laughter === active) stopLaugh()
+  }
+  const fail = () => {
+    if (laughter !== active) return
+    stopLaugh()
+    onError()
+  }
+  clip.onerror = fail
+  clip.play().catch(fail)
+}
+export function laughLevel() {
+  if (!laughter?.meter || !laughter.clip.currentTime) return
+  const { meter, samples } = laughter
+  meter.getFloatTimeDomainData(samples)
+  let power = 0
+  for (const v of samples) power += v * v
+  return Math.min(1, 4.5 * Math.sqrt(power / samples.length))
 }
 export function sound(n = 0) {
   if (!settings?.effects || paused || !unlock()) return

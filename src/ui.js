@@ -340,7 +340,7 @@ for (const type of ['click', 'input', 'change']) {
       fn = (key[0] === 'm' ? mActions : actions)[+key.slice(1)]
     if (type === 'click' && !ui.paused) {
       if (db.settings.music || db.settings.effects) unlock()
-      sound(0)
+      if (!target.hasAttribute('data-own-sound')) sound(0)
     }
     try {
       await fn?.(e, target)

@@ -743,6 +743,86 @@ async function avatars() {
   )
 }
 
+async function checkLaugh(name) {
+  const clip = q('#laugh-track')
+  need(clip?.src.endsWith('/voice/' + name + '.mp3'), name + ' chosen')
+  await waitFor(() => clip.currentTime > 0 && !clip.paused, name + ' playing')
+  assert(clip.duration > 1.5 && clip.duration < 2.5, name + ' duration')
+  assert(all('#laugh-track').length === 1 && !q('#guide-track'), 'one laugh with no overlapping speech')
+  return clip
+}
+async function avatarLaughChecks(host) {
+  assert(!state().settings.effects && !q('#laugh-track'), 'muted laugh is visual only')
+  assert(q('#status').textContent.includes('Sound effects'), 'muted hint')
+  click('Sound & music')
+  click('Sound effects off', 'dialog')
+  const volume = (value) => {
+    const slider = all('dialog input[type=range]')[1]
+    slider.value = value
+    slider.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  volume(0)
+  click('Done', 'dialog')
+  click('Make me laugh')
+  assert(!q('#laugh-track') && state().settings.sv === 0, 'zero volume stays silent')
+  click('Sound & music')
+  volume(47)
+  click('Done', 'dialog')
+  const wasQuiet = state().settings.quiet
+  const toggleMotion = () => {
+    click('Settings')
+    all('dialog input[type=checkbox]')[1].click()
+    click('Close', 'dialog')
+  }
+  if (wasQuiet) toggleMotion()
+  assert(!state().settings.quiet && state().settings.sv === 47, 'motion and volume enabled')
+  // Observe decoded samples from the actual audio graph while the avatar animates.
+  const analyser = win().AnalyserNode.prototype
+  const read = analyser.getFloatTimeDomainData
+  let peak = 0
+  analyser.getFloatTimeDomainData = function (samples) {
+    read.call(this, samples)
+    for (const v of samples) peak = Math.max(peak, Math.abs(v))
+  }
+  try {
+    click('Make me laugh')
+    const first = await checkLaugh('giggle')
+    await waitFor(() => first.ended && !q('#laugh-track'), 'complete giggle and cleanup')
+    assert(peak > 0.05, 'audible samples drive the animation')
+    await waitFor(() => host().dataset.action === 'welcome', 'welcome pose returns after laugh')
+  } finally {
+    analyser.getFloatTimeDomainData = read
+  }
+  click('Make me laugh')
+  const second = await checkLaugh('chuckle')
+  click('Make me laugh')
+  const third = await checkLaugh('giggle')
+  assert(second.paused && !second.isConnected, 'repeat tap stops prior laugh')
+  click('Dance!')
+  assert(third.paused && !q('#laugh-track') && host().dataset.action === 'dance', 'dance cancels laugh')
+  click('Make me laugh')
+  const fourth = await checkLaugh('chuckle')
+  click('Sound & music')
+  volume(0)
+  assert(fourth.paused && !q('#laugh-track'), 'turning volume to zero stops a live laugh')
+  volume(23)
+  click('Done', 'dialog')
+  click('Make me laugh')
+  const fifth = await checkLaugh('giggle')
+  click('Sound & music')
+  click('Sound effects on', 'dialog')
+  assert(fifth.paused && !q('#laugh-track'), 'muting effects stops a live laugh')
+  click('Sound effects off', 'dialog')
+  click('Done', 'dialog')
+  click('Make me laugh')
+  const sixth = await checkLaugh('chuckle')
+  await visit(1)
+  assert(sixth.paused && !q('#laugh-track'), 'world entry stops laughter')
+  click('Home')
+  await waitFor(() => q('.showtime') && host(), 'guest after laugh')
+  if (wasQuiet) toggleMotion()
+  note('Two avatar laughs, live waveform, replay, effects mute, volume, dance and navigation.')
+}
 async function hostChecks() {
   screen = 'Laughrina'
   const canvas = () => q('#hostSocket canvas[data-ready]')
@@ -761,9 +841,15 @@ async function hostChecks() {
     assert(!audio().paused && audio().duration > 1 && url.pathname.endsWith('/voice/' + i + '.mp3'), 'intro ' + i)
     if (i === 8) assert(url.searchParams.get('v') === '2', 'updated avatar maker clip')
   }
-  assert(!audio(), 'silent start')
+  assert(!audio(), 'no voice guide at start')
+  const giggle = await checkLaugh('laughrina')
   click('Turn on voice guide')
   await track(0)
+  assert(giggle.paused && !q('#laugh-track'), 'voice guide replaces laughter')
+  const welcome = audio()
+  click('Make me laugh')
+  await checkLaugh('laughrina')
+  assert(welcome.paused && state().settings.voice, 'laugh stops greeting without changing voice preference')
   click('Sound & music')
   assert(q('dialog').textContent.includes('Laughrina’s voice'), 'Laughrina voice menu')
   click('Done', 'dialog')
@@ -882,11 +968,15 @@ async function stageChecks() {
   await checkStage('Sunny')
   widths()
   const look = JSON.stringify(state().avatars[0].look)
+  click('Sound & music')
+  if (state().settings.effects) click('Sound effects on', 'dialog')
+  click('Done', 'dialog')
   click('Dance!')
   assert(host().dataset.action === 'dance', 'guest dance')
   const dance = host().toDataURL()
   click('Make me laugh')
   assert(host().dataset.action === 'laugh' && host().toDataURL() !== dance, 'guest laughter')
+  await avatarLaughChecks(host)
   click('Turn on voice guide')
   await waitFor(() => q('#guide-track')?.currentTime > 0, 'guest audio playing')
   const greeting = q('#guide-track')
@@ -909,6 +999,8 @@ async function stageChecks() {
   await load()
   await checkStage('Sunny')
   const guestImage = host().toDataURL()
+  click('Make me laugh')
+  const guestLaugh = await checkLaugh('giggle')
   click('Change host')
   assert(all('.host-option canvas').length === 2, 'both portrait options')
   await waitFor(
@@ -924,6 +1016,7 @@ async function stageChecks() {
   widths()
   click('Choose Laughrina', 'dialog')
   await checkStage(null)
+  assert(guestLaugh.paused && !q('#laugh-track'), 'switching host stops guest laugh')
   assert(guestImage !== host().toDataURL(), 'swapping hosts changes the 3D character')
   await load()
   await checkStage(null)
