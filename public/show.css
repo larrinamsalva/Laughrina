@@ -150,13 +150,6 @@
 #original:hover {
   background: #4a2875;
 }
-#original small {
-  display: block;
-  color: #ffcbef;
-  font-size: 0.85rem;
-  font-weight: 900;
-  margin-bottom: 4px;
-}
 #original strong {
   display: block;
   font:
@@ -289,16 +282,12 @@
     padding: 6px 12px;
     min-height: 41px;
   }
-  #original strong,
-  #original small {
+  #original strong {
     display: inline;
     font-family: Nunito, system-ui;
     font-weight: 900;
     font-size: 0.91rem;
     margin: 0;
-  }
-  #original small:after {
-    content: ' · ';
   }
   #original .micicon {
     background: none;
@@ -408,8 +397,7 @@
   .showtime .welcome h1 {
     font-size: 1.68rem;
   }
-  #original strong,
-  #original small {
+  #original strong {
     font-size: 0.83rem;
   }
 }

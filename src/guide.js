@@ -99,7 +99,7 @@ export function welcome() {
  <p class="motto">Less fighting. More laughing. One giggle at a time.</p>
  <div class="show-controls">${speakButton()}${btn('Dance!', () => actor?.act('dance'), 'Music', 'compact dance')}${btn('Make me laugh', () => actor?.act('laugh'), 'Smile', 'compact laugh')}</div>
  </div>
- <a id="original" href="./studio.html"><span class="micicon">${icon('MicVocal', 24)}</span><span><small>Adult comedy</small><strong>Original Laughrina</strong></span></a>
+ <a id="original" href="./studio.html"><span class="micicon">${icon('MicVocal', 24)}</span><span><strong>Original Laughrina</strong></span></a>
  </div>`
 }
 export function introduction(i) {
