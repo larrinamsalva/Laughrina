@@ -1,12 +1,15 @@
 import { btn, icon, db, ui, save, toast, $, esc, dialog, closeDialog, redraw } from './ui.js'
 import { openAvatar } from './avatar.js'
-import { lines } from './lines.js'
+import { avatarTracks, isAvatarTrack, lines } from './lines.js'
 let actor,
   model,
   clip,
   current = -1,
   playing = false,
   suspended = false
+export function voiceName() {
+  return isAvatarTrack(current) ? 'Avatar voice' : 'Laughrina’s voice'
+}
 function voiceLabel() {
   for (const b of document.querySelectorAll('[data-voice]')) {
     b.setAttribute('aria-pressed', String(db.settings.voice))
@@ -31,12 +34,14 @@ function unavailable(audio) {
   db.settings.voice = false
   save()
   voiceLabel()
-  toast('Voice is unavailable. You can read Laughrina’s words on screen.')
+  toast('Voice is unavailable. You can keep playing with the sound off.')
 }
 function play() {
   stop()
   if (current === -1 || !db.settings.voice) return
-  const audio = (clip = new Audio('./voice/' + current + '.mp3'))
+  // Refresh only the two replaced clips in returning visitors' browser caches.
+  const version = isAvatarTrack(current) ? '?v=2' : ''
+  const audio = (clip = new Audio('./voice/' + current + '.mp3' + version))
   audio.id = 'guide-track'
   audio.hidden = true
   document.body.append(audio)
@@ -143,7 +148,7 @@ export function introduction(i) {
   return `<aside class="guidance" aria-label="World introduction"><div id="hostSocket"><img alt="" src="./pip.svg"></div><p>${lines[i + 1]}</p>${speakButton()}</aside>`
 }
 export function syncGuide() {
-  const key = ui.avatar ? 8 : ui.world < 0 && homeHost() ? 9 : ui.world + 1
+  const key = ui.avatar ? avatarTracks.maker : ui.world < 0 && homeHost() ? avatarTracks.home : ui.world + 1
   if (key !== current) {
     current = key
     play()

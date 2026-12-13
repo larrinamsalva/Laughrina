@@ -48,7 +48,7 @@ For browser checks, use `node build.mjs --qa` and serve the resulting `dist/` lo
 ## Project map
 
 - `index.html` and `src/app.js` run the hub, router and shared game menus. `src/data.js` contains inventories and save validation.
-- `src/guide.js`, `src/laughrina.js` and `src/lines.js` implement the host. Speech is bundled. Optional regeneration with `node tools/voices.mjs` needs FFmpeg with libflite and MP3 support. Never read user text to the voice renderer.
+- `src/guide.js`, `src/laughrina.js` and `src/lines.js` implement the host. Speech is bundled. To regenerate Laughrina’s tracks 0–7, run `node tools/voices.mjs` with FFmpeg, libflite and MP3 support. The script preserves the two finished avatar clips. Tracks 8 (maker) and 9 (welcome) were rendered offline with Kokoro-82M v1.0, an even blend of `af_heart` and `af_jessica`, and custom pitch contours. Replace these clips separately if their lines change. The browser plays only the bundled MP3s. Never send user text to the voice renderer.
 - `src/scene.js` and `src/software.js` handle animated 3D and the lightweight renderer. Style indices in `src/avatar-catalog.js` are permanent save identifiers. Append new options and regenerate thumbnails via `tools/catalog.mjs`.
 - `studio.html` and `public/door.js` control the grown-up entrance. The build combines `studio-storage.js`, `app.js`, `comedy-pack.js` and `studio-v2.js` in that order. The retired `loud-audio.js` remains in source and stays out of the build.
 - `build.mjs` emits all required assets, local fonts and credits. Browser suites and development tools are excluded from production.

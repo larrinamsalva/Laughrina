@@ -21,7 +21,7 @@ for (const [font, weight] of [
 }
 writeFileSync(
   'dist/credits.txt',
-  'Original Laughrina · MIT. See LICENSE. Spoken introductions rendered with CMU Flite, SLT voice.\n\n' +
+  'Original Laughrina · MIT. See LICENSE. Laughrina’s voice uses CMU Flite (SLT). The two avatar clips use Kokoro-82M (Hexgrad) with custom pitch and timing.\n\n' +
     ['three', 'lucide', '@fontsource/nunito', '@fontsource/lilita-one']
       .map((pkg) => pkg + '\n' + readFileSync('node_modules/' + pkg + '/LICENSE', 'utf8'))
       .join('\n\n'),

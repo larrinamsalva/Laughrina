@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm'
 import { Box3 } from 'three'
 import { hostRig } from '../src/laughrina.js'
 import { fresh, validated } from '../src/data.js'
-import { lines } from '../src/lines.js'
+import { avatarTracks, isAvatarTrack, lines } from '../src/lines.js'
 test('all jokes, moods, labels and roast levels match Laughrina 49555c9', () => {
   const data = readFileSync('app.js', 'utf8').split(/let currentMode\s*=/)[0]
   const json = runInNewContext(
@@ -39,6 +39,11 @@ test('both hosts, seven worlds and avatar maker have distinct introductions', ()
     return createHash('sha256').update(track).digest('hex')
   })
   assert.equal(new Set(hashes).size, 10)
+})
+test('only the avatar greeting and maker get the childlike voice', () => {
+  assert.deepEqual(lines.filter((_, i) => isAvatarTrack(i)), [lines[8], lines[9]])
+  assert.match(lines[avatarTracks.maker], /make your own character/)
+  assert.match(lines[avatarTracks.home], /star of the show/)
 })
 test('Laughrina poses animate in 3D, and reduced motion holds a still pose', () => {
   const animate = hostRig()

@@ -1,4 +1,4 @@
-import { welcome, introduction, syncGuide, speakButton } from './guide.js'
+import { welcome, introduction, syncGuide, speakButton, voiceName } from './guide.js'
 import { worlds, random, fresh, validated } from './data.js'
 import {
   ui,
@@ -76,7 +76,7 @@ function sounds() {
   dialog(
     'Sound & music',
     () =>
-      `<p>Turn each sound on or off and set its volume. Music starts after a tap.</p><div class="setting row between"><strong>Laughrina’s voice</strong>${speakButton(true)}</div>${[
+      `<p>Turn each sound on or off and set its volume. Music starts after a tap.</p><div class="setting row between"><strong>${voiceName()}</strong>${speakButton(true)}</div>${[
         ['music', 'Music', 'mv'],
         ['effects', 'Sound effects', 'sv'],
       ]

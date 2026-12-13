@@ -1,3 +1,7 @@
+// The avatar has two separately produced clips. Keep their IDs stable across releases.
+export const avatarTracks = { maker: 8, home: 9 }
+export const isAvatarTrack = (id) => id === avatarTracks.maker || id === avatarTracks.home
+
 // These fixed lines are the only material ever read aloud.
 export const lines = [
   'Hi, I’m Laughrina! Pick a world and let’s find your funny.',

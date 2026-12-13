@@ -1,13 +1,15 @@
-// Optional regeneration of bundled guidance with FFmpeg/libflite (SLT).
+// Optional regeneration of Laughrina’s guidance with FFmpeg/libflite (SLT).
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { lines } from '../src/lines.js'
+import { isAvatarTrack, lines } from '../src/lines.js'
 const tmp = mkdtempSync(join(tmpdir(), 'laughrina-'))
 mkdirSync('public/voice', { recursive: true })
 try {
   for (const [n, line] of lines.entries()) {
+    // Leave the separately mastered avatar recordings intact.
+    if (isAvatarTrack(n)) continue
     const file = join(tmp, 'script.txt')
     writeFileSync(
       file,
