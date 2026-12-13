@@ -496,7 +496,13 @@ async function suite() {
     note('Refresh retained ' + before.stars.length + ' stars, gallery and tree.')
     await avatars()
     note('3D canvas checks: ' + count + ' / ' + q('#scene').dataset.engine)
+    await stageChecks()
     await familyBackup()
+    await waitFor(() => q('#hostSocket canvas[data-ready]'), 'host after backup restore')
+    assert(
+      q('.greet bdi')?.textContent === state().homeAvatar && state().homeAvatar === 'Sunny',
+      'host on restored page',
+    )
     screen = 'FINISHED'
     paint()
   } catch (err) {
@@ -780,7 +786,7 @@ async function hostChecks() {
   click('Home')
   await waitFor(() => q('.portals'), 'home')
   assert(!audio(), 'still silent on return')
-  note('Animated host, laugh and dance poses, nine voice tracks, pause, resume, mute, and family boundary.')
+  note('Animated host, laugh and dance poses, guide audio, pause, resume, mute, and family boundary.')
 }
 async function familyBackup() {
   screen = 'Family backups'
@@ -828,4 +834,106 @@ async function familyBackup() {
   await reload('Restore')
   assert(JSON.stringify(state()) === JSON.stringify(exported), 'full backup round trip')
   note('Exported family JSON, rejected invalid input, reset confirmed, restore cancelled and all data restored.')
+}
+
+async function stageChecks() {
+  screen = 'Home page host'
+  const host = () => q('#hostSocket canvas[data-ready]')
+  const checkStage = async (name) => {
+    // Games share the host canvas. Wait for the home route before checking who is on it.
+    await waitFor(() => q('.showtime') && host(), 'on home stage')
+    assert((q('.greet bdi')?.textContent ?? null) === name, 'home greeting matches ' + name)
+    assert(state().homeAvatar === name, 'selected host in storage')
+    assert(
+      host()
+        .getAttribute('aria-label')
+        .startsWith(name ? 'Your animated avatar' : 'Laughrina'),
+      'host identity',
+    )
+  }
+  const saveAs = (name, pick = true) => {
+    click('Save avatar')
+    fill('#avatarName', name)
+    need(q('#onStage').checked, 'select by default')
+    if (!pick) q('#onStage').click()
+    click('Save look', 'dialog')
+  }
+  // The prior wardrobe check deleted the active look.
+  click('Home')
+  await checkStage(null)
+  click('Change host')
+  click('Make my avatar', 'dialog')
+  await waitFor(() => q('#studio'), 'avatar shortcut')
+  click('Body')
+  click('Tall')
+  click('Eyes')
+  click('Joyful')
+  click('Hats')
+  click('Crown')
+  await scene()
+  saveAs('Sunny')
+  click('Home')
+  await checkStage('Sunny')
+  widths()
+  const look = JSON.stringify(state().avatars[0].look)
+  click('Dance!')
+  assert(host().dataset.action === 'dance', 'guest dance')
+  const dance = host().toDataURL()
+  click('Make me laugh')
+  assert(host().dataset.action === 'laugh' && host().toDataURL() !== dance, 'guest laughter')
+  click('Turn on voice guide')
+  await waitFor(() => q('#guide-track')?.currentTime > 0, 'guest audio playing')
+  assert(q('#guide-track').src.endsWith('/voice/9.mp3'), 'guest greeting')
+  click('Turn off voice guide')
+  await visit(1)
+  assert(host().getAttribute('aria-label').startsWith('Laughrina'), 'original world guide')
+  click('Home')
+  await checkStage('Sunny')
+  await load()
+  await checkStage('Sunny')
+  const guestImage = host().toDataURL()
+  click('Change host')
+  assert(all('.host-option canvas').length === 2, 'both portrait options')
+  await waitFor(
+    () =>
+      all('.host-option canvas').every((c) =>
+        c
+          .getContext('2d')
+          .getImageData(0, 0, c.width, c.height)
+          .data.some((v, i) => i % 4 === 3 && v > 0),
+      ),
+    'host portraits',
+  )
+  widths()
+  click('Choose Laughrina', 'dialog')
+  await checkStage(null)
+  assert(guestImage !== host().toDataURL(), 'swapping hosts changes the 3D character')
+  await load()
+  await checkStage(null)
+  click('Change host')
+  click('Open avatar maker', 'dialog')
+  await waitFor(() => q('#studio'), 'maker from chooser')
+  click('Hats')
+  click('Beanie')
+  const nickname = '<i>ExtraLongNicknameForQA</i>'
+  saveAs(nickname, false)
+  click('Home')
+  await checkStage(null)
+  click('Change host')
+  assert(!q('.host-option i'), 'names in chooser use plain text')
+  click('Choose avatar ' + nickname, 'dialog')
+  await checkStage(nickname)
+  assert(!q('.greet i'), 'nickname as text')
+  widths()
+  click('Change host')
+  click('Choose avatar Sunny', 'dialog')
+  await checkStage('Sunny')
+  assert(
+    JSON.stringify(state().avatars[1].look) === look &&
+      state().avatarDraft.look.hat !== state().avatars[1].look.hat,
+    'selection independent of draft',
+  )
+  note(
+    'Host selection, alternate welcome, saved looks, opt-out, original guide, portraits, dance, laugh, deletion and reload.',
+  )
 }

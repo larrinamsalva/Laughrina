@@ -9,4 +9,5 @@ export const lines = [
   'Welcome to Rescue Paws Adventure! Pick a pet and find out what makes them happy.',
   'Welcome to the Tree of Humanity! Hang a heart or make a card for someone you love.',
   'Let’s make your own character! Pick a style, choose a color and save your look.',
+  'You’re the star of the show! Pick a world and let’s find your funny.',
 ]

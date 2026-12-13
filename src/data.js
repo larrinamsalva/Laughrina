@@ -103,6 +103,7 @@ export const fresh = () => ({
   actor: { model: 0, paint: 0, pose: 0, bg: 0, style: 0, name: 'DJ Funky Pickle Pop' },
   avatarDraft: newDraft(),
   avatars: [],
+  homeAvatar: null,
   characters: [],
   posters: [],
   garden: [],
@@ -125,6 +126,12 @@ export function validated(obj) {
   if (d.avatarDraft === undefined) d.avatarDraft = newDraft()
   if (d.avatars === undefined) d.avatars = []
   if (!validDraft(d.avatarDraft) || !list(d.avatars, validDraft, 100)) fail()
+  // Saved looks already use unique names for updates. The gallery order changes on save.
+  if (d.homeAvatar === undefined) {
+    const last = d.avatars.find((a) => a.name === d.avatarDraft.name) ?? d.avatars[0]
+    d.homeAvatar = last?.name ?? null
+  }
+  if (d.homeAvatar !== null && !d.avatars.some((a) => a.name === d.homeAvatar)) d.homeAvatar = null
   if (!d.settings) fail()
   d.settings = clean(d.settings, fresh().settings)
   if (d.settings.voice === undefined) d.settings.voice = false

@@ -1,4 +1,4 @@
-import { OrthographicCamera, Scene, DirectionalLight, HemisphereLight, WebGLRenderer } from 'three'
+import { Box3, OrthographicCamera, Scene, DirectionalLight, HemisphereLight, WebGLRenderer } from 'three'
 import { group, shape, tube, ball, box } from './shapes.js'
 import { makeAvatar } from './avatar-model.js'
 import { standard } from './avatar-catalog.js'
@@ -44,32 +44,7 @@ function microphone(arm) {
   for (let i = -2; i <= 2; i++) ball(mic, '#dedaff', 0.079 * i, 0.61, 0.199 - 0.021 * i * i, 0.014)
   return mic
 }
-export function hostRig() {
-  const animate = makeAvatar(
-    {
-      ...standard(),
-      hair: 3,
-      hairColor: 3,
-      iris: 4,
-      skin: 2,
-      facial: 5,
-      head: 3,
-      eye: 2,
-      outfit: 1,
-      cloth: 0,
-      shoe: 2,
-      shoes: 1,
-    },
-    2,
-  )
-  const rig = animate(0),
-    part = (name) => rig.getObjectByName(name)
-  const head = part('avatar-head'),
-    body = head.parent,
-    eyes = []
-  head.traverse((b) => {
-    if (b.name === 'avatar-blink') eyes.push(b)
-  })
+function dressLaughrina(head, body, part) {
   const clip = bloom(head, 0.768, 0.694, 0.765, 0.371)
   clip.rotation.y = 0.2
   for (const side of [-1, 1]) {
@@ -94,11 +69,46 @@ export function hostRig() {
     const foot = part('leg' + side)
     box(foot, aqua, 0, -0.57, 0.286, 0.138, 0.036, 0.029)
   }
+  bloom(body, -0.306, -0.598, 0.402, 0.129)
+}
+
+export function hostRig(look = null) {
+  const animate = makeAvatar(
+    look ?? {
+      ...standard(),
+      hair: 3,
+      hairColor: 3,
+      iris: 4,
+      skin: 2,
+      facial: 5,
+      head: 3,
+      eye: 2,
+      outfit: 1,
+      cloth: 0,
+      shoe: 2,
+      shoes: 1,
+    },
+    2,
+  )
+  const rig = animate(0),
+    part = (name) => rig.getObjectByName(name)
+  const head = part('avatar-head'),
+    body = head.parent,
+    eyes = []
+  head.traverse((b) => {
+    if (b.name === 'avatar-blink') eyes.push(b)
+  })
+  if (!look) dressLaughrina(head, body, part)
   const right = part('sleeve1'),
     left = part('sleeve-1'),
     mic = microphone(left)
   const mouth = part('smile')
-  bloom(body, -0.306, -0.598, 0.402, 0.129)
+  const limbs = [-1, 1].map((side) => ({
+    side,
+    brow: part('brow' + side),
+    pupil: part('pupil' + side),
+    leg: part('leg' + side),
+  }))
   const platform = group(rig, 0, -2.25, 0)
   tube(platform, '#491e97', 0, -0.078, 0, 1.502, 0.1, 1.502)
   tube(platform, '#ff60b6', 0, -0.033, 0, 1.514, 0.035, 1.514)
@@ -121,7 +131,8 @@ export function hostRig() {
     rig.rotation.x = 0.11
     body.rotation.z = energy * 0.12 * beat + (laugh ? 0.044 * giggle : 0.023 * breathe)
     body.position.x = energy * beat * 0.245
-    body.position.y =
+    // makeAvatar sets the base height for this body shape before each frame.
+    body.position.y +=
       (laugh ? 0.068 * (1 + giggle) : 0.015 * breathe) +
       energy * bounce * 0.087 +
       (cheer ? 0.22 * Math.max(0, beat) : 0)
@@ -132,13 +143,11 @@ export function hostRig() {
     mouth.scale.y = laugh ? 1.35 + 0.184 * giggle : talk ? 0.88 + 0.368 * Math.sin(19 * t) : cheer ? 1.22 : 1
     mouth.position.z = 0.861
     if (laugh) for (const e of eyes) e.scale.y = 0.075
-    if (!quiet && !talk && !dance && t % 6.02 > 4.89 && t % 6.02 < 5.25) eyes[1].scale.y = 0.062
-    for (const s of [-1, 1]) {
-      const brow = part('brow' + s)
+    if (eyes[1] && !quiet && !talk && !dance && t % 6.02 > 4.89 && t % 6.02 < 5.25) eyes[1].scale.y = 0.062
+    for (const { side: s, brow, pupil, leg } of limbs) {
       brow.position.y = 0.346 + (laugh ? 0.023 * giggle : talk ? 0.049 * breathe : s === 1 ? 0.047 : 0)
       brow.rotation.z = s * (laugh ? 0.181 : talk ? 0.151 * breathe : 0.031)
-      part('pupil' + s).position.x = -s * 0.019 + 0.018 * breathe
-      const leg = part('leg' + s)
+      if (pupil) pupil.position.x = -s * 0.019 + 0.018 * breathe
       leg.rotation.x = energy * (s * beat * 0.516)
       leg.rotation.z = s * (0.041 + energy * (0.134 + 0.081 * beat))
     }
@@ -160,10 +169,15 @@ export function hostRig() {
 
 // Keep a single host rig alive while game controls redraw. Only its viewport changes.
 export function createHost() {
-  const rig = hostRig(),
+  const original = hostRig(),
     c = document.createElement('canvas'),
     scene = new Scene()
-  c.setAttribute('aria-label', 'Laughrina, your animated host with a sunflower and a microphone')
+  let rig = original,
+    guestRig,
+    guestLook,
+    guestTop
+  const label = 'Laughrina, your animated host with a sunflower and a microphone'
+  c.setAttribute('aria-label', label)
   c.setAttribute('role', 'img')
   const light = new DirectionalLight('#ffe5d0', 2.27),
     rim = new DirectionalLight('#bde6ff', 2.74)
@@ -211,8 +225,9 @@ export function createHost() {
         renderer = null
       }
     }
-    const r = face ? 1.465 : 2.703,
-      y = face ? 0.735 : -0.156
+    const top = rig === original ? 2.547 : guestTop
+    const r = face ? 1.465 : (top + 2.859) / 2,
+      y = face ? 0.735 : top - r
     cam = new OrthographicCamera(-r, r, y + r, y - r, 0.1, 80)
     cam.position.z = 14
     if (renderer && !lite && !face) {
@@ -254,7 +269,7 @@ export function createHost() {
     if (!document.hidden) loop()
   })
   return {
-    place(target, small, lite, still, stop) {
+    place(target, small, lite, still, stop, look = null) {
       paused = stop
       quiet = still
       if (!target) {
@@ -263,7 +278,22 @@ export function createHost() {
         slot = null
         return
       }
-      const changed = small !== face || !slot
+      if (look && look !== guestLook) {
+        guestLook = look
+        guestRig = hostRig(look)
+        // Leave room for the bounce and head tilt, even with a tall hat or high ponytail.
+        const bounds = new Box3().setFromObject(guestRig(0.38), true)
+        guestTop = Math.max(2.547, bounds.max.y + 0.38)
+      }
+      const next = look ? guestRig : original
+      const changed = next !== rig || small !== face || !slot
+      if (next !== rig) {
+        scene.remove(rig(0))
+        rig = next
+        scene.add(rig(0.38))
+        c.setAttribute('aria-label', look ? 'Your animated avatar on stage with a microphone' : label)
+        size = 0
+      }
       face = small
       if (slot !== target) {
         observer.disconnect()

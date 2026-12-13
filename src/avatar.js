@@ -96,14 +96,18 @@ function keep() {
   const d = db.avatarDraft
   const commit = () => {
     const name = $('#avatarName').value.trim() || 'Look ' + (db.avatars.length + 1)
+    const onStage = $('#onStage').checked
     const store = (i) => {
       if (i < 0 && db.avatars.length >= 100) return toast('My looks is full. Remove a saved look to make room.')
       d.name = name
       if (i < 0) db.avatars.unshift(copy(d))
       else db.avatars.splice(i, 1, copy(d))
+      if (onStage) db.homeAvatar = name
+      else if (db.homeAvatar === name) db.homeAvatar = null
       closeDialog()
       redraw()
-      if (save()) toast('Saved in My looks on this device.')
+      if (save())
+        toast(onStage ? 'Saved! Tap Home to see your avatar on stage.' : 'Saved in My looks on this device.')
     }
     const i = db.avatars.findIndex((s) => s.name === name)
     if (i >= 0)
@@ -118,7 +122,7 @@ function keep() {
   dialog(
     'Save avatar',
     () =>
-      `<p>Give this look a fun nickname. It stays in this browser on this device.</p>${field('Nickname (optional)', 'avatarName', d.name, 30)}<div class="row">${btn('Cancel', closeDialog)}${btn('Save look', commit, 'Save', 'gold')}</div>`,
+      `<p>Give this look a fun nickname. It stays in this browser on this device.</p>${field('Nickname (optional)', 'avatarName', d.name, 30)}<label class="toggle">Show on home page<input type="checkbox" id="onStage" checked></label><div class="row">${btn('Cancel', closeDialog)}${btn('Save look', commit, 'Save', 'gold')}</div>`,
   )
   $('#avatarName').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing) commit()
@@ -139,6 +143,7 @@ export function shelf() {
              'Delete this saved look?',
              `Remove “${a.name}” from My looks? Saved posters stay in My creations.`,
              () => {
+               if (db.homeAvatar === a.name) db.homeAvatar = null
                list.splice(i, 1)
                save()
                redraw()
@@ -249,7 +254,7 @@ function controls(d) {
 }
 export function avatarStudio(help) {
   ui.help =
-    'Pick a feature and tap a picture or color. Drag to turn your 3D character. Zoom in on the face or show the whole outfit. Save avatar keeps a look here. Choose Play name games or Make a poster to use your design in the Giggle Factory.'
+    'Pick a feature and tap a picture or color. Drag to turn your 3D character. Zoom in on the face or show the whole outfit. Tap Save avatar and leave Show on home page checked to put your character on stage. Switch between your looks and Laughrina with Change host on the home page. Choose Play name games or Make a poster to use your design in the Giggle Factory.'
   const d = db.avatarDraft
   const turn = (a) => {
     angle += a

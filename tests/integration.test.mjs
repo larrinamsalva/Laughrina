@@ -31,14 +31,14 @@ test('old family settings default to silent guidance without changing rewards', 
   data.settings.voice = 'yes'
   assert.throws(() => validated(data))
 })
-test('hub, seven world and avatar introductions all have distinct tracks', () => {
-  assert.equal(new Set(lines).size, 9)
+test('both hosts, seven worlds and avatar maker have distinct introductions', () => {
+  assert.equal(new Set(lines).size, 10)
   const hashes = lines.map((_, i) => {
     const track = readFileSync('public/voice/' + i + '.mp3')
     assert.ok(track.length > 22000)
     return createHash('sha256').update(track).digest('hex')
   })
-  assert.equal(new Set(hashes).size, 9)
+  assert.equal(new Set(hashes).size, 10)
 })
 test('Laughrina poses animate in 3D, and reduced motion holds a still pose', () => {
   const animate = hostRig()
@@ -55,4 +55,42 @@ test('Laughrina poses animate in 3D, and reduced motion holds a still pose', () 
     assert.deepEqual(pose(0.25, action, true), pose(0.9, action, true))
   }
   assert.notDeepEqual(pose(0.4, 'laugh'), pose(0.4, 'dance'))
+})
+
+import { newDraft, looks, standard } from '../src/avatar-catalog.js'
+test('home avatar survives backups and older wardrobes can join the show', () => {
+  const a = { ...newDraft(), name: 'Star' }
+  const b = { ...newDraft(), name: 'Pickle' }
+  const data = { ...fresh(), avatars: [a, b], avatarDraft: b }
+  const roundTrip = () => validated(JSON.parse(JSON.stringify(data)))
+  assert.equal(roundTrip().homeAvatar, null)
+  delete data.homeAvatar
+  assert.equal(roundTrip().homeAvatar, b.name)
+  data.avatarDraft = newDraft()
+  assert.equal(roundTrip().homeAvatar, a.name)
+  data.homeAvatar = b.name
+  assert.equal(roundTrip().homeAvatar, b.name)
+  data.avatars.pop()
+  assert.equal(roundTrip().homeAvatar, null)
+  data.homeAvatar = { name: 'Star' }
+  assert.equal(roundTrip().homeAvatar, null)
+})
+test('all avatar styles can wave, laugh, dance and speak without losing the original look', () => {
+  for (const [k, opts] of Object.entries(looks)) {
+    for (const i of opts.keys()) {
+      const look = Object.freeze({ ...standard(), [k]: i })
+      const animate = hostRig(look)
+      for (const [t, action, talk] of [
+        [5, 'welcome', false],
+        [0.35, 'laugh', false],
+        [0.77, 'dance', true],
+        [0.56, 'cheer', false],
+      ]) {
+        const rig = animate(t, action, talk)
+        const b = new Box3().setFromObject(rig, true)
+        assert.ok(b.max.y < 3.55 && b.min.y > -2.86 && b.min.x > -2.7 && b.max.x < 2.7, k + i + action)
+        assert.ok(rig.getObjectByName('smile').scale.y > 0)
+      }
+    }
+  }
 })

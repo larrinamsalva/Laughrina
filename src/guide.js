@@ -1,4 +1,5 @@
-import { btn, icon, db, ui, save, toast, $ } from './ui.js'
+import { btn, icon, db, ui, save, toast, $, esc, dialog, closeDialog, redraw } from './ui.js'
+import { openAvatar } from './avatar.js'
 import { lines } from './lines.js'
 let actor,
   model,
@@ -90,14 +91,50 @@ export function speakButton(menu = false) {
       ' voice guide"',
   )
 }
+function homeHost() {
+  return db.avatars.find((a) => a.name === db.homeAvatar)
+}
+function chooseHost() {
+  const looks = db.avatars
+  const choose = (name) => {
+    db.homeAvatar = name
+    closeDialog()
+    save()
+    redraw()
+  }
+  const tile = (name, index) => {
+    const selected = name === db.homeAvatar
+    return btn(
+      `<canvas width="104" height="104" data-thumb="${index}" aria-hidden="true"></canvas><bdi>${esc(name ?? 'Laughrina')}</bdi>${selected ? icon('Check', 18) : ''}`,
+      () => choose(name),
+      '',
+      'host-option',
+      `aria-pressed="${selected}" aria-label="${name === null ? 'Choose Laughrina' : 'Choose avatar ' + esc(name)}"`,
+    )
+  }
+  dialog(
+    'Change host',
+    () =>
+      `<p>${looks.length ? 'Who gets the spotlight on your home page?' : 'Make an avatar and save your look to take the stage!'}</p>
+     <div class="host-list">${tile(null, -1)}${looks.map((a, i) => tile(a.name, i)).join('')}</div>
+     ${btn(looks.length ? 'Open avatar maker' : 'Make my avatar', openAvatar, 'UserRound', 'gold')}`,
+  )
+  import('./scene.js')
+    .then(({ thumbnails }) => {
+      if ($('#modal[open] .host-list')) thumbnails(looks)
+    })
+    .catch(() => toast('Portraits are unavailable. Choose a name to switch hosts.'))
+}
 export function welcome() {
+  const guest = homeHost()
+  const name = guest ? esc(guest.name) : 'Laughrina'
   return `<div class="showtime">
- <div class="spotlight"><div class="ringlight"></div><div id="hostSocket" role="group" aria-label="Laughrina on stage"><img src="./pip.svg" alt=""></div></div>
+ <div class="spotlight"><div class="ringlight"></div><div id="hostSocket" role="group" aria-label="${guest ? 'Your avatar' : 'Laughrina'} on stage"><img src="./pip.svg" alt=""></div></div>
  <div class="welcome">
- <p class="greet">Hi, I’m Laughrina!</p>
+ <p class="greet">${guest ? `It’s your show, <bdi>${name}</bdi>!` : 'Hi, I’m Laughrina!'}</p>
  <h1>Choose your <em>world!</em></h1>
  <p class="motto">Less fighting. More laughing. One giggle at a time.</p>
- <div class="show-controls">${speakButton()}${btn('Dance!', () => actor?.act('dance'), 'Music', 'compact dance')}${btn('Make me laugh', () => actor?.act('laugh'), 'Smile', 'compact laugh')}</div>
+ <div class="show-controls">${speakButton()}${btn('Dance!', () => actor?.act('dance'), 'Music', 'compact dance')}${btn('Make me laugh', () => actor?.act('laugh'), 'Smile', 'compact laugh')}${btn('Change host', chooseHost, 'ArrowLeftRight', 'compact host-switch', 'aria-haspopup="dialog"')}</div>
  </div>
  <a id="original" href="./studio.html"><span class="micicon">${icon('MicVocal', 24)}</span><span><strong>Original Laughrina</strong></span></a>
  </div>`
@@ -106,7 +143,7 @@ export function introduction(i) {
   return `<aside class="guidance" aria-label="World introduction"><div id="hostSocket"><img alt="" src="./pip.svg"></div><p>${lines[i + 1]}</p>${speakButton()}</aside>`
 }
 export function syncGuide() {
-  const key = ui.avatar ? 8 : ui.world + 1
+  const key = ui.avatar ? 8 : ui.world < 0 && homeHost() ? 9 : ui.world + 1
   if (key !== current) {
     current = key
     play()
@@ -114,7 +151,8 @@ export function syncGuide() {
   voiceLabel()
   const attach = () => {
     if (!actor) return
-    actor.place($('#hostSocket'), ui.world >= 0, db.settings.lite, db.settings.quiet, ui.paused)
+    const guest = !ui.avatar && ui.world < 0 ? homeHost() : null
+    actor.place($('#hostSocket'), ui.world >= 0, db.settings.lite, db.settings.quiet, ui.paused, guest?.look)
     if (playing && !suspended) actor.speaking(true)
   }
   if (!actor && $('#hostSocket')) {
