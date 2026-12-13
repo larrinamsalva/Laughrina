@@ -267,10 +267,20 @@ let selected = 60,
   remaining = 60,
   timer = null,
   running = false
+function closePracticeOptions(button) {
+  const options = button.closest('details')
+  options.open = false
+  options.querySelector('summary').focus({ preventScroll: true })
+}
 function selectTimer(s) {
   selected = remaining = s
+  $('#timerLength').textContent = s < 60 ? s + ' sec' : s % 60 === 0 ? s / 60 + ' min' : fmt(s)
   updateTimer()
-  document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('active', +b.dataset.seconds === s))
+  document.querySelectorAll('.preset').forEach((b) => {
+    const active = +b.dataset.seconds === s
+    b.classList.toggle('active', active)
+    b.setAttribute('aria-pressed', String(active))
+  })
 }
 function updateTimer() {
   const light = $('#timerLight')
@@ -317,10 +327,12 @@ function initTimer() {
     const b = document.createElement('button')
     b.className = 'preset'
     b.dataset.seconds = s
+    b.setAttribute('aria-label', s < 60 ? s + ' seconds' : s === 60 ? '1 minute' : s / 60 + ' minutes')
     b.textContent = s < 60 ? `${s}s` : `${s / 60}m`
     b.onclick = () => {
       pauseTimer()
       selectTimer(s)
+      closePracticeOptions(b)
     }
     $('#timerPresets').appendChild(b)
   })
@@ -380,6 +392,7 @@ document.querySelectorAll('#ratingButtons button').forEach(
   (b) =>
     (b.onclick = () => {
       markRating(b.textContent)
+      closePracticeOptions(b)
     }),
 )
 $('#themeButton').onclick = () => {

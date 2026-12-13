@@ -104,16 +104,22 @@ function practiceSet(s) {
     .join('')
   switchTab('practice')
 }
+function showRating(label) {
+  $('#lastRating').textContent = label
+  for (const button of document.querySelectorAll('#ratingButtons button')) {
+    const selected = button.textContent === label || button.textContent.endsWith(' ' + label)
+    button.setAttribute('aria-pressed', String(selected))
+  }
+}
 function markRating(label) {
-  $('#lastRating').textContent = 'Practice note · ' + label
+  showRating(label)
   store('laughrina-rating', label)
 }
 function bindStudio() {
   const heat = load('laughrina-heat', 1)
   $('#roastSlider').value = String(heat)
   $('#roastSlider').oninput = () => store('laughrina-heat', Number($('#roastSlider').value))
-  const rating = load('laughrina-rating', '')
-  if (rating) $('#lastRating').textContent = 'Practice note · ' + rating
+  showRating(load('laughrina-rating', ''))
   $('#themeButton').textContent = readTheme() === 'light' ? '☀' : '☾'
   window.addEventListener('studio-away', pauseTimer)
   document.addEventListener('visibilitychange', () => {
@@ -136,7 +142,7 @@ function studioData() {
     ideas,
     sets,
     theme: document.body.classList.contains('light') ? 'light' : 'dark',
-    rating: $('#lastRating').textContent.replace(/^Practice note · /, ''),
+    rating: $('#lastRating').textContent,
     heat: Number($('#roastSlider').value),
   }
 }

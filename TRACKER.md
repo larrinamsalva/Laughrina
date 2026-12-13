@@ -6,7 +6,7 @@
 | --- | --- |
 | Unchanged Laughrina baseline | Tested before integration at GitHub commit `49555c9`. The original browser run found 4 failing assertions out of 152, covering three problems. |
 | Original content | A SHA-256 comparison of the combined modes, labels, moods, jokes and roasts matches the original. All 85 jokes, five moods and 21 Gentle Fire lines remain. |
-| Original Studio after repairs | 211 browser checks passed. Covered the entry screen, host, modes, dial, favorites, light and dark settings, dashboard, daily prompt, coaching, joke edits, sets, timer, rating, cancel, deletion, escaping typed text, invalid backup rejection and export/import. |
+| Original Studio after repairs | 316 browser checks passed. Covered the entry screen, host, modes, dial, favorites, light and dark settings, dashboard, daily prompt, coaching, joke edits, sets, timer, rating, cancel, deletion, escaping typed text, invalid backup rejection and export/import. |
 | Family hub and worlds | 2,831 browser checks passed. All 36 screens, 65 questions in seven rounds, 356 nonempty 3D canvas checks, all ten voice tracks with playback progression, dance, laugh, voice mute, pause/resume, effects and music toggles, sliders, 15 name games, galleries, drawing and synthetic mouse and touch input. |
 | Saving and recovery | Reload retained 171 sample stars, saved designs, inventions and ornaments. Family export, invalid file rejection, confirmed reset, cancelled restore and complete JSON round trip passed. Studio uses a separate file and confirmed restore. Test builds use isolated storage keys. |
 | Character maker | All ten categories, 75 styles, 92 color selections, rotation, zoom, four poses, backgrounds, shuffle, undo, redo, reset, named looks, reopening, updates, PNG previews, reuse on posters and switching to an original mascot. |
@@ -28,6 +28,10 @@ The avatar uses a playful kid voice in the character maker and on the home stage
 **Make me laugh** alternates two giggles for a saved avatar. Laughrina has her own laugh. The speaker menu’s **Sound effects** switch and volume control laughter independently of the voice guide. With motion enabled, the host’s mouth and shoulders follow the laugh’s audio level. With reduced motion enabled, the host holds a happy pose.
 
 Browser checks confirmed audio playback, a nonzero waveform, replay without overlap, muting, zero volume, full playback and cleanup. Tests also covered switching hosts, starting the voice guide, dancing and leaving for a world during a laugh.
+
+## Compact Practice Stage
+
+Timer length and How did it feel? open independently. Choosing an option folds that section back up, shows the choice and returns keyboard focus to the heading. The countdown and Start, Pause and Reset stay visible. Browser checks covered all ten lengths, all five ratings, saved sets, rating backups, timing and both menu states at six screen widths. Keyboard checks also covered Enter and Space on the phone layout.
 
 ## Repairs in this review
 

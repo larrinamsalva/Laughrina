@@ -250,8 +250,95 @@ body.light .roast-button {
 .primary-button {
   background: linear-gradient(135deg, #bd307b, #7132cf);
 }
-.timer-controls button {
-  color: var(--text);
+.practice-options {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface2);
+}
+.practice-options[open] {
+  border-color: var(--mint);
+}
+.practice-options summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 10px 18px 10px 14px;
+  border-radius: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  list-style: none;
+}
+.practice-options summary::-webkit-details-marker {
+  display: none;
+}
+.practice-options summary:hover {
+  background: rgba(112, 241, 194, 0.08);
+}
+.practice-options summary::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: solid var(--mint);
+  border-width: 0 3px 3px 0;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.16s ease;
+}
+.practice-options[open] summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+.practice-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.practice-value {
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 16px;
+  color: var(--gold);
+  background: rgba(255, 207, 92, 0.12);
+  font-size: 0.9rem;
+}
+.practice-value:empty {
+  display: none;
+}
+#timerPresets,
+#ratingButtons {
+  margin: 0;
+  padding: 2px 10px 10px;
+  gap: 8px;
+}
+#timerPresets {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+#timerPresets button {
+  padding-inline: 0;
+}
+#ratingOptions {
+  margin-top: 16px;
+}
+#ratingButtons button {
+  flex: 1 1 auto;
+}
+#ratingButtons button[aria-pressed="true"] {
+  color: var(--mint);
+  background: rgba(112, 241, 194, 0.12);
+  border-color: var(--mint);
+}
+#practice .timer-light {
+  margin: 16px auto;
+}
+@media (max-width: 800px) {
+  #timerPresets {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 @media (max-width: 600px) {
   .backbar strong {
@@ -294,6 +381,20 @@ body.light .roast-button {
   }
   .set-row {
     flex-direction: column;
+  }
+  #practice {
+    padding: 16px;
+  }
+  #timerPresets,
+  .timer-controls {
+    gap: 6px;
+  }
+  .timer-controls button {
+    flex: 1;
+    padding-inline: 4px;
+  }
+  #ratingButtons button {
+    padding-inline: 8px;
   }
   .timer-light {
     padding: 25px 5px;

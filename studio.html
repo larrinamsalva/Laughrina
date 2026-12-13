@@ -212,7 +212,12 @@
             <summary>My rehearsal notes</summary>
             <ol id="rehearse"></ol>
           </details>
-          <div class="timer-presets" id="timerPresets"></div>
+          <details id="timerOptions" class="practice-options">
+            <summary>
+              <span class="practice-label">Timer length<span id="timerLength" class="practice-value"></span></span>
+            </summary>
+            <div class="timer-presets" id="timerPresets"></div>
+          </details>
           <div id="timerLight" class="timer-light green">
             <div id="timerDisplay">01:00</div>
             <p id="timerMessage">Plenty of time. Find your rhythm.</p>
@@ -222,14 +227,15 @@
             ><button id="pauseTimer" class="secondary-button">Pause</button
             ><button id="resetTimer" class="secondary-button">Reset</button>
           </div>
-          <div class="self-rating">
-            <p class="muted">How did that run feel?</p>
+          <details id="ratingOptions" class="practice-options">
+            <summary>
+              <span class="practice-label">How did it feel?<span id="lastRating" class="practice-value"></span></span>
+            </summary>
             <div id="ratingButtons" class="button-row">
               <button>🤣 Killed</button><button>😄 Good</button><button>🙂 Okay</button
               ><button>😐 Needs work</button><button>💀 Bombed</button>
             </div>
-            <p id="lastRating" class="fortune-text"></p>
-          </div>
+          </details>
         </section>
         <section id="coach" class="panel studio-panel">
           <div class="panel-heading">

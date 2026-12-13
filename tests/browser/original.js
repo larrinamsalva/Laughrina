@@ -166,24 +166,7 @@ run.onclick = async () => {
     expect('#setEstimate', '0:45')
     test(q('#setName').value === 'My two jokes', 'Load didn’t restore set name')
     click('[data-practice]')
-    expect('#timerDisplay', '3:00')
-    for (const b of all('.preset')) {
-      b.click()
-      test(b.classList.contains('active'), 'preset')
-    }
-    click('[data-seconds="30"]')
-    click('#startTimer')
-    await wait(1160)
-    click('#pauseTimer')
-    expect('#timerDisplay', '0:29')
-    await wait(1030)
-    expect('#timerDisplay', '0:29')
-    click('#resetTimer')
-    expect('#timerDisplay', '0:30')
-    for (const b of all('#ratingButtons button')) {
-      b.click()
-      expect('#lastRating', b.textContent)
-    }
+    await practiceChecks()
     for (const id of ['practice', 'sets', 'coach', 'garden']) {
       click('[data-jump=' + id + ']')
       test(q('#' + id).classList.contains('active'), 'quick nav ' + id)
@@ -198,6 +181,9 @@ run.onclick = async () => {
     await load()
     test(get('ideas')?.length === 2, 'Edit followed by reload lost an idea')
     test(q('#lastRating').textContent.includes('Bombed'), 'Practice rating disappeared after reload')
+    test(!q('#timerOptions').open && !q('#ratingOptions').open, 'menus collapsed on reload')
+    expect('#ratingOptions summary', 'Bombed')
+    expect('#ratingButtons [aria-pressed=true]', 'Bombed')
     test(d().body.classList.contains('light'), 'theme reload')
     click('#themeButton')
     test(get('favorites')?.length === 9 && get('sets')?.length === 1, 'favorites and sets persist')
@@ -222,6 +208,76 @@ run.onclick = async () => {
     keys.forEach((k) => localStorage.removeItem(k))
     run.disabled = false
   }
+}
+
+async function practiceChecks() {
+  const time = q('#timerOptions')
+  const rating = q('#ratingOptions')
+  const toggleTime = () => click('#timerOptions summary')
+  const toggleRating = () => click('#ratingOptions summary')
+  const buttons = all('#timerPresets button, #ratingButtons button')
+  // Chromium can retain layout boxes for the contents of a closed disclosure.
+  const hidden = (el) => !!el.closest('details:not([open])') || !el.getClientRects().length
+  const compact = () =>
+    [time, rating].every((menu) => menu.clientHeight === menu.querySelector('summary').offsetHeight)
+  test(!time.open && !rating.open && compact() && buttons.every(hidden), 'both menus start collapsed')
+  test(all('.preset').length === 10 && all('#ratingButtons button').length === 5, 'all practice choices')
+  expect('#timerDisplay', '3:00')
+  expect('#timerOptions summary', '3 min')
+  test(all('.timer-controls button, #timerDisplay').every((el) => !hidden(el)), 'timer always accessible')
+  toggleRating()
+  test(rating.open && !time.open, 'open just ratings')
+  toggleTime()
+  test(time.open && rating.open && buttons.every((el) => !hidden(el)), 'independent menus can both open')
+  widthTests('both practice menus open')
+  for (const size of sizes) {
+    resize(size)
+    const controls = [...buttons, ...all('.practice-options summary, .timer-controls button')]
+    test(controls.every((b) => b.scrollWidth <= b.clientWidth + 1), 'practice text fits ' + size[0])
+    test(controls.every((b) => b.offsetHeight >= 42), 'practice touch targets ' + size[0])
+  }
+  resize(sizes[2])
+  toggleRating()
+  test(time.open && !rating.open, 'collapsing the ratings leaves timer open')
+  for (const b of all('.preset')) {
+    if (!time.open) toggleTime()
+    b.click()
+    const seconds = Number(b.dataset.seconds)
+    test(!time.open && d().activeElement === time.querySelector('summary'), 'preset closes and restores focus')
+    test(b.classList.contains('active') && b.getAttribute('aria-pressed') === 'true', 'preset selected')
+    expect('#timerLength', seconds === 30 ? '30 sec' : seconds / 60 + ' min')
+  }
+  toggleTime()
+  toggleRating()
+  click('[data-seconds="30"]')
+  test(!time.open && rating.open, 'choosing time leaves ratings open')
+  click('#startTimer')
+  toggleTime()
+  toggleRating()
+  toggleTime()
+  expect('#practiceState', 'Live')
+  await wait(1160)
+  click('#pauseTimer')
+  expect('#timerDisplay', '0:29')
+  expect('#timerLength', '30 sec')
+  await wait(1030)
+  expect('#timerDisplay', '0:29')
+  click('#resetTimer')
+  expect('#timerDisplay', '0:30')
+  toggleTime()
+  for (const b of all('#ratingButtons button')) {
+    toggleRating()
+    b.click()
+    expect('#ratingOptions summary', b.textContent)
+    test(!rating.open && time.open && d().activeElement === rating.querySelector('summary'), 'rating closes alone')
+    test(get('rating') === b.textContent && b.getAttribute('aria-pressed') === 'true', 'rating saved')
+    test(all('#ratingButtons [aria-pressed=true]').length === 1, 'one rating selected')
+    if (b.textContent.includes('Needs work')) widthTests('long rating on summary')
+  }
+  toggleTime()
+  test(compact() && buttons.every(hidden), 'choices tucked away after run')
+  widthTests('both practice menus closed')
+  notes.push('Separate time and rating menus, automatic collapse, focus, selections, live countdown and reset.')
 }
 
 async function integrationChecks() {
@@ -275,7 +331,8 @@ async function integrationChecks() {
       saved.favorites.length === 8 &&
       saved.ideas.length === 2 &&
       saved.sets.length === 1 &&
-      saved.heat === 3,
+      saved.heat === 3 &&
+      saved.rating === get('rating'),
     'studio export',
   )
   saved.heat = 2
@@ -293,6 +350,8 @@ async function integrationChecks() {
   click('#enterStudio')
   for (let i = 0; i < 200 && q('#content').hidden; i++) await wait(25)
   test(get('ideas').length === 2 && get('sets').length === 1 && get('favorites').length === 8, 'restored data')
+  expect('#ratingOptions summary', 'Good')
+  expect('#ratingButtons [aria-pressed=true]', 'Good')
   click('#clearFavorites')
   click('#cancel')
   test(get('favorites').length === 8, 'cancel clearing favorites')

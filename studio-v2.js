@@ -143,7 +143,7 @@ function addInstructions() {
   practice.after(
     instructionBox(
       'How to practice under The Light',
-      'Choose a time and press Start. Perform without stopping when you make a small mistake. Green means keep your rhythm, yellow means begin wrapping up, and red means land your closer.',
+      'Open Timer length, pick a time and press Start. Keep going if you stumble. Green means keep your rhythm, yellow means wrap up, and red means land your closer. After your run, open “How did it feel?” to save a rating.',
     ),
   )
   const coach = document.querySelector('#coach .panel-heading')
