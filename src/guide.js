@@ -1,0 +1,132 @@
+import { btn, icon, db, ui, save, toast, $ } from './ui.js'
+import { lines } from './lines.js'
+let actor,
+  model,
+  clip,
+  current = -1,
+  playing = false,
+  suspended = false
+function voiceLabel() {
+  for (const b of document.querySelectorAll('[data-voice]')) {
+    b.setAttribute('aria-pressed', String(db.settings.voice))
+    b.setAttribute('aria-label', db.settings.voice ? 'Turn off voice guide' : 'Turn on voice guide')
+    b.innerHTML =
+      icon(db.settings.voice ? 'Volume2' : 'VolumeX', 19) + (db.settings.voice ? 'Voice on' : 'Voice off')
+  }
+}
+function stop() {
+  if (clip) {
+    clip.onended = clip.onerror = null
+    clip.pause()
+    clip.remove()
+    clip = null
+  }
+  playing = suspended = false
+  actor?.speaking(false)
+}
+function unavailable(audio) {
+  if (clip !== audio) return
+  stop()
+  db.settings.voice = false
+  save()
+  voiceLabel()
+  toast('Voice is unavailable. You can read Laughrina’s words on screen.')
+}
+function play() {
+  stop()
+  if (current === -1 || !db.settings.voice) return
+  const audio = (clip = new Audio('./voice/' + current + '.mp3'))
+  audio.id = 'guide-track'
+  audio.hidden = true
+  document.body.append(audio)
+  audio.volume = 0.85
+  audio.onended = () => {
+    if (audio === clip) stop()
+  }
+  audio.onerror = () => unavailable(audio)
+  playing = true
+  audio
+    .play()
+    .then(() => {
+      if (audio === clip && playing) actor?.speaking(true)
+    })
+    .catch(() => {
+      if (playing && !suspended) unavailable(audio)
+    })
+}
+function toggle() {
+  db.settings.voice = !db.settings.voice
+  save()
+  if (db.settings.voice) play()
+  else stop()
+  voiceLabel()
+}
+function pause(stopNow) {
+  actor?.pause(stopNow)
+  if (!clip || !playing || stopNow === suspended) return
+  suspended = stopNow
+  if (stopNow) clip.pause()
+  else {
+    const audio = clip
+    audio.play().catch(() => unavailable(audio))
+  }
+}
+window.addEventListener('pagehide', stop)
+document.addEventListener('visibilitychange', () => pause(document.hidden || ui.paused))
+ui.pauseHost = pause
+ui.cheer = () => actor?.act('cheer')
+export function speakButton(menu = false) {
+  const on = db.settings.voice
+  return btn(
+    on ? 'Voice on' : 'Voice off',
+    toggle,
+    on ? 'Volume2' : 'VolumeX',
+    'compact voice',
+    (menu ? '' : 'id="listen" ') +
+      'data-voice aria-pressed="' +
+      on +
+      '" aria-label="Turn ' +
+      (on ? 'off' : 'on') +
+      ' voice guide"',
+  )
+}
+export function welcome() {
+  return `<div class="showtime">
+ <div class="spotlight"><div class="ringlight"></div><div id="hostSocket" role="group" aria-label="Laughrina on stage"><img src="./pip.svg" alt=""></div></div>
+ <div class="welcome">
+ <p class="greet">Hi, I’m Laughrina!</p>
+ <h1>Choose your <em>world!</em></h1>
+ <p class="motto">Less fighting. More laughing. One giggle at a time.</p>
+ <div class="show-controls">${speakButton()}${btn('Dance!', () => actor?.act('dance'), 'Music', 'compact dance')}${btn('Make me laugh', () => actor?.act('laugh'), 'Smile', 'compact laugh')}</div>
+ </div>
+ <a id="original" href="./studio.html"><span class="micicon">${icon('MicVocal', 24)}</span><span><small>Adult comedy</small><strong>Original Laughrina</strong></span></a>
+ </div>`
+}
+export function introduction(i) {
+  return `<aside class="guidance" aria-label="World introduction"><div id="hostSocket"><img alt="" src="./pip.svg"></div><p>${lines[i + 1]}</p>${speakButton()}</aside>`
+}
+export function syncGuide() {
+  const key = ui.avatar ? 8 : ui.world + 1
+  if (key !== current) {
+    current = key
+    play()
+  }
+  voiceLabel()
+  const attach = () => {
+    if (!actor) return
+    actor.place($('#hostSocket'), ui.world >= 0, db.settings.lite, db.settings.quiet, ui.paused)
+    if (playing && !suspended) actor.speaking(true)
+  }
+  if (!actor && $('#hostSocket')) {
+    if (!model)
+      model = import('./laughrina.js')
+        .then((m) => {
+          actor = m.createHost()
+          attach()
+        })
+        .catch(() => {
+          model = null
+          toast('Animation is unavailable. Try Low graphics in Settings.')
+        })
+  } else attach()
+}

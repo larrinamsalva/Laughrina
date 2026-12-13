@@ -1,0 +1,80 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { fresh, validated, worlds, mascots, names } from '../src/data.js'
+test('world counts and game inventory', () => {
+  assert.equal(worlds.length, 7)
+  assert.equal(worlds.flatMap((w) => w.parts).length, 36)
+  assert.equal(names.length, 15)
+  assert.equal(mascots.length, 8)
+})
+test('round-trip local save', () => {
+  const data = fresh()
+  data.stars.push('1-kind0')
+  data.coins = 2
+  data.journal.push('I like the sea')
+  data.tree.push({ type: 4, note: 'For a friend' })
+  data.inventions.push({ name: 'Jet', kind: 4, blocks: [{ kind: 2, x: 2, y: 1, color: 0 }] })
+  data.quiz.skill0 = { at: 4, order: [1, 0, 2], done: false, tried: [0], correct: [4] }
+  data.posters.push(data.actor)
+  assert.deepEqual(validated(JSON.parse(JSON.stringify(data))), data)
+})
+for (const [msg, path, value] of [
+  ['old format', 'version', 0],
+  ['overflow', 'coins', Infinity],
+  ['invalid photo', 'drawings', ['javascript:evil', null]],
+  ['bogus size', 'garden', Array(101).fill(0)],
+  ['bad world', 'bookmarks', [99, 0, 0, 0, 0, 0, 0]],
+  ['wrong settings', 'settings', {}],
+  ['bad inventory', 'characters', [{ name: 'Hi' }]],
+  ['bad message', 'tree', [{ type: 1, note: 22 }]],
+  ['invalid model', 'inventions', [{ name: 'Jet', kind: 4, blocks: [{ kind: 9, x: 22, y: 1, color: 0 }] }]],
+  ['quiz injection', 'quiz', { game: { tried: [0] } }],
+])
+  test('rejects ' + msg, () => assert.throws(() => validated({ ...fresh(), [path]: value })))
+
+import { looks, colors, palettes, newDraft, randomLook, validLook, standard } from '../src/avatar-catalog.js'
+import { makeAvatar } from '../src/avatar-model.js'
+import { existsSync } from 'node:fs'
+import { Box3 } from 'three'
+test('pre-avatar saves keep all original data and receive an empty wardrobe', () => {
+  const data = fresh()
+  data.stars.push('0-story')
+  data.characters.push(data.actor)
+  delete data.avatars
+  delete data.avatarDraft
+  assert.deepEqual(validated(data), { ...data, avatarDraft: newDraft(), avatars: [] })
+})
+test('custom avatar draft, saved looks, characters and poster poses survive a backup', () => {
+  const d = fresh()
+  d.avatarDraft = { name: 'Starlight', bg: 3, pose: 1, look: randomLook() }
+  d.avatars = [d.avatarDraft]
+  d.actor.avatar = d.avatarDraft.look
+  d.posters = [{ ...d.actor, snapshot: [0.51, 0.79, false] }]
+  d.characters = [d.actor]
+  assert.deepEqual(validated(JSON.parse(JSON.stringify(d))), d)
+})
+test('all avatar choices have a local selection picture, valid IDs and finite 3D bounds', () => {
+  for (const [k, v] of Object.entries(looks))
+    for (const i of v.keys()) {
+      assert.ok(existsSync('public/looks/' + k + i + '.webp'))
+      const look = { ...standard(), [k]: i }
+      assert.ok(validLook(look))
+      const root = makeAvatar(look, i % 4, true)(0.35, i * 0.69, false)
+      const b = new Box3().setFromObject(root, true)
+      assert.ok(b.min.y >= -2.61 && b.max.y <= 3.02 && b.min.x >= -2.52 && b.max.x <= 2.52, k + i)
+    }
+})
+test('all avatar fields reject missing, negative, fractional and out-of-range values', () => {
+  const d = fresh()
+  for (const k of Object.keys(standard())) {
+    const v = looks[k] || palettes[colors[k]]
+    for (const n of [undefined, -1, 0.5, v.length, '1']) {
+      const bad = { ...standard(), [k]: n }
+      assert.throws(() => validated({ ...d, avatars: [{ ...newDraft(), look: bad }] }))
+      assert.throws(() => validated({ ...d, actor: { ...d.actor, avatar: bad } }))
+      assert.throws(() => validated({ ...d, avatarDraft: { ...newDraft(), look: bad } }))
+    }
+  }
+  assert.throws(() => validated({ ...d, avatars: Array(101).fill(newDraft()) }))
+  assert.throws(() => validated({ ...d, avatarDraft: { ...newDraft(), name: 'a'.repeat(31) } }))
+})

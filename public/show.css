@@ -1,0 +1,420 @@
+.logo .brandtext {
+  text-align: left;
+  font-size: 0.97em;
+  line-height: 1;
+}
+.logo .brandtext small {
+  display: block;
+  font:
+    900 0.54em/1.1 Nunito,
+    system-ui;
+  letter-spacing: 0.018em;
+  color: var(--muted);
+}
+.showtime {
+  margin: 0 auto clamp(15px, 2vh, 25px);
+  position: relative;
+  max-width: min(1210px, 93vw);
+  display: grid;
+  grid-template-columns: 1fr minmax(450px, 2.18fr) 1fr;
+  align-items: center;
+  gap: 6px;
+}
+.showtime .welcome {
+  padding: 18px 0 15px;
+}
+.showtime .welcome h1 {
+  font-size: clamp(2.65rem, 4.65vw, 4.2rem);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.showtime .welcome .greet {
+  margin: 0 0 4px;
+  font:
+    400 clamp(1.22rem, 1.66vw, 1.52rem) / 1.2 Lilita,
+    sans-serif;
+  color: #7affed;
+  text-shadow: 0 2px 5px #22103e;
+}
+.showtime .welcome .motto {
+  font-size: clamp(1rem, 1.46vw, 1.19rem);
+  margin: 12px 0 14px;
+  color: #fff;
+}
+.show-controls {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.show-controls .btn,
+.guidance .btn {
+  padding-inline: 14px;
+  min-height: 42px;
+  border-radius: 25px;
+  color: white;
+  background: #281558ed;
+  border: 1px solid #9483dd;
+  box-shadow: 0 3px 0 #25104a77;
+}
+.show-controls .btn:hover,
+.guidance .btn:hover {
+  background: #56349c;
+}
+.show-controls .dance svg {
+  color: #f9a0ea;
+}
+.show-controls .laugh svg {
+  color: #ffe252;
+}
+.btn.voice[aria-pressed='true'] {
+  background: #96ffe1;
+  color: #14173a;
+  border-color: #eafff7;
+}
+.btn.voice[aria-pressed='true']:hover {
+  background: #b3ffea;
+}
+.spotlight {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+}
+.spotlight .ringlight {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-11deg);
+  height: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #ff76eead, #8239ff8a 55%, #3a178000 72%);
+  box-shadow:
+    0 0 23px #f49aff73,
+    inset 0 0 24px #eda9ff7d;
+  border: 2px solid #efb8ff75;
+}
+.ringlight:before,
+.ringlight:after {
+  position: absolute;
+  content: '✦';
+  font-size: 32px;
+  color: #fff58c;
+  top: 12%;
+  left: 3%;
+  filter: drop-shadow(0 0 8px #fff68b);
+}
+.ringlight:after {
+  top: 73%;
+  left: 91%;
+  color: #99fff8;
+  font-size: 25px;
+}
+.spotlight #hostSocket {
+  position: absolute;
+  width: auto;
+  height: 105%;
+  aspect-ratio: 1;
+  max-height: 270px;
+  top: 1%;
+}
+#hostSocket canvas,
+#hostSocket img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(1px 4px 6px #1605365c);
+}
+#hostSocket img {
+  width: 35%;
+  margin: auto;
+  animation: bob 3s infinite;
+}
+#original {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  text-decoration: none;
+  padding: 13px 15px 13px 12px;
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(135deg, #23184df2, #352057f5);
+  border: 1px solid #dea6ee85;
+  box-shadow: 0 4px 0 #1e123d6b;
+  line-height: 1.18;
+}
+#original:hover {
+  background: #4a2875;
+}
+#original small {
+  display: block;
+  color: #ffcbef;
+  font-size: 0.85rem;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+#original strong {
+  display: block;
+  font:
+    400 1.14rem/1.1 Lilita,
+    sans-serif;
+  letter-spacing: 0.006em;
+}
+.micicon {
+  border-radius: 50%;
+  background: #eaa2ff26;
+  color: #ffabef;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.light .showtime .welcome .motto,
+.light .showtime .welcome .greet {
+  color: #26154a;
+  text-shadow: 0 1px 2px #fff;
+}
+.guidance {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 2px auto 9px;
+  max-width: 965px;
+  width: fit-content;
+  line-height: 1.35;
+  border-radius: 48px;
+  color: var(--ink);
+  background: var(--panel);
+  padding: 5px 10px 5px 7px;
+  border: 1px solid var(--edge);
+  text-align: left;
+}
+.guidance #hostSocket {
+  flex: none;
+  overflow: hidden;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffdc8b, #e596ff);
+  border: 1px solid #fff8;
+}
+.guidance p {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.guidance .btn {
+  flex: none;
+}
+.hubfoot {
+  margin-top: 25px;
+}
+.portal {
+  animation: portal-arrive 0.36s ease-out both;
+  animation-delay: calc(28ms * var(--n));
+}
+@keyframes portal-arrive {
+  from {
+    opacity: 0.1;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (max-width: 1030px) {
+  .showtime {
+    grid-template-columns: 0.84fr 2fr 0.84fr;
+    max-width: 96vw;
+  }
+  .showtime .welcome h1 {
+    font-size: clamp(2rem, 4.9vw, 3.1rem);
+  }
+  .showtime .welcome .motto {
+    font-size: 1rem;
+  }
+  .show-controls .btn {
+    font-size: 0.9rem;
+    padding-inline: 11px;
+  }
+  #original {
+    justify-self: center;
+    flex-direction: column;
+    text-align: center;
+    gap: 5px;
+    padding: 13px;
+  }
+  #original .micicon {
+    height: 30px;
+    width: 30px;
+  }
+  .spotlight #hostSocket {
+    max-height: 206px;
+  }
+}
+@media (max-width: 850px) {
+  .showtime {
+    grid-template-columns: 0.9fr 2.5fr;
+    max-width: 748px;
+    margin-bottom: 15px;
+    padding: 7px 0;
+    gap: 0;
+  }
+  .showtime .welcome {
+    padding: 10px 0 0;
+  }
+  .spotlight {
+    grid-row: span 2;
+  }
+  .spotlight .ringlight {
+    height: min(20vw, 164px);
+  }
+  .spotlight #hostSocket {
+    height: min(29vw, 218px);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  #original {
+    flex-direction: row;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 12px;
+    border-radius: 25px;
+    padding: 6px 12px;
+    min-height: 41px;
+  }
+  #original strong,
+  #original small {
+    display: inline;
+    font-family: Nunito, system-ui;
+    font-weight: 900;
+    font-size: 0.91rem;
+    margin: 0;
+  }
+  #original small:after {
+    content: ' · ';
+  }
+  #original .micicon {
+    background: none;
+    width: 20px;
+    height: 20px;
+  }
+  #original svg {
+    width: 19px;
+  }
+  .guidance {
+    border-radius: 22px;
+  }
+}
+@media (max-width: 640px) {
+  .showtime {
+    grid-template-columns: 32% 68%;
+    margin: 4px auto 10px;
+    padding: 4px 0;
+  }
+  .showtime .welcome {
+    display: contents;
+  }
+  .spotlight {
+    grid-row: 1/4;
+    min-height: 120px;
+  }
+  .spotlight #hostSocket {
+    height: 36vw;
+    max-height: 164px;
+  }
+  .spotlight .ringlight {
+    height: 26vw;
+    max-height: 126px;
+  }
+  .ringlight:before,
+  .ringlight:after {
+    font-size: 18px;
+  }
+  .showtime .welcome .greet {
+    margin: 5px 0 0;
+    font-size: 1.04rem;
+  }
+  .showtime .welcome h1 {
+    font-size: clamp(1.85rem, 7.65vw, 2.44rem);
+    line-height: 1.01;
+  }
+  .showtime .welcome .motto {
+    font-size: 0.91rem;
+    margin: 7px auto 5px;
+    line-height: 1.25;
+    max-width: 270px;
+    text-wrap: balance;
+  }
+  .show-controls,
+  #original {
+    grid-column: 1/-1;
+  }
+  .show-controls {
+    gap: 5px;
+    margin-top: 9px;
+    display: grid;
+    grid-template-columns: 1fr 0.89fr 1.4fr;
+  }
+  .show-controls .btn {
+    font-size: 0.86rem;
+    padding: 6px;
+    gap: 4px;
+  }
+  .show-controls .btn svg {
+    width: 17px;
+  }
+  #original {
+    margin-top: 10px;
+    min-height: 40px;
+  }
+  .guidance {
+    gap: 8px;
+    padding: 6px;
+    border-radius: 18px;
+  }
+  .guidance p {
+    font-size: 0.87rem;
+  }
+  .guidance .btn {
+    font-size: 0.81rem;
+    padding: 6px;
+    gap: 2px;
+    flex-direction: column;
+    min-width: 64px;
+    border-radius: 14px;
+  }
+  .guidance #hostSocket {
+    height: 43px;
+    width: 43px;
+  }
+  #studio .ahome {
+    justify-self: start;
+  }
+}
+@media (max-width: 370px) {
+  .show-controls .btn svg {
+    display: none;
+  }
+  .showtime .welcome .motto {
+    font-size: 0.85rem;
+  }
+  .showtime .welcome h1 {
+    font-size: 1.68rem;
+  }
+  #original strong,
+  #original small {
+    font-size: 0.83rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal {
+    animation: none;
+  }
+}

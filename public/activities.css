@@ -1,0 +1,239 @@
+/* World-specific tools */
+.mini,
+.topicPic {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  border-radius: 18px;
+  background: var(--field);
+  padding: 15px;
+}
+.mini .row {
+  justify-content: center;
+}
+.mini p {
+  font-size: 1.28rem;
+}
+.topicPic {
+  font-size: 3.1rem;
+  padding: 0;
+}
+.skillart {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.visual .skillart img {
+  height: 195px;
+  object-position: center 38%;
+  border: 0;
+}
+.skillart h3 {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  color: #fff;
+  padding: 18px 8px 10px;
+  background: linear-gradient(transparent, #20133cd9 40%);
+}
+.shirt {
+  width: 112px;
+  height: 94px;
+  background: linear-gradient(40deg, #f95e9e, #ffa1c5);
+  clip-path: polygon(
+    24% 0,
+    40% 0,
+    45% 8%,
+    55% 8%,
+    60% 0,
+    76% 0,
+    100% 25%,
+    84% 43%,
+    74% 34%,
+    74% 100%,
+    26% 100%,
+    26% 34%,
+    16% 43%,
+    0 25%
+  );
+}
+.fold1 {
+  clip-path: polygon(26% 0, 76% 0, 100% 25%, 84% 43%, 74% 34%, 74% 100%, 26% 100%);
+}
+.fold2,
+.fold3 {
+  clip-path: inset(0 26% 0 26%);
+}
+.fold3 {
+  height: 47px;
+  margin-top: 47px;
+}
+.breathing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.25;
+  background: radial-gradient(circle, #6149b3, #24114c);
+  border-radius: 24px;
+}
+#orb {
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 37% 33%, white 0%, #abf5e1 20%, #55bfee 52%, #ad76ff 78%);
+  box-shadow: 0 0 45px #8cfcffba;
+  transition: transform 4s linear;
+}
+#orb.large {
+  transform: scale(1.75);
+  animation: growbubble 4s linear;
+}
+@keyframes growbubble {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.75);
+  }
+}
+.preserve {
+  white-space: pre-wrap;
+}
+.drawing {
+  touch-action: none;
+}
+.pad {
+  position: relative;
+}
+#pen {
+  display: none;
+  position: absolute;
+  border: 2px solid #130c36;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  box-shadow: 0 0 0 2px white;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pad:not(:focus-within) #pen {
+  visibility: hidden;
+}
+#tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.pieces,
+.board {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+.pieces .btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 2px;
+  min-height: 59px;
+  border-radius: 12px;
+  font-size: 0.91rem;
+  touch-action: none;
+}
+.pieces b {
+  font-size: 1.33rem;
+  line-height: 1;
+  text-shadow: 0 1px 4px #210e45;
+}
+.board {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 365px;
+}
+.board button {
+  border-radius: 9px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  aspect-ratio: 1;
+  touch-action: none;
+  font-size: clamp(1.13rem, 2.1vw, 1.79rem);
+  cursor: grab;
+  line-height: 1;
+}
+.board button:hover {
+  outline: 2px solid #f3a831;
+}
+.ghost {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-size: 42px;
+  filter: drop-shadow(0 2px 4px #130745);
+}
+#tools {
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 980px) {
+  .tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tabs .btn {
+    flex: 1 1 auto;
+    min-width: max-content;
+    font-size: 0.9rem;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .visual .skillart img {
+    height: 126px;
+  }
+  .mini {
+    padding: 10px;
+    gap: 6px;
+  }
+  .topicPic {
+    display: none;
+  }
+  .visual .muted {
+    font-size: 0.9rem;
+  }
+  .visual {
+    gap: 9px;
+  }
+  .visual .stage {
+    max-width: min(100%, 315px);
+  }
+  .columns:has(.choices) .stage {
+    max-width: 245px;
+  }
+  .intro p {
+    font-size: 0.98rem;
+  }
+  .visual .row {
+    justify-content: center;
+  }
+  .choices .btn {
+    min-height: 48px;
+  }
+}
+@media (max-width: 400px) {
+  .pieces .btn {
+    font-size: 0.875rem;
+  }
+  .visual .stage {
+    max-width: 252px;
+  }
+  .side {
+    gap: 12px;
+  }
+}
+.notice {
+  color: var(--bright);
+  font-size: 0.95rem;
+}

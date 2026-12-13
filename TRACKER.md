@@ -1,0 +1,71 @@
+# Laughrina’s GiggleVerse · 2.0 review
+
+## Integration checks
+
+| Check | Result |
+| --- | --- |
+| Unchanged Laughrina baseline | Tested before integration at GitHub commit `49555c9`. The original browser run found 4 failing assertions out of 152, covering three problems. |
+| Original content | A SHA-256 comparison of the combined modes, labels, moods, jokes and roasts matches the original. All 85 jokes, five moods and 21 Gentle Fire lines remain. |
+| Original Studio after repairs | 211 browser checks passed. Covered the entry screen, host, modes, dial, favorites, light and dark settings, dashboard, daily prompt, coaching, joke edits, sets, timer, rating, cancel, deletion, escaping typed text, invalid backup rejection and export/import. |
+| Family hub and worlds | 2,623 browser checks passed. All 36 screens, 65 questions in seven rounds, 356 nonempty 3D canvas checks, all nine voice tracks with playback progression, dance, laugh, voice mute, pause/resume, effects and music toggles, sliders, 15 name games, galleries, drawing and synthetic mouse and touch input. |
+| Saving and recovery | Reload retained 171 sample stars, saved designs, inventions and ornaments. Family export, invalid file rejection, confirmed reset, cancelled restore and complete JSON round trip passed. Studio uses a separate file and confirmed restore. Test builds use isolated storage keys. |
+| Character maker | All ten categories, 75 styles, 92 color selections, rotation, zoom, four poses, backgrounds, shuffle, undo, redo, reset, named looks, reopening, updates, PNG previews, reuse on posters and switching to an original mascot. |
+| Browser and devices | Chromium with software 3D at 320 × 680, 360 × 800, 390 × 844, 768 × 1024, 1024 × 768 and 1366 × 900 CSS pixels. Screen sizes are simulated using browser frames. Checks count assertions, including repeated navigation and layout measurements. |
+| Tooling | Lint and syntax checks passed. All 20 Node tests passed. npm audit reported zero known vulnerabilities. All nine local voice clips decoded with audible signal in FFmpeg. |
+
+## Repairs in this review
+
+1. **Joke Garden.** Editing previously removed the saved entry immediately. Refreshing mid-edit permanently lost it. The original remains until Save changes. Cancel and reload both preserve the saved copy.
+2. **Set Builder.** Loading a set previously retained a different name in the form. The form restores the saved name and target. The first and last positions disable impossible moves. A saved set can open rehearsal notes in the Practice Stage.
+3. **Practice Stage.** A practice rating used to disappear on reload. The latest rating is now saved. The timer pauses when you leave the stage or hide the page.
+4. **Shared devices.** The Studio loads after explicit grown-up entry and returns to the entry screen on a new visit. Family reset and export never include Studio keys. The door is self-declared. Use separate device profiles for privacy.
+5. **Continuity.** The two original save formats stay intact. Added guarded restore, confirmation for destructive actions, plain-text display of typed content and local audio for fixed lines. The original site and the public GiggleVerse release remain separate from this approval deployment.
+
+## Included worlds
+
+| World | Playable screens | Scope |
+| --- | ---: | --- |
+| The Giggle Factory | 10 | 15 funny name games, eight original 3D mascots, character editor, square posters, jokes, stories, sound pads, riddles, punchlines, dance and wheel |
+| Kindness Kingdom | 2 | 10 scenarios, replay and unique coin rewards, six town additions |
+| Ready for the Real World | 3 | 14 topics per level, 42 questions, shopping, money, folding and clocks |
+| Feel Better Garden | 7 | Mood, affirmation, breathing, gratitude with deletion, planting, drawing, coloring and quiet space |
+| Little Inventors Laboratory | 8 | Six grid starts with 3D parts, five interactive experiments, engineering puzzles and gallery |
+| Rescue Paws Adventure | 3 | Six pets with five care actions each, six matches and four optional decorations each |
+| Tree of Humanity | 3 | Seven kinds of contributions, printable or downloadable encouragement cards, and local archive |
+
+## Scope and follow-up
+
+- Browser viewport emulation is not physical phone or tablet testing. Check Android multitouch, pen input, real GPU rendering and WebGL context restoration, speaker loudness and silent-mode behavior, a printer, native OS sharing, fullscreen on permitted devices, a full browser shutdown and constrained network or battery conditions.
+- The invention editor is a grid with an interactive 3D model. Life skills use scenario practice and short hands-on tasks. They are not real equipment simulations. The garden is a creative activity. No clinical claim is made.
+- The saved drawings are local PNGs, one per art mode. Storage is limited by the current browser profile. Save backups outside the browser. Backups and local storage are not encrypted. Do not include identifying details.
+- The QA runner automates flows, including simulated touch events. It does not exhaustively test all browser permutations, pointer hardware, content strings or security threats.
+
+See [README](README.md) for the review branch, recovery plan and future publishing steps. Keep the review site private until approved. The production build excludes QA pages and test keys.
+
+---
+
+## Earlier GiggleVerse development history
+
+These inherited notes document earlier releases. The table above records this integration run.
+
+## My avatar
+
+The dedicated #avatar route is available across all worlds. The editor has ten categories, 75 style options and seven color palettes, four poses, four backgrounds and face zoom. Users can store up to 100 named looks in this browser, download a 1080-pixel square portrait and reuse the design in the Giggle Factory. Older version 1 saves acquire a new default draft and an empty gallery. Local data never goes to the site server.
+
+Version 1.1 verification completed with 2,517 browser checks, no failures, 349 nonempty software-rendered canvases and 16 passing Node tests. The browser suite exercised all 75 styles and 92 color selections, plus rotation, zoom, pose, backdrop, shuffle, undo, redo, reset, local save, update, gallery thumbnails, reload, deletion, PNG preview, name games, posters and switching back to a mascot. Inspected desktop, phone and tablet layouts, downloaded a PNG in the test browser and moved the small-screen selectors out of the preview. Hardware graphics and physical devices remain unverified.
+
+## Version 1.0 development checks
+
+- Browser suite finished with 1,801 assertions and zero failures on the release candidate. Assertions include control availability and intermediate states. These are not 1,801 separate games or independent devices.
+- The 36 activity screens were checked for overflow across 320 × 680, 360 × 800, 390 × 844, 768 × 1024, 1024 × 768 and 1366 × 900 CSS-pixel frames. Both hub themes were checked. 169 non-empty canvas checks used software 3D. All 65 round questions completed with advancement, scoring, retry coverage, replay and available next levels. The expanded run retained 171 stars, the gallery and ornaments across reload.
+- Manual and Playwright browser checks covered real mouse drag, caption clipboard readback, a 1080 × 1080 PNG download, unsupported file share fallback, settings, sound toggles, private backup download and restore of a previous 161-star test run, and reset. Reset was rechecked from within a level. The final build reopened a saved poster at 1080 × 1080. No social post or real print job was sent.
+- Lint, data tests and production build are required before packaging. The dependency audit reported zero known advisories. This is not a penetration test.
+
+## Bugs addressed
+
+- Main CSS was overwritten while adding feature styles. Separated stylesheets and guarded the browser suite against missing hub styling.
+- Activity controls shrank too far on desktop. Allowed wrapping or horizontal scrolling of the tab strip with a separate Activities menu.
+- Retained an accessible selectable caption for clipboard restrictions. Browser clipboard readback succeeded on retest.
+- Two competing navigations could leave reset on an old activity. Reset and restore now clear the hash before reloading.
+- Fullscreen permission was denied in the test browser. The fallback explains the restriction and lets users hide and restore the top bar. Both fallback controls passed.
+- Saved poster designs now preserve character animation phase and camera rotation. The music gain slider no longer restarts the song on every input.

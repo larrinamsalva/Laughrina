@@ -1,0 +1,519 @@
+import { makeAvatar } from './avatar-model.js'
+import { Group, Vector3 } from 'three'
+import { group, shape, ball, box, tube, ring } from './shapes.js'
+import { paints } from './data.js'
+const dark = '#231939',
+  white = '#fff8ee',
+  gold = '#ffb831',
+  red = '#ff4270',
+  mint = '#00cd92',
+  blue = '#5686ff',
+  wood = '#96452b'
+const pair = [-1, 1]
+function face(p, x, y, z, size = 1, eyes = true) {
+  const g = group(p, x, y, z, size)
+  if (eyes)
+    for (const d of pair) {
+      const e = group(g, 0.39 * d, 0.13, 0)
+      e.name = 'blink'
+      ball(e, white, 0, 0, 0, 0.228, 0.288, 0.119)
+      ball(e, dark, -0.014 * d, -0.018, 0.069, 0.175, 0.219, 0.104)
+      ball(e, white, -0.06, 0.063, 0.169, 0.058)
+      ball(g, '#ff8471', d * 0.62, -0.14, -0.023, 0.135, 0.067, 0.05)
+    }
+  ball(g, '#471e42', 0, -0.22, 0, 0.253, 0.188, 0.07)
+  ball(g, '#ff6287', 0, -0.314, 0.058, 0.154, 0.083, 0.026)
+  box(g, white, 0, -0.102, 0.07, 0.176, 0.052, 0.022)
+  return g
+}
+function flower(p, x, y, z, c, s = 0.25) {
+  const g = group(p, x, y, z, s)
+  tube(g, '#229847', 0, -0.74, 0, 0.08, 0.81, 0.08)
+  ball(g, mint, 0.25, -0.92, 0, 0.34, 0.14, 0.15).rotation.z = 0.52
+  for (let i = 0; i < 6; i++) ball(g, c, 0.48 * Math.sin(i * 1.047), 0.48 * Math.cos(i * 1.047), 0.055, 0.335)
+  ball(g, gold, 0, 0, 0.26, 0.36)
+  return g
+}
+function gear(p, x, y, z, color, r) {
+  const g = group(p, x, y, z, r)
+  ring(g, color, 0, 0, 0, 1, 1, 0.95)
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5
+    shape('flat', g, color, 1.04 * Math.sin(a), 1.04 * Math.cos(a), 0, 0.14, 0.16, 0.18).rotation.z = -a
+  }
+  box(g, color, 0, 0, 0, 0.73, 0.105, 0.125)
+  box(g, color, 0, 0, 0, 0.105, 0.73, 0.125)
+  ball(g, dark, 0, 0, 0.125, 0.22, 0.22, 0.1)
+  return g
+}
+function wheel(p, x, y, z, r) {
+  tube(p, dark, x, y, z, r, 0.19, r).rotation.x = Math.PI / 2
+  ring(p, gold, x, y, z + 0.2, r * 0.7, r * 0.7, r * 0.7)
+  ball(p, blue, x, y, z + 0.22, r * 0.37, r * 0.37, 0.11)
+}
+function actor(root, m, color) {
+  let fw = 0.86,
+    fy = 0.3,
+    fz = 0.84,
+    w = 0.95
+  const body = group(root, 0, 0, 0)
+  if (m === 0) {
+    ball(body, color, 0, 0.06, 0, 1, 1.71, 0.86)
+    for (let i = 0; i < 24; i++) {
+      const y = ((i % 8) - 3.5) * 0.34,
+        a = i * 8.51,
+        s = Math.sqrt(1 - (y / 1.7) ** 2)
+      ball(body, color, s * Math.sin(a), y, s * 0.84 * Math.cos(a), 0.083)
+    }
+    ring(body, '#5a259d', 0, 0.64, 0, 1.32, 1.52, 0.73)
+    for (const d of pair) {
+      box(body, '#421980', d * 1.01, 0.49, 0, 0.24, 0.43, 0.47)
+      box(body, '#9b50fe', d * 1.15, 0.49, 0, 0.18, 0.32, 0.4)
+      box(body, '#261c44', d * 0.395, 0.57, 0.8, 0.386, 0.26, 0.14).rotation.z = 0.07 * d
+      box(body, '#55e5ff', d * 0.395 - 0.07, 0.615, 0.947, 0.052, 0.181, 0.012).rotation.z = -0.48
+    }
+    box(body, dark, 0, 0.61, 0.93, 0.13, 0.035, 0.026)
+    ring(body, gold, 0, -0.48, 0, 1.06, 0.89, 0.42).rotation.x = 1.32
+    ball(body, gold, 0, -0.79, 0.84, 0.21, 0.21, 0.07)
+    fy = 0.18
+    fz = 0.893
+  } else if (m === 1) {
+    box(body, color, 0, 0.03, 0, 0.89, 1.43, 0.71)
+    for (let i = 0; i < 9; i++)
+      ball(body, [mint, red, gold][i % 3], 0.63 * Math.sin(i * 2.39), 1.39, 0.45 * Math.cos(i * 2.39), 0.26)
+    box(body, dark, 0, 0.38, 0, 0.92, 0.43, 0.73)
+    box(body, red, -1.13, 0.65, -0.35, 0.52, 0.097, 0.11).rotation.z = -0.4
+    box(body, red, 0, -0.9, 0, 0.94, 0.14, 0.75)
+    fy = 0.25
+    fz = 0.76
+  } else if (m === 2 || m === 4) {
+    shape('prism', body, color, 0, 0, 0, 1.7, 0.73, 1.62).rotation.x = -Math.PI / 2
+    for (const [x, y] of [
+      [-0.86, 0.56],
+      [0.9, 0.56],
+      [0.53, -0.34],
+      [-0.18, 0.89],
+      [-0.36, -0.67],
+    ])
+      ball(body, '#d88026', x, y, 0.727, 0.149, 0.142, 0.023)
+    if (m === 4) {
+      box(body, '#be2e69', 0, 0.16, 0.74, 0.79, 0.28, 0.076)
+      for (const d of pair) box(body, white, d * 1.08, 0.59, -0.23, 0.18, 0.54, 0.15).rotation.z = -0.6 * d
+    }
+    fz = 0.85
+    fy = 0.02
+  } else if (m === 3 || m === 6) {
+    box(body, color, 0, -0.43, 0, 1.64, 0.65, 0.79)
+    box(body, m === 3 ? gold : '#109ce7', -0.13, 0.28, 0, 1.32, 0.58, 0.72)
+    box(body, '#a3eeff', -0.13, 0.355, 0.7, 1.21, 0.38, 0.1)
+    for (const d of pair) wheel(body, d * 1.03, -1.04, 0.65, 0.47)
+    if (m === 3) {
+      for (let i = 0; i < 3; i++) {
+        ball(body, '#a6442c', i * 0.82 - 0.88, 1, 0, 0.425)
+        ball(body, red, i * 0.82 - 0.88, 1.28, 0.018, 0.36, 0.18, 0.33)
+      }
+    } else {
+      ring(body, white, 0.33, 1.21, 0, 0.4)
+      tube(body, white, -0.17, 1.19, 0, 0.41, 0.4, 0.41)
+      tube(body, wood, -0.17, 1.6, 0, 0.36, 0.02, 0.36)
+      box(body, red, 1.18, 0.21, -0.25, 0.51, 0.09, 0.81)
+    }
+    fz = 0.86
+    fy = 0.04
+    w = 1.59
+  } else if (m === 5) {
+    box(body, color, 0, -0.13, 0, 1.22, 1.05, 0.69)
+    for (const d of pair) {
+      box(body, dark, 0, 0.91, d * 0.34, 0.95, 0.05, 0.139)
+      box(body, '#c16828', 0, 1.18, d * 0.34, 0.695, 0.44, 0.128)
+      box(body, '#ffe49b', 0, 1.22, d * 0.34 + 0.05, 0.596, 0.341, 0.114)
+    }
+    for (const d of pair) ball(body, gold, d * 0.93, -0.69, 0.71, 0.124, 0.124, 0.064)
+    fz = 0.74
+    fy = 0.03
+    w = 1.26
+  } else {
+    ball(body, color, 0, 0.16, 0, 1.18, 1.32, 0.98)
+    for (let i = 0; i < 18; i++)
+      ball(body, color, 1.04 * Math.sin(i * 2.39), 0.16 + 1.2 * Math.cos(i * 2.39), 0, 0.255)
+    ball(body, white, 0, -0.835, 0, 1.04, 0.59, 0.89)
+    box(body, blue, 0, -0.568, 0, 1.11, 0.128, 0.93)
+    shape('heart', body, red, 0, -0.91, 0.88, 0.187)
+    box(body, '#cf3772', 0, -0.38, -0.65, 1.48, 1.07, 0.24)
+    fz = 0.976
+    w = 1.16
+  }
+  face(body, 0, fy, fz, fw, m !== 0)
+  for (const d of pair) {
+    const arm = group(body, d * w, -0.21, 0)
+    arm.name = 'arm' + d
+    ball(arm, color, 0.37 * d, 0, 0, 0.48, 0.145, 0.15)
+    ball(arm, white, 0.83 * d, 0, 0.04, 0.254)
+    ball(arm, white, 0.75 * d, 0.19, 0.11, 0.129, 0.2, 0.138)
+    if (m !== 3 && m !== 6) {
+      const boot = group(root, d * 0.52, -1.04, 0)
+      boot.name = 'foot' + d
+      ball(boot, dark, 0, -0.31, 0, 0.136, 0.39, 0.136)
+      ball(boot, '#4d2ac2', 0, -0.68, 0.16, 0.4, 0.224, 0.44)
+      ball(boot, white, 0, -0.81, 0.16, 0.4, 0.124, 0.43)
+    }
+  }
+  return body
+}
+function pet(g, n) {
+  const c = ['#db8546', '#8791ac', '#f8efdd', '#47b6d7', '#85c969', '#e7954a'][n]
+  ball(g, c, 0, -0.55, 0, 0.93, 0.88, 0.78)
+  ball(g, white, 0, -0.56, 0.47, 0.65, 0.7, 0.4)
+  ball(g, c, 0, 0.47, 0, 1.14, 1.02, 1)
+  for (const d of pair) {
+    ball(g, c, d * 0.62, -1.19, 0.43, 0.397, 0.238, 0.49)
+    if (n === 0) ball(g, wood, d * 1.03, 0.49, 0.04, 0.41, 0.91, 0.52).rotation.z = 0.235 * d
+    if (n === 1) shape('cone', g, c, d * 0.72, 1.26, 0, 0.5, 0.66, 0.57).rotation.z = -d * 0.31
+    if (n === 2 || n === 5) {
+      const h = n === 2 ? 0.77 : 0.38
+      ball(g, c, d * 0.58, 1.38, 0.07, 0.34, h, 0.33).rotation.z = -0.23 * d
+      ball(g, '#ffb3c0', d * 0.58, 1.42, 0.24, 0.2, h * 0.77, 0.21).rotation.z = -0.23 * d
+    }
+    if (n === 3) ball(g, blue, d * 0.955, -0.37, 0.046, 0.35, 0.65, 0.4).rotation.z = 0.5 * d
+    if (n === 4) ball(g, '#237655', 0, -0.49, -0.355, 1.16, 1.07, 0.87)
+  }
+  face(g, 0, 0.424, 0.96, 1.1)
+  if (n !== 4) ball(g, n === 3 ? gold : dark, 0, 0.427, 1.1, n === 3 ? 0.224 : 0.14, 0.106, 0.1)
+  if (n === 3) ball(g, gold, 0.05, 1.49, 0, 0.118, 0.412, 0.22).rotation.z = -0.33
+}
+function block(g, b) {
+  const m = group(g, (b.x - 3) * 0.76, (2.5 - b.y) * 0.76, 0, 0.37)
+  const c = paints[b.color]
+  if (b.kind === 0) box(m, c, 0, 0, 0)
+  if (b.kind === 1) ball(m, c, 0, 0, 0)
+  if (b.kind === 2) wheel(m, 0, 0, 0, 0.97)
+  if (b.kind === 3) box(m, c, 0, 0, 0, 1, 0.32, 0.86)
+  if (b.kind === 4) shape('prism', m, c, 0, -0.23, 0, 1.17, 0.98, 1.17).rotation.x = Math.PI / 2
+  if (b.kind === 5) {
+    box(m, c, 0, 0, 0)
+    ball(m, white, 0, 0, 0.85, 0.75)
+    ball(m, dark, 0, 0, 1.4, 0.48)
+    ball(m, white, -0.12, 0.19, 1.78, 0.15)
+  }
+  if (b.kind === 6) shape('cone', m, c, 0, 0, 0)
+  if (b.kind === 7) gear(m, 0, 0, 0, c, 0.82).name = 'cog'
+}
+function ground(g, c) {
+  tube(g, c, 0, -1.866, 0, 2.86, 0.165, 2.55)
+  tube(g, '#64468b', 0, -2.08, 0, 2.68, 0.1, 2.42)
+}
+function tree(g, x, z, s) {
+  const t = group(g, x, -1.72, z, s)
+  tube(t, wood, 0, 1, 0, 0.277, 1, 0.26)
+  for (const d of pair) tube(t, wood, 0.53 * d, 1.78, 0, 0.118, 0.81, 0.12).rotation.z = -d * 0.87
+  for (let i = 0; i < 9; i++)
+    ball(
+      t,
+      ['#7844bf', '#d553b3', '#9140b6'][i % 3],
+      1.12 * Math.sin(i * 2.39),
+      2.91 + 0.69 * Math.cos(i * 2.39),
+      -0.28 * (i % 2),
+      0.86,
+      0.89,
+      0.9,
+    )
+}
+function garden(g, o) {
+  ground(g, '#65b63f')
+  if (o.mode === 'tree') {
+    tree(g, 0, 0, 0.94)
+    const objects = o.items.slice(0, 24)
+    objects.forEach(({ type }, i) => {
+      const x = ((i % 6) - 2.5) * 0.55,
+        y = 1.72 - Math.floor(i / 6) * 0.52,
+        z = 1
+      if (type === 0 || type === 4) flower(g, x, y, z, paints[type + 1], 0.232)
+      else {
+        tube(g, gold, x, y + 0.23, z, 0.016, 0.26, 0.016)
+        shape('heart', g, [red, red, gold, mint, blue, '#fff0cd', '#ff8ec3'][type], x, y, z, 0.194).name = 'charm'
+      }
+    })
+  } else if (o.mode === 'town') {
+    for (let i = 0; i < 3; i++) {
+      const x = (i - 1) * 1.62,
+        h = i === 1 ? 1.46 : 1
+      box(g, ['#ff9687', '#ffe7ca', '#c090f7'][i], x, h - 1.64, -0.85, 0.8, h, 0.66)
+      shape('cone', g, [red, blue, '#8342bd'][i], x, h * 2 - 1.17, -0.85, 1.11, 0.8, 1.1)
+      box(g, wood, x, -1.15, -0.165, 0.27, 0.53, 0.08)
+      for (const d of pair) box(g, '#73deff', x + 0.425 * d, h * 2 - 2.19, -0.166, 0.157, 0.24, 0.08)
+    }
+    for (const n of o.items) {
+      if (n === 0 || n === 1)
+        for (const d of pair) flower(g, d * (1.55 + n * 0.58), -1.12, 0.97, paints[2 + n], 0.345)
+      if (n === 2) shape('heart', g, red, 0, 0.35, 0, 0.414)
+      if (n === 3)
+        for (const d of pair) {
+          tube(g, wood, d * 2.33, -0.72, 0.39, 0.052, 1, 0.052)
+          ball(g, gold, d * 2.33, 0.366, 0.39, 0.225)
+        }
+      if (n === 4)
+        for (let i = 0; i < 6; i++) ring(g, paints[i], 0, -1.416, -1.71, 3.8 - i * 0.128, 4.47 - i * 0.18, 0.42)
+      if (n === 5) for (const d of pair) ball(g, '#ff55a3', d * 1.644, 1.61, 0, 0.42, 0.54, 0.43)
+    }
+  } else if (o.mode === 'garden') {
+    for (const d of pair)
+      for (let i = 0; i < 4; i++) ball(g, '#3e9384', d * (1.4 + 0.345 * i), -0.597, -1.3, 0.66, 2 - i * 0.3, 0.76)
+    for (let i = 0; i < 6; i++)
+      box(g, i % 2 ? '#49caff' : '#6fddfb', -0.777 + i * 0.307, -0.04, -1.34, 0.168, 1.62, 0.31)
+    for (let i = 0; i < 15; i++)
+      ball(g, white, ((i % 5) - 2) * 0.34, 0, -0.965, 0.046, 0.167, 0.056).name = 'drop' + i
+    ball(g, '#47cfee', 0, -1.574, 0, 1.42, 0.152, 1.45)
+    for (let i = 0; i < 2; i++) {
+      const b = group(g, 0, 0, 0.5)
+      b.name = 'fly' + i
+      for (const d of pair)
+        ball(b, i ? gold : '#ff46be', d * 0.16, 0, 0, 0.175, 0.245, 0.078).rotation.z = -d * 0.42
+      ball(b, dark, 0, 0, 0, 0.048, 0.18, 0.06)
+    }
+    o.items
+      .slice(-20)
+      .forEach(
+        (n, i) =>
+          (flower(
+            g,
+            Math.sin(i * 2.4) * 1.92,
+            -1 + (i % 3) * 0.088,
+            1.59 * Math.cos(i * 2.4),
+            paints[n + 1],
+            0.305,
+          ).name = 'bloom'),
+      )
+  } else if (o.mode === 'pet') {
+    const p = group(g, 0, -0.34, 0, 0.91)
+    p.name = 'pet'
+    pet(p, o.pet)
+    for (const n of o.items) {
+      if (n === 0) ball(g, red, -1.69, -1.41, 0.95, 0.321)
+      if (n === 1) flower(g, 1.63, -0.69, 0.74, gold, 0.5)
+      if (n === 2) box(g, '#f6789d', 0, -1.581, 0.19, 1.46, 0.134, 0.89)
+      if (n === 3)
+        for (const d of pair) {
+          tube(g, blue, 1.98 * d, -0.68, -1, 0.047, 1, 0.047)
+          shape('heart', g, gold, 1.98 * d, 0.53, -1, 0.32)
+        }
+    }
+  }
+}
+
+function experiment(g, o) {
+  const n = o.value
+  ground(g, '#4879a1')
+  if (o.part === 1) {
+    const a = gear(g, -1.21, 0, 0, gold, 1.126)
+    a.name = 'left'
+    const b = gear(g, 1.1, 0, 0, blue, 1.095)
+    b.name = 'right'
+  } else if (o.part === 2) {
+    for (const d of pair) {
+      const h = group(g, 0, 0, 0)
+      h.name = 'pole' + d
+      for (const side of pair)
+        box(h, side === (d === 1 && n ? -1 : 1) ? '#ff4358' : '#4e92fd', side * 0.504, 0, 0, 0.5, 0.52, 0.425)
+    }
+  } else if (o.part === 3) {
+    for (const d of pair) {
+      box(g, '#ee9f4e', 1.65 * d, 0, 0, 0.06, 0.968, 0.079)
+      box(g, '#ee9f4e', 0.89 * d, 0.95, 0, 0.792, 0.07, 0.073)
+      box(g, '#ee9f4e', 1.16 * d, -0.91, 0, 0.534, 0.07, 0.07)
+    }
+    tube(g, dark, 0, 0.666, 0, 0.315, 0.31, 0.315)
+    ball(g, n ? '#fff240' : '#71839c', 0, 1.088, 0, 0.65)
+    if (n)
+      for (let i = -2; i <= 2; i++)
+        box(
+          g,
+          gold,
+          1.026 * Math.sin(i * 0.92),
+          1.088 + 1.026 * Math.cos(i * 0.92),
+          0,
+          0.045,
+          0.19,
+          0.05,
+        ).rotation.z = -i * 0.92
+    box(g, n ? mint : red, -0.02, n ? -0.91 : -0.49, 0.01, 0.796, 0.094, 0.11).rotation.z = n ? 0 : 0.52
+  } else if (o.part === 4) ball(g, red, 0, 1.8, 0, 0.383).name = 'fall'
+  else {
+    shape('prism', g, gold, 0, -1.07, 0, 0.876, 0.63, 0.81).rotation.x = Math.PI / 2
+    const beam = group(g, 0, -0.173, 0)
+    beam.rotation.z = Math.max(-0.51, Math.min(0.51, (n - o.other) * 0.154))
+    box(beam, wood, 0, 0, 0, 2.4, 0.106, 0.454)
+    for (const d of pair)
+      for (let i = 0; i < (d === 1 ? o.other : n); i++)
+        box(beam, d === 1 ? red : mint, d * (1.88 - (i % 2) * 0.63), 0.415 + Math.floor(i / 2) * 0.6, 0, 0.296)
+  }
+}
+export function model(o) {
+  if (o.mode === 'actor' && o.avatar) return makeAvatar(o.avatar, o.pose, true)
+  const scene = new Group(),
+    g = group(scene)
+  if (o.mode === 'actor') {
+    const p = group(g, 0, 0.12, 0, 0.896)
+    p.name = 'dancer'
+    actor(p, o.model, paints[o.paint])
+    for (let y = -2; y <= 2; y++)
+      for (let x = -3; x <= 3; x++) {
+        const tile = shape(
+          'flat',
+          g,
+          ['#a14ff0', '#f549a7', '#2d78ff', '#2ee0cd'][(x + 7 + y * 3 + 12) % 4],
+          x * 0.797,
+          -1.838,
+          y * 0.77,
+          0.386,
+          0.037,
+          0.363,
+        )
+        tile.name = 'tile'
+      }
+  } else if (o.mode === 'build') {
+    for (const b of o.blocks) block(g, b)
+    box(g, '#4b5a8b', 0, -2.39, 0, 2.978, 0.09, 1.27)
+  } else if (o.mode === 'experiment') experiment(g, o)
+  else if (o.mode === 'skills') lifeSet(g, o)
+  else garden(g, o)
+  const active = []
+  g.traverse((m) => {
+    if (m.name) active.push(m)
+  })
+  const turn = new Vector3(0, 1, 0)
+  return (time, rotation, quiet) => {
+    const t = quiet ? 0.67 : time,
+      beat = Math.sin(4 * t),
+      wave = Math.sin(7 * t),
+      hop = Math.abs(Math.sin(3 * t))
+    scene.rotation.x = 0.132
+    g.setRotationFromAxisAngle(turn, rotation + (quiet ? 0 : Math.sin(t * 0.946) * 0.125))
+    for (const m of active) {
+      const k = m.name,
+        d = k.endsWith('1') && !k.endsWith('-1') ? 1 : -1
+      if (k === 'dancer') {
+        m.rotation.z = o.pose === 0 ? beat * 0.21 : o.pose === 3 ? -0.13 : 0
+        m.rotation.y = o.pose === 1 ? Math.sin(t * 3) * 0.28 : 0
+        m.position.y = 0.13 + (o.pose === 1 ? hop * 0.6 : o.pose === 0 ? Math.abs(beat) * 0.182 : 0)
+      }
+      if (k.startsWith('arm'))
+        m.rotation.z =
+          d *
+          (o.pose === 0
+            ? 0.27 + d * beat * 0.96
+            : o.pose === 1
+              ? 1.27
+              : o.pose === 2 && d > 0
+                ? 1.09 + 0.43 * wave
+                : 0.016)
+      if (k.startsWith('foot')) m.rotation.x = o.pose === 0 ? beat * d * 0.58 : o.pose === 1 ? -0.41 * hop : 0
+      if (k === 'blink') m.scale.y = t % 3.4 < 0.115 ? 0.12 : 1
+      if (k === 'fox') {
+        m.rotation.z = beat * 0.056
+        m.position.y = hop * 0.058
+      }
+      if (k === 'pet') {
+        m.rotation.z = beat * 0.077
+        m.position.y = -0.34 + (o.react ? hop * 0.481 : hop * 0.044)
+      }
+      if (k === 'tile') m.position.y = -1.839 + 0.044 * Math.sin(time * 4 + m.position.x * 2 + m.position.z)
+      if (k.startsWith('drop')) m.position.y = 1.528 - ((Number(k.slice(4)) * 0.229 + t * 2.314) % 3.047)
+      if (k.startsWith('fly')) {
+        m.position.x = 1.72 * Math.sin(t * 1.4 + 3 * d * 0.51)
+        m.position.y = 0.54 + 0.73 * Math.cos(2 * t + d)
+        m.scale.x = 0.54 + 0.45 * Math.sin(15 * t + d)
+        m.rotation.z = 0.433 * Math.sin(t + d)
+      }
+      if (k === 'bloom' || k === 'charm') m.rotation.z = 0.138 * Math.sin(t * 2 + m.position.x)
+      if (k === 'cog') m.rotation.z = t * 0.72
+      if (k === 'left') m.rotation.z = t * o.value
+      if (k === 'right') m.rotation.z = -t * o.value + 0.31
+      if (k.startsWith('pole'))
+        m.position.x = d * (o.value ? 1.84 : 1.01) + d * (o.value ? -0.713 : 0.754) * Math.exp(-time * 3)
+      if (k === 'fall') m.position.y = 1.8 - Math.min(3.09, o.run ? (quiet ? 4 : time * time * o.value) : 0)
+    }
+    return scene
+  }
+}
+
+// Small everyday sets for the three skill levels.
+function lifeSet(g, o) {
+  ground(g, '#5a9e98')
+  const fox = group(g, -1.11, -0.014, 0, 0.895)
+  fox.name = 'fox'
+  const fur = '#ff8032'
+  ball(fox, '#2185aa', 0, -0.8, 0, 0.83, 0.81, 0.66)
+  ball(fox, white, 0, -0.76, 0.45, 0.49, 0.64, 0.32)
+  for (const d of pair) {
+    ball(fox, wood, d * 0.46, -1.61, 0.2, 0.38, 0.23, 0.43)
+    ball(fox, fur, d * 0.86, -0.78, 0.051, 0.22, 0.52, 0.244).rotation.z = d * 0.28
+    shape('cone', fox, fur, d * 0.74, 1.39, 0, 0.52, 0.77, 0.47).rotation.z = -d * 0.26
+    shape('cone', fox, '#ffbeaa', d * 0.784, 1.39, 0.192, 0.32, 0.553, 0.32).rotation.z = -d * 0.26
+  }
+  ball(fox, fur, 0, 0.484, 0, 1.176, 0.96, 0.982)
+  for (const d of pair) ball(fox, white, d * 0.456, 0.123, 0.46, 0.691, 0.46, 0.49)
+  face(fox, 0, 0.41, 0.978, 1.18)
+  ball(fox, dark, 0, 0.404, 1.12, 0.161, 0.1, 0.11)
+  const prop = group(g, 1.375, -0.049, 0, 0.87)
+  if (o.topic === 0 || o.topic === 6) {
+    for (const d of pair) wheel(prop, d * 0.634, -1.64, 0, 0.27)
+    box(prop, blue, 0, -0.98, 0, 1.02, 0.474, 0.488)
+    box(prop, '#92c6ff', 0, -0.53, 0, 1.134, 0.086, 0.543)
+    for (let n = 0; n < Math.min(7, 1 + o.total); n++) {
+      const x = ((n % 3) - 1) * 0.58,
+        y = -0.314 + Math.floor(n / 3) * 0.59
+      ball(prop, n % 2 ? gold : red, x, y, 0, 0.326)
+      ball(prop, mint, x + 0.057, y + 0.33, 0, 0.124, 0.164, 0.081).rotation.z = -0.46
+    }
+  } else if (o.topic < 3) {
+    for (let i = 0; i < Math.min(11, o.total + 1); i++)
+      tube(prop, gold, 0, -1.801 + i * 0.19, 0, 0.784, 0.081, 0.784)
+    ring(prop, gold, 0, 1.08, 0, 0.68)
+    tube(prop, '#ef9528', 0, 1.08, 0, 0.567, 0.084, 0.567).rotation.x = 1.57
+  } else if (o.topic === 3) {
+    box(prop, white, 0, -0.44, 0, 1.15, 1.414, 0.78)
+    ring(prop, blue, 0, -0.666, 0.79, 0.861)
+    ball(prop, '#344973', 0, -0.666, 0.84, 0.631, 0.631, 0.12)
+    box(prop, mint, -0.502, 0.578, 0.783, 0.38, 0.115, 0.05)
+    ball(prop, red, 0.696, 0.532, 0.777, 0.163)
+  } else if (o.topic === 7 || o.topic === 4) {
+    for (const d of pair) {
+      box(prop, d === 1 ? blue : mint, 0.562 * d, -1.094, 0, 0.5, 0.78, 0.541)
+      box(prop, white, 0.562 * d, -0.26, 0, 0.515, 0.072, 0.562)
+    }
+  } else if (o.topic === 13) {
+    tube(prop, dark, 0, -0.77, 0, 0.085, 1.18, 0.085)
+    box(prop, dark, 0, 0.531, 0, 0.532, 1.277, 0.4)
+    for (let i = 0; i < 3; i++) ball(prop, [red, gold, mint][i], 0, 1.288 - i * 0.749, 0.42, 0.313, 0.313, 0.118)
+  } else if (o.topic === 12) {
+    box(prop, dark, 0, -0.11, 0, 0.74, 1.186, 0.21)
+    box(prop, '#86d5fb', 0, 0.014, 0.217, 0.633, 0.924, 0.032)
+    box(prop, white, 0, 0, 0.28, 0.386, 0.102, 0.05)
+    box(prop, white, 0, 0, 0.28, 0.102, 0.386, 0.05)
+  } else if (o.topic === 5) {
+    box(prop, '#6558a5', 0, -1.64, 0, 1.02, 0.18, 0.742)
+    tube(prop, red, 0, -0.847, 0, 0.856, 0.62, 0.856)
+    tube(prop, dark, 0, -0.126, 0, 0.981, 0.066, 0.981)
+    ball(prop, red, 0, 0.012, 0, 0.199)
+  } else if (o.topic === 10) {
+    box(prop, '#9a8df9', 0, -0.884, 0, 0.644, 0.956, 0.615)
+    tube(prop, white, 0, 0.16, 0, 0.274, 0.188, 0.274)
+    box(prop, white, 0.215, 0.4, 0, 0.5, 0.091, 0.115)
+    for (let i = 0; i < 4; i++)
+      ball(prop, '#90d9ff', Math.sin(i * 4) * 0.682, 0.718 + i * 0.31, 0.15, 0.141 + i * 0.037)
+  } else {
+    box(prop, white, 0, 0, 0, 1, 0.974, 0.125)
+    box(prop, red, 0, 0.793, 0.124, 1.031, 0.257, 0.089)
+    for (let i = 0; i < 12; i++)
+      box(
+        prop,
+        i === 4 ? red : blue,
+        ((i % 4) - 1.5) * 0.417,
+        0.271 - Math.floor(i / 4) * 0.435,
+        0.136,
+        0.122,
+        0.124,
+        0.034,
+      )
+  }
+}
