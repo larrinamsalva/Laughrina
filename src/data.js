@@ -1,4 +1,7 @@
+/* global __TEST_STORAGE__ */
 import { newDraft, validDraft, validLook } from './avatar-catalog.js'
+export const storageKey = typeof __TEST_STORAGE__ === 'string' ? __TEST_STORAGE__ : 'giggleverse-v1'
+export const defaultDJ = 'DJ Funky Pickle Pop'
 export const worlds = [
   [
     'The Giggle Factory',
@@ -100,7 +103,9 @@ export const fresh = () => ({
   quiz: {},
   coins: 0,
   town: [],
-  actor: { model: 0, paint: 0, pose: 0, bg: 0, style: 0, name: 'DJ Funky Pickle Pop' },
+  actor: { model: 0, paint: 0, pose: 0, bg: 0, style: 0, name: defaultDJ },
+  djName: '',
+  lastDJ: '',
   avatarDraft: newDraft(),
   avatars: [],
   homeAvatar: null,
@@ -123,6 +128,12 @@ export function validated(obj) {
   const clean = (obj, keys) => Object.fromEntries(Object.keys(keys).map((k) => [k, obj[k]]))
   if (!obj || obj.version !== 1) fail()
   const d = clean(obj, fresh())
+  // A spin in the game can suggest a name without replacing the one chosen for Home.
+  for (const key of ['djName', 'lastDJ']) {
+    if (d[key] === undefined) d[key] = ''
+    if (!string(d[key], 70)) fail()
+    d[key] = d[key].trim()
+  }
   if (d.avatarDraft === undefined) d.avatarDraft = newDraft()
   if (d.avatars === undefined) d.avatars = []
   if (!validDraft(d.avatarDraft) || !list(d.avatars, validDraft, 100)) fail()

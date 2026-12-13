@@ -84,7 +84,14 @@
           <button id="useDailySeed" class="primary-button">Plant this seed 🌱</button>
         </section>
         <section class="hero-card">
-          <div class="mascot" id="hostSocket"><span aria-hidden="true">🌻</span></div>
+          <div class="studio-artist">
+            <div class="mascot" id="hostSocket"><span aria-hidden="true">🌻</span></div>
+            <bdi id="studioArtist" aria-live="polite">Laughrina</bdi>
+            <button class="secondary-button" id="changeAvatar" aria-haspopup="dialog" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4" /></svg>
+              Change avatar
+            </button>
+          </div>
           <div>
             <p class="intro-line">Need a spark before you write?</p>
             <div id="moodGrid" class="mood-grid"></div>
@@ -280,6 +287,18 @@
         </footer>
       </main>
       <div id="studioNotice" role="status"></div>
+      <dialog id="studioLooks" aria-labelledby="studioLooksTitle">
+        <h2 id="studioLooksTitle">Change avatar</h2>
+        <p></p>
+        <div id="studioChoices"></div>
+        <div class="button-row">
+          <a href="./#avatar" target="_blank" rel="noopener" aria-label="Open avatar maker in a new tab">
+            Avatar maker
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12" /></svg>
+          </a>
+          <button class="secondary-button" id="cancelAvatar">Cancel</button>
+        </div>
+      </dialog>
       <dialog id="confirm" aria-labelledby="question">
         <h2 id="question"></h2>
         <p id="details"></p>

@@ -157,7 +157,7 @@ export function shelf() {
    .join('')}
  ${btn('New avatar', () => edit(newDraft()), 'Plus', 'primary')}`,
   )
-  if (list.length) import('./scene.js').then(({ thumbnails }) => thumbnails(list)).catch(() => {})
+  if (list.length) import('./laughrina.js').then(({ thumbnails }) => thumbnails(list)).catch(() => {})
 }
 function picture() {
   const source = $('#scene')

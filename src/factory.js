@@ -1,4 +1,5 @@
-import { names, mascots, paints, scenes, poses, random, pick, range } from './data.js'
+import { useDJName } from './dj.js'
+import { names, mascots, paints, scenes, poses, random, pick, range, defaultDJ } from './data.js'
 import {
   ui,
   db,
@@ -121,6 +122,7 @@ function makeName(all) {
     !all && choices[5] ? food[f] : '',
   ]
   a.name = [t[0], adj[x], ...extra, t[1].split('|')[y % 5], suffix[z]].filter(Boolean).join(' ')
+  if (a.style === 0) db.lastDJ = a.name
   win('name' + a.style)
   redraw()
 }
@@ -281,7 +283,10 @@ export function factory(p) {
     return panel(
       'What’s your funny name?',
       'Pick a game. Choose any pretend letters or favorites, or let the dice decide.',
-      character(),
+      character() +
+        (a.style === 0
+          ? btn('Use on home page', () => useDJName(a.name), 'House', 'primary dj-send')
+          : ''),
       select('Name game', names, a.style, (i) => {
         a.style = i
         a.model = preferred[i]
@@ -499,7 +504,7 @@ export function resetFactory() {
       () => {
         delete db.actor.snapshot
         delete db.actor.avatar
-        Object.assign(db.actor, { model: 0, paint: 0, pose: 0, bg: 0, style: 0, name: 'DJ Funky Pickle Pop' })
+        Object.assign(db.actor, { model: 0, paint: 0, pose: 0, bg: 0, style: 0, name: defaultDJ })
         save()
         redraw()
       },

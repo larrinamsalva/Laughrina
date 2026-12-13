@@ -1,7 +1,6 @@
 import { software } from './software.js'
 import { Scene, OrthographicCamera, HemisphereLight, DirectionalLight, WebGLRenderer } from 'three'
 import { model } from './models.js'
-import { hostRig } from './laughrina.js'
 import { ui, db, listen, $ } from './ui.js'
 let gpu,
   failed = false
@@ -136,27 +135,4 @@ export function mount(o) {
       render()
     }
   })
-}
-
-// Render a small, still portrait only when it is visible in the local gallery.
-export function thumbnails(list) {
-  const modal = $('#modal')
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting || !target.isConnected) continue
-        const index = Number(target.dataset.thumb)
-        const avatar = list[index]?.look
-        if (!avatar && index !== -1) continue
-        const figure = avatar ? model({ mode: 'actor', pose: 3, avatar })(0.53, -0.08, true) : hostRig()(0.53)
-        const shift = avatar ? [0, -0.24, 0.02, 0.34, -0.12, 0.23][avatar.build] : 0
-        const portrait = new OrthographicCamera(-1.68, 1.68, 2.439 + shift, -0.921 + shift, 0.1, 80)
-        software(target, 104, 104)(figure, portrait)
-        observer.unobserve(target)
-      }
-    },
-    { root: modal },
-  )
-  for (const canvas of modal.querySelectorAll('[data-thumb]')) observer.observe(canvas)
-  modal.addEventListener('close', () => observer.disconnect(), { once: true })
 }

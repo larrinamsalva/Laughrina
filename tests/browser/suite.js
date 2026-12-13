@@ -497,7 +497,9 @@ async function suite() {
     await avatars()
     note('3D canvas checks: ' + count + ' / ' + q('#scene').dataset.engine)
     await stageChecks()
+    await djAndStudio()
     await familyBackup()
+    assert(q('#djBadge bdi')?.textContent === state().djName && !!state().djName, 'DJ badge restored')
     await waitFor(() => q('#hostSocket canvas[data-ready]'), 'host after backup restore')
     assert(
       q('.greet bdi')?.textContent === state().homeAvatar && state().homeAvatar === 'Sunny',
@@ -879,6 +881,119 @@ async function hostChecks() {
   await waitFor(() => q('.portals'), 'home')
   assert(!audio(), 'still silent on return')
   note('Animated host, laugh and dance poses, guide audio, pause, resume, mute, and family boundary.')
+}
+async function djAndStudio() {
+  screen = 'Disco Pickle DJ on Home'
+  const artist = () => q('#djBadge bdi')?.textContent
+  const game = () => q('.funname') && find('Make my name')
+  const home = () => q('.showtime') && q('#hostSocket canvas[data-ready]')
+  click('Add DJ name')
+  fill('#djName', '   ')
+  click('Save DJ name', 'dialog')
+  assert(q('#djError')?.textContent && !state().djName, 'empty nickname stays in editor')
+  click('Play Disco Pickle DJ', 'dialog')
+  await waitFor(game, 'DJ game shortcut')
+  need(state().actor.style === 0, 'shortcut selects the DJ game')
+  for (const s of ['First letter', 'Middle letter', 'Month', 'Mood', 'Color', 'Food']) pick(s, 2)
+  click('Make my name')
+  const made = q('.funname').textContent
+  assert(made === state().lastDJ && made.includes('Gold Giggly Fries'), 'saved the actual generated DJ name')
+  click('Use on home page')
+  await waitFor(home, 'home with the DJ name')
+  assert(artist() === made && state().djName === made && state().homeAvatar === 'Sunny', 'name and avatar coexist')
+  widths()
+  await visit(0)
+  pick('Month', 1)
+  click('Make my name')
+  const second = q('.funname').textContent
+  assert(second !== made && state().djName === made, 'a new spin cannot overwrite the home badge')
+  pick('Name game', 2)
+  assert(!find('Use on home page') && state().lastDJ === second, 'other games leave the DJ name alone')
+  click('Home')
+  await waitFor(home, 'back from Cheese')
+  q('#djBadge').click()
+  assert(q('.dj-pick bdi')?.textContent === second, 'last DJ suggestion after another game')
+  widths()
+  click('Use this name', 'dialog')
+  assert(artist() === second && doc().activeElement === q('#djBadge'), 'apply suggestion and restore focus')
+  q('#djBadge').click()
+  const typed = '<i>' + 'Z'.repeat(63) + '</i>'
+  fill('#djName', typed)
+  click('Save DJ name', 'dialog')
+  assert(artist() === typed && !q('#djBadge i'), 'manual DJ name is plain text')
+  widths()
+  q('#djBadge').click()
+  click('Remove name', 'dialog')
+  assert(!state().djName && !!find('Add DJ name') && state().homeAvatar === 'Sunny', 'remove DJ only')
+  click('Add DJ name')
+  fill('#djName', 'DJ Sunny Pickles')
+  click('Save DJ name', 'dialog')
+  await load()
+  await waitFor(home, 'home after reload')
+  assert(artist() === 'DJ Sunny Pickles', 'typed name survives reload')
+  note('Disco Pickle DJ shortcut, game result, recent suggestion, manual entry, editing, removal and reload.')
+
+  screen = 'Studio avatar from home'
+  const preference = 'qa-laughrina-performer'
+  const family = localStorage.getItem(key)
+  const other = state().avatars.find((a) => a.name !== 'Sunny')
+  const host = () => q('#hostSocket canvas[data-ready]')
+  const open = async () => {
+    const loaded = new Promise((resolve) => (frame.onload = resolve))
+    q('#original').click()
+    await loaded
+    need(q('#content')?.hidden && !host(), 'profile waits for Studio entry')
+    click('Enter the Comedy Studio')
+    await waitFor(host, '3D Studio character')
+  }
+  localStorage.removeItem(preference)
+  try {
+    await open()
+    assert(host().getAttribute('aria-label').startsWith('Your animated avatar'), 'Studio follows the home avatar')
+    assert(q('#studioArtist').textContent === 'DJ Sunny Pickles', 'Studio follows the DJ name')
+    widths()
+    click('Change avatar')
+    assert(all('#studioChoices button').length === 4 && !q('#studioChoices i'), 'all choices as plain text')
+    assert(q('#studioChoices [aria-pressed=true]').textContent === 'Same as home', 'default follows home')
+    widths()
+    await waitFor(
+      () => all('#studioChoices canvas').every((c) =>
+        c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0)),
+      'Studio portraits rendered',
+    )
+    click(other.name, '#studioChoices')
+    need(q('#studioArtist').textContent === other.name && !q('#studioArtist i'), 'other saved avatar')
+    widths()
+    click('Hit me again 😂')
+    assert(host().dataset.action === 'laugh', 'saved Studio host laughs at jokes')
+    await load()
+    await open()
+    assert(q('#studioArtist').textContent === other.name, 'Studio choice survives reload')
+    click('Change avatar')
+    click('Laughrina', '#studioChoices')
+    assert(host().getAttribute('aria-label').startsWith('Laughrina'), 'original host still available')
+    click('Change avatar')
+    click('Same as home', '#studioChoices')
+    assert(q('#studioArtist').textContent === 'DJ Sunny Pickles', 'rejoin Home')
+    assert(localStorage.getItem(key) === family, 'Studio leaves the family profile untouched')
+    // Simulate saving from an avatar maker tab while the Studio stays open.
+    const changed = state()
+    changed.homeAvatar = null
+    changed.djName = ''
+    localStorage.setItem(key, JSON.stringify(changed))
+    await waitFor(() => q('#studioArtist').textContent === 'Laughrina', 'another tab changed host')
+    click('Change avatar')
+    localStorage.setItem(key, family)
+    await waitFor(() => q('#studioArtist').textContent === 'DJ Sunny Pickles', 'another tab restored host')
+    assert(q('#studioLooks').open && q('#studioChoices canvas').dataset.thumb !== '-1', 'open picker follows changes')
+    click('Cancel', '#studioLooks')
+  } finally {
+    localStorage.setItem(key, family)
+    localStorage.removeItem(preference)
+  }
+  await load()
+  await waitFor(home, 'return to home page')
+  note('Studio follows Home after entry, changes looks independently, reacts, reloads and returns to Home.')
 }
 async function familyBackup() {
   screen = 'Family backups'

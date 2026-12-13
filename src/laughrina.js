@@ -351,3 +351,25 @@ export function createHost() {
     },
   }
 }
+
+// Render a small, still portrait only when it is visible in the local gallery.
+export function thumbnails(list, modal = document.getElementById('modal')) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !target.isConnected) continue
+        const index = Number(target.dataset.thumb)
+        const avatar = list[index]?.look
+        if (!avatar && index !== -1) continue
+        const figure = avatar ? makeAvatar(avatar, 3, true)(0.53, -0.08, true) : hostRig()(0.53)
+        const shift = avatar ? [0, -0.24, 0.02, 0.34, -0.12, 0.23][avatar.build] : 0
+        const portrait = new OrthographicCamera(-1.68, 1.68, 2.439 + shift, -0.921 + shift, 0.1, 80)
+        software(target, 104, 104)(figure, portrait)
+        observer.unobserve(target)
+      }
+    },
+    { root: modal },
+  )
+  for (const canvas of modal.querySelectorAll('[data-thumb]')) observer.observe(canvas)
+  modal.addEventListener('close', () => observer.disconnect(), { once: true })
+}

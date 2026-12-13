@@ -7,6 +7,18 @@ test('world counts and game inventory', () => {
   assert.equal(names.length, 15)
   assert.equal(mascots.length, 8)
 })
+test('DJ name and latest game result are optional, separate and limited to 70 characters', () => {
+  const old = fresh()
+  delete old.djName
+  delete old.lastDJ
+  assert.deepEqual(validated(old), fresh())
+  const data = { ...old, djName: 'DJ Waffle', lastDJ: 'DJ Disco Pickle' }
+  assert.deepEqual(validated(JSON.parse(JSON.stringify(data))), data)
+  for (const key of ['djName', 'lastDJ']) {
+    assert.throws(() => validated({ ...data, [key]: 'z'.repeat(71) }))
+    assert.throws(() => validated({ ...data, [key]: [] }))
+  }
+})
 test('round-trip local save', () => {
   const data = fresh()
   data.stars.push('1-kind0')

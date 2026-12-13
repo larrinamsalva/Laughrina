@@ -1,5 +1,6 @@
 import { btn, icon, db, ui, save, toast, $, esc, dialog, closeDialog, redraw } from './ui.js'
 import { playLaugh, stopLaugh, laughLevel } from './audio.js'
+import { djBadge } from './dj.js'
 import { openAvatar } from './avatar.js'
 import { avatarTracks, isAvatarTrack, lines } from './lines.js'
 let actor,
@@ -130,7 +131,7 @@ function chooseHost() {
      <div class="host-list">${tile(null, -1)}${looks.map((a, i) => tile(a.name, i)).join('')}</div>
      ${btn(looks.length ? 'Open avatar maker' : 'Make my avatar', openAvatar, 'UserRound', 'gold')}`,
   )
-  import('./scene.js')
+  import('./laughrina.js')
     .then(({ thumbnails }) => {
       if ($('#modal[open] .host-list')) thumbnails(looks)
     })
@@ -166,7 +167,7 @@ export function welcome() {
   return `<div class="showtime">
  <div class="spotlight"><div class="ringlight"></div><div id="hostSocket" role="group" aria-label="${guest ? 'Your avatar' : 'Laughrina'} on stage"><img src="./pip.svg" alt=""></div></div>
  <div class="welcome">
- <p class="greet">${guest ? `It’s your show, <bdi>${name}</bdi>!` : 'Hi, I’m Laughrina!'}</p>
+ <div class="billing"><p class="greet">${guest ? `It’s your show, <bdi>${name}</bdi>!` : 'Hi, I’m Laughrina!'}</p>${djBadge()}</div>
  <h1>Choose your <em>world!</em></h1>
  <p class="motto">Less fighting. More laughing. One giggle at a time.</p>
  <div class="show-controls">${speakButton()}${btn('Dance!', dance, 'Music', 'compact dance')}${btn('Make me laugh', laugh, 'Smile', 'compact laugh', 'data-own-sound')}${btn('Change host', chooseHost, 'ArrowLeftRight', 'compact host-switch', 'aria-haspopup="dialog"')}</div>

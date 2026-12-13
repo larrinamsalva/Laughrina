@@ -115,6 +115,18 @@ function markRating(label) {
   showRating(label)
   store('laughrina-rating', label)
 }
+// null follows Home, an empty string pins Laughrina, and a saved nickname pins its look.
+const validPerformer = (value) => value === null || (typeof value === 'string' && value.length <= 30)
+let performer = load('laughrina-performer', null)
+if (!validPerformer(performer)) performer = null
+function getStudioPerformer() {
+  return performer
+}
+function setStudioPerformer(value) {
+  if (!validPerformer(value)) return
+  performer = value
+  store('laughrina-performer', value)
+}
 function bindStudio() {
   const heat = load('laughrina-heat', 1)
   $('#roastSlider').value = String(heat)
@@ -143,6 +155,7 @@ function studioData() {
     sets,
     theme: document.body.classList.contains('light') ? 'light' : 'dark',
     rating: $('#lastRating').textContent,
+    performer,
     heat: Number($('#roastSlider').value),
   }
 }
@@ -170,6 +183,7 @@ function validateStudio(raw) {
     !list(raw.favorites, (x) => x && str(x.text) && str(x.mode) && str(x.tag)) ||
     !list(raw.sets, (s) => s && str(s.name) && num(s.target) && list(s.items, joke)) ||
     !str(raw.rating) ||
+    (raw.performer !== undefined && !validPerformer(raw.performer)) ||
     !['light', 'dark'].includes(raw.theme) ||
     ![1, 2, 3].includes(raw.heat)
   )
@@ -178,6 +192,7 @@ function validateStudio(raw) {
 }
 function restoreStudio(data) {
   const keys = ['ideas', 'favorites', 'sets', 'theme', 'heat', 'rating']
+  if (data.performer !== undefined) keys.push('performer')
   const before = []
   try {
     for (const k of keys) {

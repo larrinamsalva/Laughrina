@@ -83,11 +83,18 @@ run.onclick = async () => {
     'heat',
     'writer',
     'rehearsal',
+    'performer',
   ].map(key)
 
   try {
     keys.forEach((k) => localStorage.removeItem(k))
     await load()
+    click('#changeAvatar')
+    test(q('#studioLooks').open, 'avatar chooser after entry')
+    click('#studioChoices button:nth-child(2)')
+    test(get('performer') === '' && !q('#studioLooks').open, 'pin original Laughrina')
+    expect('#studioArtist', 'Laughrina')
+    test(q('#hostSocket canvas').getAttribute('aria-label').startsWith('Laughrina'), 'original rig')
     test(all('.mode-button').length === 6, 'six modes')
     test(all('.how-it-works').length === 6, 'all guidance')
     for (const box of all('.how-it-works')) {
@@ -179,6 +186,11 @@ run.onclick = async () => {
     test(q('#ideaTitle').value === 'RV', 'edit value')
     test(get('ideas')?.length === 2, 'Edit removed the original before saving')
     await load()
+    expect('#studioArtist', 'Laughrina')
+    click('#changeAvatar')
+    expect('#studioChoices [aria-pressed=true]', 'Laughrina')
+    click('#cancelAvatar')
+    test(!q('#studioLooks').open && get('performer') === '', 'cancel keeps Studio avatar')
     test(get('ideas')?.length === 2, 'Edit followed by reload lost an idea')
     test(q('#lastRating').textContent.includes('Bombed'), 'Practice rating disappeared after reload')
     test(!q('#timerOptions').open && !q('#ratingOptions').open, 'menus collapsed on reload')
@@ -332,9 +344,15 @@ async function integrationChecks() {
       saved.ideas.length === 2 &&
       saved.sets.length === 1 &&
       saved.heat === 3 &&
-      saved.rating === get('rating'),
+      saved.rating === get('rating') &&
+      saved.performer === '' &&
+      !('djName' in saved) &&
+      !('avatars' in saved),
     'studio export',
   )
+  await putFile({ ...saved, performer: 42 })
+  test(q('#transfer').open && !q('#confirm').open, 'invalid performer rejected')
+  saved.performer = null
   saved.heat = 2
   saved.rating = 'Good'
   await putFile(saved)
@@ -347,6 +365,7 @@ async function integrationChecks() {
   click('#accept')
   await loaded
   test(q('#content').hidden && get('heat') === 2 && get('rating') === 'Good', 'restored and re-locked')
+  test(get('performer') === null, 'follow Home setting restored')
   click('#enterStudio')
   for (let i = 0; i < 200 && q('#content').hidden; i++) await wait(25)
   test(get('ideas').length === 2 && get('sets').length === 1 && get('favorites').length === 8, 'restored data')

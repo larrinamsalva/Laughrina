@@ -43,6 +43,57 @@
   margin: 12px 0 14px;
   color: #fff;
 }
+.billing {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 5px 14px;
+  margin-bottom: 8px;
+}
+.showtime .billing .greet {
+  margin: 0;
+}
+.btn.dj-badge {
+  padding: 7px 14px;
+  min-height: 42px;
+  border-radius: 24px;
+  color: #ffe779;
+  border: 1px solid #ffd75e;
+  background: linear-gradient(140deg, #50257e, #24154f 86%);
+  box-shadow: inset 0 2px 0 #ffffff22, 0 3px 0 #31105699;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.dj-badge bdi,
+.dj-pick bdi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 400 clamp(1.13rem, 1.7vw, 1.45rem)/1.12 Lilita, sans-serif;
+}
+.dj-badge svg {
+  color: #93ffef;
+  flex: none;
+}
+.dj-badge:hover {
+  filter: brightness(1.18);
+}
+.dj-pick strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dj-pick bdi {
+  color: var(--accent);
+  font-size: 1.55rem;
+}
+#djError:empty {
+  display: none;
+}
+.dj-send {
+  align-self: center;
+}
 .show-controls {
   display: flex;
   justify-content: center;
@@ -397,8 +448,14 @@
     font-size: 18px;
   }
   .showtime .welcome .greet {
-    margin: 5px 0 0;
     font-size: 1.04rem;
+  }
+  .billing {
+    margin: 4px 0 8px;
+  }
+  .btn.dj-badge {
+    padding: 6px 10px;
+    font-size: 0.91rem;
   }
   .showtime .welcome h1 {
     font-size: clamp(1.85rem, 7.65vw, 2.44rem);

@@ -1,5 +1,4 @@
-/* global __TEST_STORAGE__ */
-import { fresh, validated, worlds } from './data.js'
+import { fresh, validated, worlds, storageKey } from './data.js'
 import { syncAudio, sound, unlock } from './audio.js'
 import {
   House,
@@ -156,7 +155,6 @@ export const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
-const storageKey = typeof __TEST_STORAGE__ === 'string' ? __TEST_STORAGE__ : 'giggleverse-v1'
 let timer,
   saveProblem = false
 export const ui = { world: -1, part: 0, paused: false, after: [], clean: [], help: '', t: 0 }
