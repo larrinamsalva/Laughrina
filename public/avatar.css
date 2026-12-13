@@ -1,0 +1,723 @@
+/* The avatar editor shares its navigation and theme with all seven worlds. */
+.avatar-nav:not(.selected) svg {
+  color: var(--accent);
+}
+@media (min-width: 921px) and (max-width: 1220px) {
+  .toprow {
+    padding-inline: 16px;
+    gap: 7px;
+  }
+  .btn.navitem {
+    padding-inline: 7px;
+    gap: 6px;
+    font-size: 0.94rem;
+  }
+  nav {
+    gap: 3px;
+  }
+  .controls {
+    gap: 6px;
+  }
+}
+@media (max-width: 635px) {
+  nav {
+    gap: 4px;
+    justify-content: space-around;
+  }
+  .btn.navitem {
+    padding: 7px 6px;
+    font-size: 0.9rem;
+    gap: 4px;
+  }
+  .navmy,
+  .navitem svg:last-child {
+    display: none;
+  }
+  .navitem span:first-letter {
+    text-transform: uppercase;
+  }
+}
+@media (max-width: 400px) {
+  .btn.navitem {
+    font-size: 0.87rem;
+    min-height: 41px;
+    padding-inline: 5px;
+  }
+  .btn.navitem svg {
+    display: none;
+  }
+}
+#studio {
+  width: min(1160px, 95%);
+  margin: auto;
+  padding: clamp(12px, 2.45vh, 30px) 0 42px;
+  --av-border: 1px solid var(--edge);
+  --av-shadow: 0 6px 0 #16094b7a, 0 14px 32px #0d072c44;
+}
+.avhead,
+.avworkspace,
+.avtabs,
+.avgrid,
+.avtools,
+.avselect,
+.avcolors {
+  display: grid;
+}
+.avhead {
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  margin-bottom: clamp(14px, 2vh, 26px);
+}
+.avhead .ahome {
+  justify-self: start;
+}
+.avhead .row {
+  justify-self: end;
+}
+.avhead h1 {
+  font-size: clamp(2rem, 3.7vw, 3.05rem);
+  text-align: center;
+  color: #fff;
+  letter-spacing: -0.015em;
+  text-shadow:
+    0 3px 0 #7159ba,
+    0 5px 0 #2e187d,
+    0 7px 17px #261268bb;
+}
+.avhead em {
+  font-style: normal;
+  color: #ffe258;
+  text-shadow:
+    0 3px #ed7428,
+    0 5px #41156b,
+    0 8px 18px #41156b;
+}
+.avworkspace {
+  grid-template-columns: minmax(0, 0.845fr) minmax(0, 1.15fr);
+  gap: 18px;
+  align-items: start;
+  grid-template-rows: 1fr auto;
+}
+.mirror,
+.atelier,
+.avtools {
+  border: var(--av-border);
+  border-radius: 29px;
+  padding: 16px;
+  background: var(--panel);
+  box-shadow: var(--av-shadow);
+}
+.mirror {
+  grid-row: span 2;
+  position: sticky;
+  top: 9px;
+  padding: 12px 12px 18px;
+}
+.avview {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  border-radius: 21px;
+  border: var(--av-border);
+  height: clamp(306px, calc(100dvh - 350px), 480px);
+  background: radial-gradient(circle at 49% 44%, #ffe3fb, #ae88fc 56%, #7444d9 98%);
+  box-shadow:
+    inset 0 1px 8px #ffffff44,
+    inset 0 -36px 74px #6024b13d;
+}
+.avview.backdrop1 {
+  background: radial-gradient(circle, #ffe8b1, #ef4b80);
+}
+.avview.backdrop2 {
+  background: radial-gradient(circle, #d5ffef, #00a5c7);
+}
+.avview.backdrop3 {
+  background: url(./art/sky.webp) center/cover;
+}
+.avview:before,
+.avview:after {
+  position: absolute;
+  content: '✦';
+  top: 26%;
+  left: 12%;
+  color: #fff;
+  font-size: clamp(20px, 3vw, 36px);
+  line-height: 1;
+  text-shadow:
+    1.2em 0.84em 0 #fff7,
+    0.48em 3.95em 0 #ffef71;
+  pointer-events: none;
+  z-index: -1;
+}
+.avview:after {
+  left: auto;
+  top: 56%;
+  right: 10%;
+  font-size: 21px;
+  text-shadow:
+    -1em -3em #ffef71,
+    0.48em 4em #fff9;
+}
+.mirror #stage {
+  position: absolute;
+  aspect-ratio: 1;
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.mirror #scene {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(1px 4px 2px #49197826);
+}
+.cornerbar,
+.turnbar,
+.dressbar,
+.choicehead,
+.lookrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cornerbar,
+.turnbar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  pointer-events: none;
+}
+.cornerbar {
+  top: 11px;
+}
+.turnbar {
+  bottom: 12px;
+}
+.avview .btn,
+.stagehint {
+  pointer-events: auto;
+  color: white;
+  background: #311865db;
+  border: 1px solid #ffffff80;
+  box-shadow: 0 2px 4px #21044026;
+}
+.avview .btn:hover {
+  background: #41217e;
+}
+.avview .btn.compact {
+  border-radius: 48px;
+}
+.stagehint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-size: 0.81rem;
+  border-radius: 70px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.dressbar {
+  margin: 13px 2px 7px;
+  gap: 9px;
+}
+.dressbar > .compact {
+  flex: 1;
+  font-size: 1rem;
+}
+.dressbar button:disabled {
+  opacity: 0.48;
+}
+.avselect {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 2px 0;
+}
+.avselect label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.avselect select {
+  padding: 4px 10px;
+  min-height: 40px;
+  color: var(--ink);
+  margin-top: 3px;
+  font-size: 1rem;
+  font-weight: 900;
+}
+.atelier {
+  padding: 16px 17px 18px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.feature {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.avtabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.btn.avtab {
+  gap: 4px;
+  min-height: 59px;
+  padding: 8px 2px;
+  flex-direction: column;
+  font-size: 0.94rem;
+  border-radius: 16px;
+  box-shadow: none;
+  background: var(--surface);
+  border: 1px solid transparent;
+}
+.avtab svg {
+  color: #c9a9ff;
+}
+.avtab:nth-child(3n + 2) svg {
+  color: #75f2ff;
+}
+.avtab:nth-child(3n + 3) svg {
+  color: #ff96c6;
+}
+.light .avtab svg {
+  color: #7140bc;
+}
+.btn.avtab[aria-pressed='true'] {
+  background: linear-gradient(165deg, #9851ff, #6427cd);
+  border-color: #c897ff;
+  color: white;
+  box-shadow:
+    inset 0 2px 1px #ffffff33,
+    0 3px 0 #4d16a0;
+}
+.avtab[aria-pressed='true'] svg {
+  color: #ffe959;
+}
+.feature {
+  border-top: var(--av-border);
+  margin-top: 16px;
+  padding: 14px 1px 0;
+}
+.choicehead {
+  margin: 0 1px 11px;
+}
+.choicehead h2 {
+  font-size: 1.57rem;
+}
+.choicehead strong {
+  font-size: 1.06rem;
+}
+.choicehead span {
+  font-weight: 900;
+  color: var(--accent);
+  font-size: 0.96rem;
+}
+.avgrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+.avitem.btn {
+  flex-direction: column;
+  gap: 6px;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 13px;
+  justify-content: flex-start;
+  padding: 0;
+  font-size: 0.82rem;
+  line-height: 1.14;
+}
+.avitem.btn:hover {
+  background: transparent;
+}
+.avitem[aria-pressed='true'] {
+  color: var(--accent);
+}
+.sample {
+  display: block;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 1;
+  background: linear-gradient(150deg, #eee6ff, #b1a2ff);
+  border: 2px solid #ffffff52;
+  box-shadow: 0 3px 0 var(--shade);
+}
+.sample img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.avitem[aria-pressed='true'] .sample {
+  background: linear-gradient(155deg, #fff7e4, #ffd57a);
+  border-color: #ffda3d;
+  box-shadow:
+    0 0 0 2px #ffd234,
+    0 3px 9px #25114854;
+}
+.sample svg {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  background: #ffdb35;
+  border-radius: 50%;
+  padding: 2px;
+  stroke-width: 4px;
+  color: #371646;
+  width: 24px;
+  height: 24px;
+}
+.colorset {
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: var(--av-border);
+}
+.avcolors {
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 3px;
+}
+.btn.tint {
+  padding: 0;
+  border: 0;
+  aspect-ratio: 1;
+  min-height: 34px;
+  box-shadow: none;
+  outline-offset: 0;
+  background: transparent;
+  border-radius: 50%;
+}
+.tint:before {
+  content: '';
+  position: absolute;
+  inset: 3px 2px;
+  border-radius: 50%;
+  background: var(--chip);
+  border: 1px solid #ffffff78;
+  box-shadow:
+    inset 0 2px 2px #fff3,
+    0 3px 0 #140c3136;
+}
+.light .tint:before {
+  border-color: #25175542;
+}
+.tint[aria-pressed='true']:before {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--accent);
+}
+.tint svg {
+  z-index: 1;
+  stroke-width: 4;
+  color: white;
+  filter: drop-shadow(0px 1px 1px #140c31) drop-shadow(0 0 2px #140c31);
+}
+.avtools {
+  grid-template-columns: repeat(3, auto);
+  padding: 14px 14px 17px;
+  gap: 10px;
+  align-self: end;
+}
+.avtools .btn {
+  padding-inline: 8px;
+  font-size: 0.99rem;
+  min-height: 48px;
+}
+.lookrow .openlook {
+  font-size: 1.1rem;
+  text-align: left;
+  flex: 1;
+  justify-content: flex-start;
+  padding: 0.45em 0.63em;
+}
+.openlook canvas {
+  flex: none;
+  width: 59px;
+  height: 59px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff2d1, #a593ff);
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  .avworkspace {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .mirror {
+    padding: 9px 9px 15px;
+  }
+  .atelier {
+    padding: 11px;
+  }
+  .avtools .btn {
+    font-size: 0.89rem;
+  }
+  .avtools .btn svg {
+    display: none;
+  }
+  .avtab.btn {
+    font-size: 0.86rem;
+  }
+  .avitem.btn {
+    font-size: 0.77rem;
+  }
+  .avcolors {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px 6px;
+  }
+  .btn.tint {
+    width: 40px;
+  }
+  .avview {
+    height: min(37vw, 348px);
+  }
+  .stagehint {
+    font-size: 0.76rem;
+  }
+  .avhead h1 {
+    font-size: 2.03rem;
+  }
+}
+@media (max-width: 800px) {
+  #studio {
+    width: min(96%, 620px);
+  }
+  .avhead {
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .avhead h1 {
+    grid-row: 1;
+    grid-column: 1/-1;
+    font-size: clamp(1.78rem, 6.6vw, 2.35rem);
+  }
+  .avhead .row {
+    gap: 7px;
+  }
+  .avworkspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  .mirror {
+    top: 0;
+    z-index: 2;
+    padding: 7px;
+    border-radius: 21px;
+    box-shadow: 0 4px 13px #1103446b;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .avview {
+    grid-column: 1/-1;
+    height: clamp(200px, 32dvh, 294px);
+    border-radius: 16px;
+  }
+  .cornerbar,
+  .turnbar {
+    left: 8px;
+    right: 8px;
+  }
+  .cornerbar {
+    top: 8px;
+  }
+  .turnbar {
+    bottom: 8px;
+  }
+  .stagehint {
+    display: none;
+  }
+  .dressbar,
+  .avselect {
+    gap: 6px;
+    margin: 0;
+  }
+  .dressbar .btn.icon {
+    width: 41px;
+    height: 41px;
+    min-height: 41px;
+  }
+  .avselect label {
+    font-size: 0;
+  }
+  .avselect select {
+    padding: 3px 4px;
+    margin: 0;
+    border-radius: 11px;
+  }
+  .atelier,
+  .avtools {
+    padding: 11px 10px 14px;
+    border-radius: 21px;
+  }
+  .avtools .btn {
+    font-size: 0.94rem;
+  }
+  .avtabs {
+    gap: 6px;
+  }
+  .avtab.btn {
+    min-height: 53px;
+    font-size: 0.89rem;
+  }
+  .feature {
+    margin-top: 13px;
+    padding-top: 10px;
+  }
+  .colorset {
+    margin-top: 13px;
+    padding-top: 9px;
+  }
+  .avitem.btn {
+    font-size: 0.8rem;
+  }
+  .avcolors {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .btn.tint {
+    width: 42px;
+    justify-self: center;
+  }
+}
+@media (max-width: 540px) {
+  .avhead {
+    gap: 11px;
+  }
+  .avhead .compact {
+    min-height: 39px;
+  }
+  .avhead .icon {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .avview {
+    height: clamp(196px, 29dvh, 265px);
+  }
+  .mirror {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dressbar {
+    gap: 7px;
+  }
+  .avselect label {
+    font-size: 0.77rem;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 0 2px;
+  }
+  .avselect select {
+    flex: 1;
+    font-size: 0.88rem;
+    min-height: 37px;
+  }
+  .avview {
+    height: clamp(184px, 27dvh, 257px);
+  }
+  .avview .btn.compact {
+    font-size: 0.79rem;
+  }
+  .avworkspace {
+    grid-template-rows: auto auto auto;
+  }
+  .avview .btn.compact {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .avview .btn svg {
+    width: 18px;
+  }
+  .avtab.btn {
+    font-size: 0.79rem;
+    min-height: 49px;
+    gap: 3px;
+    padding: 6px 0;
+    border-radius: 11px;
+  }
+  .avtab svg {
+    width: 20px;
+  }
+  .avitem.btn {
+    font-size: 0.84rem;
+  }
+  .avgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px 10px;
+  }
+  .avitem .sample {
+    max-width: 101px;
+  }
+  .choicehead h2 {
+    font-size: 1.36rem;
+  }
+  .avtools {
+    gap: 6px;
+  }
+  .avtools .btn {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.84rem;
+    padding: 8px 3px;
+    min-height: 61px;
+  }
+  .avtools .btn:first-child {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 375px) {
+  .btn.avtab {
+    font-size: 0.735rem;
+  }
+  .avtabs {
+    gap: 4px;
+  }
+  .btn.tint {
+    width: 35px;
+  }
+  .avselect select {
+    font-size: 0.83rem;
+  }
+  .avselect label {
+    font-size: 0.73rem;
+    gap: 4px;
+  }
+  .avhead h1 {
+    font-size: 1.55rem;
+  }
+  .avhead .row .compact {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 800px) {
+  .atelier button {
+    scroll-margin-top: min(57dvh, 400px);
+  }
+}
+@media (max-height: 600px) {
+  .mirror {
+    position: relative;
+    top: auto;
+  }
+}
