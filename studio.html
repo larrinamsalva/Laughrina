@@ -11,7 +11,7 @@
     <title>Laughrina Studio — Grow Your Funny</title>
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="./pip.svg" />
     <link rel="stylesheet" href="./styles.css" />
@@ -128,6 +128,17 @@
             <div class="slider-labels"><span>Warm tease</span><span>Crispy</span><span>Truth glitter</span></div>
             <button id="roastButton" class="roast-button">Give me a friendly roast 🔥</button>
           </article>
+        </section>
+        <section class="panel joke-library" aria-labelledby="jokeLibraryTitle">
+          <details id="jokeLibrary">
+            <summary><span id="jokeLibraryTitle">🔎 Search the joke library</span></summary>
+            <div class="library-controls">
+              <label>Search all jokes<input id="jokeSearch" type="search" maxlength="200" placeholder="Try prairie, turkey, or dog" /></label>
+              <label>Category<select id="jokeCategory"><option value="">All categories</option></select></label>
+            </div>
+            <p id="jokeSearchStatus" class="muted" role="status" aria-live="polite"></p>
+            <div id="jokeResults" class="library-results"></div>
+          </details>
         </section>
         <nav class="studio-tabs">
           <button class="studio-tab active" data-tab="garden">🌱 Joke Garden</button

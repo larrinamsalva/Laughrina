@@ -21,6 +21,10 @@ jobs:
       - run: npm test
       - name: Generate app icons
         run: npx --yes @tauri-apps/cli@2.13.1 icon src-tauri/icon.svg --output src-tauri/icons
+      - name: Build frontend for native tests
+        run: npm run build
+      - name: Test native joke search
+        run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Compile Windows preview
         run: npx --yes @tauri-apps/cli@2.13.1 build --no-bundle
       - name: Package Windows preview for download
