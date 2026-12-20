@@ -637,13 +637,13 @@ async function avatars() {
     }
     await waitFor(() => all('.sample img').every((e) => e.naturalWidth > 0), 'all option images')
   }
-  need(styles === 75 && colors.size === 7, 'style and color counts')
+  need(styles === 117 && colors.size === 9, 'style and color counts')
   screen = 'Avatar · wardrobe'
   note(
     styles +
       ' styles and ' +
       swatches +
-      ' color choices tested, including all 10 categories at six viewport widths.',
+      ' color choices tested, including all 12 categories at six viewport widths.',
   )
   for (let i = 0; i < 4; i++) {
     pick('Pose', i)

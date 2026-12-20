@@ -1,5 +1,5 @@
 /* global __TEST_STORAGE__ */
-import { newDraft, validDraft, validLook } from './avatar-catalog.js'
+import { newDraft, validDraft, validLook, migrateLook } from './avatar-catalog.js'
 export const storageKey = typeof __TEST_STORAGE__ === 'string' ? __TEST_STORAGE__ : 'giggleverse-v1'
 export const defaultDJ = 'DJ Funky Pickle Pop'
 export const worlds = [
@@ -139,6 +139,12 @@ export function validated(obj) {
   }
   if (d.avatarDraft === undefined) d.avatarDraft = newDraft()
   if (d.avatars === undefined) d.avatars = []
+  const upgradeDraft = a => a && typeof a === 'object' ? {...a, look:migrateLook(a.look)} : a
+  const upgradeActor = a => a && typeof a === 'object' && a.avatar !== undefined ? {...a, avatar:migrateLook(a.avatar)} : a
+  d.avatarDraft = upgradeDraft(d.avatarDraft)
+  if(Array.isArray(d.avatars) && d.avatars.length<=100) d.avatars=d.avatars.map(upgradeDraft)
+  d.actor=upgradeActor(d.actor)
+  for(const k of ['characters','posters']) if(Array.isArray(d[k]) && d[k].length<=500) d[k]=d[k].map(upgradeActor)
   if (!validDraft(d.avatarDraft) || !list(d.avatars, validDraft, 100)) fail()
   // Saved looks already use unique names for updates. The gallery order changes on save.
   if (d.homeAvatar === undefined) {

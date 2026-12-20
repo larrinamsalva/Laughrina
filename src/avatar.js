@@ -30,10 +30,12 @@ const categories = {
   outfit: ['Outfits', 'Shirt', 'Outfit', 'cloth', 'Outfit color'],
   shoe: ['Shoes', 'Footprints', 'Shoes', 'shoes', 'Shoe color'],
   hat: ['Hats', 'Crown', 'Headwear', 'hatColor', 'Hat color'],
-  glasses: ['Glasses', 'Glasses', 'Glasses', 'frames', 'Frame color'],
+  glasses: ['Glasses', 'Glasses', 'Glasses & sunglasses', 'frames', 'Frame color'],
+  earring: ['Earrings', 'Gem', 'Earrings', 'earringColor', 'Jewelry color'],
+  bow: ['Hair bows', 'Ribbon', 'Hair bows & clips', 'bowColor', 'Bow color'],
   facial: ['Extras', 'Sparkles', 'Facial hair & freckles', 'hairColor', 'Hair color'],
 }
-const portrait = ['head', 'eye', 'mouth', 'hair', 'glasses', 'hat', 'facial']
+const portrait = ['head', 'eye', 'mouth', 'hair', 'glasses', 'hat', 'facial', 'earring', 'bow']
 let tab = 'head',
   zoom = false,
   angle = 0
@@ -215,6 +217,8 @@ function colorBar(d, k, label) {
     (k === 'iris' && d.look.eye === 5) ||
     (k === 'hatColor' && !d.look.hat) ||
     (k === 'frames' && !d.look.glasses) ||
+    (k === 'earringColor' && !d.look.earring) ||
+    (k === 'bowColor' && !d.look.bow) ||
     (tab === 'facial' && ![1, 2, 3, 4].includes(d.look.facial))
   )
     return ''

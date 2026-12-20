@@ -4,7 +4,7 @@ import { OrthographicCamera } from 'three'
 import { software } from '../src/software.js'
 import { makeAvatar } from '../src/avatar-model.js'
 import { looks, standard } from '../src/avatar-catalog.js'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, existsSync } from 'node:fs'
 mkdirSync('public/looks', { recursive: true })
 const frames = {
   head: [0.71, 1.27, 0, 0],
@@ -16,6 +16,8 @@ const frames = {
   shoe: [-1.7, 0.668, -0.49, 0.161],
   hat: [1.14, 1.43, -0.16, 0],
   glasses: [0.65, 1.056, 0, 0],
+  earring: [0.53, 1.25, -0.16, 0],
+  bow: [1.02, 1.30, -0.05, 0],
   facial: [0.528, 1.044, -0.07, 0],
   full: [0, 2.59, -0.27, 0],
   portrait: [0.705, 1.416, 0, 0],
@@ -62,13 +64,17 @@ if (resize) {
 } else
   for (const [key, options] of Object.entries(looks)) {
     options.forEach((_, n) => {
+      const path = 'public/looks/' + key + n + '.webp'
+      if (process.argv.includes('--missing') && existsSync(path)) return
       const a = standard()
       if (key === 'head') a.hair = 10
       if (key === 'build') a.hair = 2
       if (key === 'hat' || key === 'outfit') a.hair = 0
       if (key === 'shoe') a.shoes = 0
       if (key === 'facial') a.eye = 0
+      if (key === 'earring') a.hair = 0
+      if (key === 'bow') a.hair = 2
       a[key] = n
-      photo(a, key, n, 'public/looks/' + key + n + '.webp')
+      photo(a, key, n, path)
     })
   }

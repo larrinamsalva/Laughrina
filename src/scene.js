@@ -10,7 +10,7 @@ export function mount(o) {
   const s = new Scene()
   const rise = o.avatar ? [0, -0.24, 0.02, 0.34, -0.12, 0.23][o.avatar.build] : 0
   const lift = o.avatar && o.pose === 1 ? 0.29 : 0
-  const tall = o.avatar && [1, 2, 3, 5, 6, 7].includes(o.avatar.hat) ? 0.215 : 0
+  const tall = o.avatar && [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 15].includes(o.avatar.hat) ? 0.215 : 0
   const extra = Math.max(0, rise + lift + tall)
   const y = o.closeUp ? 0.807 + rise + lift / 2 + tall / 2 : o.avatar ? extra / 2 - 0.062 : 0
   const r = o.closeUp ? 1.53 + lift / 2 + tall / 2 : o.avatar ? 2.61 + extra / 2 : 2.774

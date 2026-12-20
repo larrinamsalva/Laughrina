@@ -31,11 +31,24 @@ export const looks = {
     'Space suit',
     'Sweater',
     'Tracksuit',
+    'Sparkle gown',
+    'Varsity jacket',
+    'Chef uniform',
+    'Cozy pajamas',
+    'Western outfit',
+    'Ballet tutu',
+    'Beach outfit',
+    'Rainbow overalls',
   ],
-  shoe: ['Sneakers', 'High tops', 'Boots', 'Flats', 'Sandals', 'Roller skates'],
-  hat: ['None', 'Baseball cap', 'Beanie', 'Cowboy', 'Crown', 'Sun hat', 'Top hat', 'Cat ears', 'Bow'],
-  glasses: ['None', 'Round', 'Square', 'Cat eye', 'Sunglasses', 'Heart shades'],
+  shoe: ['Sneakers', 'High tops', 'Boots', 'Flats', 'Sandals', 'Roller skates',
+    'Rain boots', 'Cowboy boots', 'Platform sneakers', 'Bow pumps', 'Bunny slippers', 'Hiking boots', 'Star sneakers', 'Dress loafers'],
+  hat: ['None', 'Baseball cap', 'Beanie', 'Cowboy', 'Crown', 'Sun hat', 'Top hat', 'Cat ears', 'Bow',
+    'Beret', 'Bucket hat', 'Chef hat', 'Flower crown', 'Bunny ears', 'Visor', 'Fedora'],
+  glasses: ['None', 'Round', 'Square', 'Cat eye', 'Sunglasses', 'Heart shades',
+    'Aviator shades', 'Star shades', 'Retro round shades', 'Sport shades', 'Oversize square shades', 'Flower shades'],
   facial: ['None', 'Mustache', 'Goatee', 'Full beard', 'Chin tuft', 'Freckles'],
+  earring: ['None', 'Studs', 'Hoops', 'Pearl drops', 'Heart drops', 'Star drops', 'Gem drops'],
+  bow: ['None', 'Side bow', 'Big bow', 'Twin bows', 'Ribbon headband', 'Flower clips'],
 }
 export const palettes = {
   skin: [
@@ -80,6 +93,7 @@ export const palettes = {
     'Gray|869aad',
     'Purple|8c44d5',
   ],
+  jewel: ['Gold|ffbf36', 'Silver|c4d7e8', 'Rose gold|e99f91', 'Pearl|fff4e2', 'Pink|ee639a', 'Purple|9559eb', 'Turquoise|36cfc8', 'Red|df3f60'],
   paint: [
     'Violet|8250f5',
     'Hot pink|fa408c',
@@ -110,6 +124,8 @@ export const colors = {
   shoes: 'paint',
   hatColor: 'paint',
   frames: 'paint',
+  earringColor: 'jewel',
+  bowColor: 'paint',
 }
 export const styleKeys = Object.keys(looks)
 export const standard = () => ({
@@ -130,6 +146,10 @@ export const standard = () => ({
   shoes: 1,
   hatColor: 4,
   frames: 11,
+  earring: 0,
+  bow: 0,
+  earringColor: 0,
+  bowColor: 1,
 })
 export const newDraft = () => ({ name: '', look: standard(), bg: 0, pose: 2 })
 export function validLook(look) {
@@ -141,6 +161,16 @@ export function validLook(look) {
       (k) => Number.isInteger(look[k]) && look[k] >= 0 && look[k] < (looks[k] ?? palettes[colors[k]]).length,
     )
   )
+}
+// Migrate precisely the original set of keys, not a partially invalid new look.
+const additions = ['earring', 'bow', 'earringColor', 'bowColor']
+const legacyKeys = Object.keys(standard()).filter(k=>!additions.includes(k))
+export function migrateLook(look) {
+  if (!look || typeof look!=='object' || Array.isArray(look)) return look
+  if (Object.keys(look).length===legacyKeys.length && legacyKeys.every(k=>Object.hasOwn(look,k))) {
+    return { ...look, earring:[2,7,8].includes(look.outfit)?1:0, bow:0, earringColor:0, bowColor:1 }
+  }
+  return look
 }
 export function validDraft(item) {
   return (
@@ -158,6 +188,6 @@ export function randomLook() {
     const pool = looks[k] ?? palettes[colors[k]]
     a[k] = Math.floor(Math.random() * pool.length)
   }
-  for (const k of ['glasses', 'facial', 'hat']) if (Math.random() < 0.55) a[k] = 0
+  for (const k of ['glasses', 'facial', 'hat', 'earring', 'bow']) if (Math.random() < 0.55) a[k] = 0
   return a
 }

@@ -9,7 +9,7 @@
 | Original Studio after repairs | 329 browser checks passed. Covered the entry screen, host, modes, dial, favorites, light and dark settings, dashboard, daily prompt, coaching, joke edits, sets, timer, rating, cancel, deletion, escaping typed text, invalid backup rejection and export/import. |
 | Family hub and worlds | 2,942 browser checks passed. All 36 screens, 65 questions in seven rounds, 356 nonempty 3D canvas checks, all ten voice tracks with playback progression, dance, laugh, voice mute, pause/resume, effects and music toggles, sliders, 15 name games, galleries, drawing and synthetic mouse and touch input. |
 | Saving and recovery | Reload retained 171 sample stars, saved designs, inventions and ornaments. Family export, invalid file rejection, confirmed reset, cancelled restore and complete JSON round trip passed. Studio uses a separate file and confirmed restore. Test builds use isolated storage keys. |
-| Character maker | All ten categories, 75 styles, 92 color selections, rotation, zoom, four poses, backgrounds, shuffle, undo, redo, reset, named looks, reopening, updates, PNG previews, reuse on posters and switching to an original mascot. |
+| Character maker | All twelve categories, 117 styles, 114 color selections, rotation, zoom, four poses, backgrounds, shuffle, undo, redo, reset, named looks, reopening, updates, PNG previews, reuse on posters and switching to an original mascot. |
 | Browser and devices | Chromium with software 3D at 320 × 680, 360 × 800, 390 × 844, 768 × 1024, 1024 × 768 and 1366 × 900 CSS pixels. Screen sizes are simulated using browser frames. Checks count assertions, including repeated navigation and layout measurements. |
 | Tooling | Lint and syntax checks passed. All 26 Node tests passed. npm audit reported zero known vulnerabilities. All ten spoken clips and three laughs decoded with audible signal in FFmpeg. |
 
@@ -78,7 +78,7 @@ These inherited notes document earlier releases. The table above records this in
 
 ## My avatar
 
-The dedicated #avatar route is available across all worlds. The editor has ten categories, 75 style options and seven color palettes, four poses, four backgrounds and face zoom. Users can store up to 100 named looks in this browser, download a 1080-pixel square portrait and reuse the design in the Giggle Factory. Older version 1 saves acquire a new default draft and an empty gallery. Local data never goes to the site server.
+The dedicated #avatar route is available across all worlds. The editor has twelve categories, 117 style options and nine color controls, four poses, four backgrounds and face zoom. Users can store up to 100 named looks in this browser, download a 1080-pixel square portrait and reuse the design in the Giggle Factory. Older version 1 saves acquire a new default draft and an empty gallery. Local data never goes to the site server.
 
 Version 1.1 verification completed with 2,517 browser checks, no failures, 349 nonempty software-rendered canvases and 16 passing Node tests. The browser suite exercised all 75 styles and 92 color selections, plus rotation, zoom, pose, backdrop, shuffle, undo, redo, reset, local save, update, gallery thumbnails, reload, deletion, PNG preview, name games, posters and switching back to a mascot. Inspected desktop, phone and tablet layouts, downloaded a PNG in the test browser and moved the small-screen selectors out of the preview. Hardware graphics and physical devices remain unverified.
 

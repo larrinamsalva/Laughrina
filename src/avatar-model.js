@@ -204,6 +204,36 @@ function specs(h, k, c) {
       const lens = shape('heart', a, c, 0, 0.01, -0.04, 0.27, 0.276, 0.092)
       lens.rotation.z = -0.1 * d
       shape('heart', a, '#341954', 0, 0.014, 0.013, 0.231, 0.223, 0.05)
+    } else if(k>=6) {
+      const lens=['#463d5d','#634278','#6b4667','#24435d','#39384e','#6f3e76'][k-6]
+      if(k===6){
+        a.rotation.z=-d*.15
+        oval(a,c,0,-.02,0,.313,.275,.06)
+        oval(a,lens,0,-.02,.057,.273,.237,.036)
+        arc(a,W,.012,[-.18,.065,.089],[-.10,.13,.09],[.04,.19,.072])
+      } else if(k===7){
+        star(a,c,0,0,0,.34)
+        star(a,lens,0,0,.05,.26)
+      } else if(k===8){
+        loop(a,c,0,0,.01,.318,.318,.13)
+        ball(a,lens,0,0,0,.31,.31,.042)
+        ball(a,'#e4c7ed',-.09,.09,.035,.105,.026,.014).rotation.z=.6
+      } else if(k===9){
+        box(a,c,0,0,0,.35,.21,.065)
+        box(a,lens,0,0,.055,.315,.17,.036)
+        box(a,'#71cce4',-.095,.09,.095,.12,.021,.02).rotation.z=.26
+      } else if(k===10){
+        box(a,c,0,0,0,.335,.298,.055)
+        box(a,lens,0,0,.054,.28,.245,.045)
+        ball(a,'#a8b8db',-.1,.1,.102,.12,.034,.013).rotation.z=.5
+      } else {
+        for(let i=0;i<7;i++){
+          const t=i*Math.PI*2/7
+          ball(a,c,.265*Math.sin(t),.265*Math.cos(t),0,.137,.137,.06)
+        }
+        ball(a,lens,0,0,.035,.235,.235,.046)
+        ball(a,'#f8dbaa',-.09,.1,.07,.053,.053,.019)
+      }
     } else {
       const tip = k === 3 ? 0.108 : 0
       arc(
@@ -222,6 +252,56 @@ function specs(h, k, c) {
       )
     }
     arc(h, c, 0.025, [0.66 * d, 0.055, 0.963], [0.915 * d, 0.073, 0.411], [0.97 * d, 0.065, 0.054])
+  }
+}
+function earrings(h,a) {
+  if(!a.earring)return
+  const c=palettes.jewel[a.earringColor].color
+  for(const d of side){
+    const drop=group(h,d*1.015,-.275,[1,4,7,11].includes(a.hair)?.57:.18)
+    drop.name='earring'+d
+    ball(drop,c,0,0,0,.064)
+    if(a.earring===2)loop(drop,c,0,-.14,.025,.115,.16,.21)
+    if(a.earring===3){
+      tube(drop,c,0,-.11,0,.024,.084,.024)
+      ball(drop,'#fff6eb',0,-.23,.02,.105,.13,.105)
+    }
+    if(a.earring===4) shape('heart',drop,c,0,-.19,.015,.13)
+    if(a.earring===5) star(drop,c,0,-.18,.01,.15)
+    if(a.earring===6){
+      shape('prism',drop,c,0,-.18,0,.10,.13,.10).rotation.x=Math.PI/2
+      ball(drop,W,0,-.14,.085,.03)
+    }
+  }
+}
+function hairBows(h,a){
+  const k=a.bow
+  if(!k)return
+  const c=palettes.paint[a.bowColor].color, trim=tint(c,-.25)
+  const z=a.hat?.99:a.hair===6?.96:.78
+  const bow=(x,y,angle,s)=>{
+    const g=group(h,x,y,z,s)
+    g.name='accessory-bow'
+    g.rotation.z=angle
+    for(const d of side){
+      ball(g,c,d*.24,0,0,.24,.22,.12).rotation.z=-d*.29
+      box(g,trim,d*.10,-.22,-.025,.085,.19,.04).rotation.z=-d*.4
+      ball(g,tint(c,.2),d*.24,.05,.106,.075,.037,.018)
+    }
+    ball(g,trim,0,0,.10,.105,.135,.08)
+  }
+  if(k===1)bow(.68,.79,-.47,.72)
+  if(k===2)bow(0,.98,0,1.17)
+  if(k===3)for(const d of side)bow(d*.68,.77,-d*.35,.7)
+  if(k===4){
+    loop(h,c,0,.33,.015,1.04,.88,.075)
+    bow(.63,.83,-.4,.72)
+  }
+  if(k===5) for(const d of side){
+    const f=group(h,d*.76,.72,z)
+    f.name='accessory-bow'
+    for(let i=0;i<5;i++)ball(f,c,.115*Math.sin(i*1.257),.115*Math.cos(i*1.257),0,.10,.10,.072)
+    ball(f,gold,0,0,.077,.077)
   }
 }
 function head(p, a, skin, hair, iris, frames) {
@@ -260,7 +340,6 @@ function head(p, a, skin, hair, iris, frames) {
     const ear = group(h, 0.96 * d, -0.123, 0)
     ball(ear, skin, 0, 0, 0, 0.164, 0.213, 0.131)
     ball(ear, tint(skin, -0.22), 0.045 * d, 0, 0.093, 0.082, 0.127, 0.04)
-    if ([2, 7, 8].includes(a.outfit)) ball(ear, gold, d * 0.025, -0.151, 0.109, 0.067)
     const cheek = group(h, 0.558 * d, -0.253, 0.688)
     cheek.rotation.y = 0.61 * d
     cheek.rotation.x = 0.25
@@ -304,6 +383,8 @@ function head(p, a, skin, hair, iris, frames) {
   specs(h, a.glasses, frames)
   styleHair(h, a.hair, hair, a.hat)
   headwear(h, a.hat, palettes.paint[a.hatColor].color, a.hair)
+  earrings(h,a)
+  hairBows(h,a)
 }
 
 function styleHair(h, style, c, hat) {
@@ -348,7 +429,7 @@ function styleHair(h, style, c, hat) {
     cropped ? 0.957 : 1.012,
   )
   if (cropped) return
-  const tall = !hat || [7, 8].includes(hat)
+  const tall = !hat || [7, 8, 12, 13, 14].includes(hat)
   if (!tall) {
     a.scale.set(0.954, 0.929, 0.966)
     a.position.y = -0.037
@@ -505,17 +586,65 @@ function headwear(h, k, c, hair) {
     for (const d of side) ball(bow, c, 0.257 * d, 0, 0, 0.218, 0.266, 0.153).rotation.z = -d * 0.264
     ball(bow, trim, 0, 0, 0.121, 0.147)
   }
+  if(k===9){
+    oval(p,c,0,.92,-.075,1.16,.37,1.07).rotation.z=-.13
+    tube(p,trim,0,.71,-.075,1.04,.083,1.03)
+    ball(p,trim,-.11,1.29,-.06,.08,.12,.08)
+  }
+  if(k===10 || k===15){
+    const b=group(p,0,.64,-.07)
+    oval(b,c,0,0,0,1.31,.09,1.25)
+    flare(b,c,0,.31,0,k===10?.92:.87,1.02,.34)
+    tube(b,trim,0,.15,0,1.025,.075,1.04)
+    if(k===15)oval(b,trim,0,.65,-.02,.76,.12,.63)
+    else box(b,W,.42,.17,.95,.15,.08,.026).rotation.z=-.16
+  }
+  if(k===11){
+    tube(p,c,0,.78,0,.94,.27,.93)
+    tube(p,trim,0,.59,0,.97,.095,.95)
+    for(let i=0;i<6;i++){
+      const t=i*Math.PI/3
+      ball(p,c,.61*Math.sin(t),1.15,.59*Math.cos(t),.44,.39,.44)
+    }
+    oval(p,c,0,1.36,0,.77,.27,.75)
+  }
+  if(k===12){
+    loop(p,'#4c9e72',0,.47,.01,1.02,.68,.095)
+    for(let j=0;j<8;j++){
+      const t=j*Math.PI*2/8
+      const f=group(p,1.025*Math.sin(t),.63+.15*Math.cos(t*2),.97*Math.cos(t))
+      f.rotation.y=t
+      for(let i=0;i<5;i++)ball(f,j%2?c:tint(c,.45),.105*Math.sin(i*1.257),.105*Math.cos(i*1.257),0,.095)
+      ball(f,gold,0,0,.08,.07)
+    }
+  }
+  if(k===13){
+    loop(p,c,0,.14,0,1.05,1.01,.065)
+    for(const d of side){
+      const ear=group(p,d*.44,1.10,-.01)
+      ear.rotation.z=-d*.22
+      oval(ear,c,0,.25,0,.23,.49,.19)
+      oval(ear,'#ffa5c7',0,.25,.13,.125,.34,.07)
+    }
+  }
+  if(k===14){
+    tube(p,c,0,.59,0,1.145,.10,1.075)
+    oval(p,c,0,.54,.745,1.05,.065,.67)
+    box(p,W,0,.59,.99,.20,.074,.028)
+  }
+
 }
 
 function clothes(root, a, c, skin, shoeColor) {
   const k = a.outfit,
     trim = tint(c, -0.31),
-    dress = k === 2 || k === 8,
-    jacket = [1, 5, 7].includes(k)
+    dress = [2,8,12,17].includes(k),
+    jacket = [1,5,7,13,16].includes(k),
+    shortPants = k===18
   const base = group(root, 0, -0.795, 0)
-  const pants = k === 3 ? c : k === 9 ? W : k === 11 ? trim : k === 5 || k === 7 ? '#28263a' : jeans
-  const armColor = k === 3 || k === 9 ? W : c
-  const shirt = jacket || k === 3 || k === 9 ? W : c
+  const pants = [3,15,19].includes(k) ? c : k === 9 || k===14 ? W : k === 11 || k===18 ? trim : k === 5 || k === 7 ? '#28263a' : jeans
+  const armColor = [3,9,13,14,19].includes(k) ? W : c
+  const shirt = jacket || [3,9,19].includes(k) ? W : c
   const zip = k === 11 || k === 9
   // Rounded shoulders, sleeves, hem and waist are separate layers on the same rig.
   ball(base, pants, 0, -0.426, 0, 0.47, 0.248, 0.31)
@@ -559,7 +688,7 @@ function clothes(root, a, c, skin, shoeColor) {
       for (const d of side) ball(base, '#ffe482', d * 0.151, -0.109, 0.4, 0.15, 0.109, 0.059)
       ball(base, gold, 0, -0.094, 0.424, 0.071)
       for (let j = -2; j <= 2; j++) star(base, W, j * 0.263, -0.641, 0.522 - 0.046 * j * j, 0.072)
-    } else
+    } else if(k===8)
       for (let j = 0; j < 9; j++) {
         const x = j % 2 ? -0.402 + (0.228 * (j - 1)) / 2 : -0.48 + (0.229 * j) / 2,
           y = j % 2 ? -0.4 : -0.707
@@ -570,6 +699,58 @@ function clothes(root, a, c, skin, shoeColor) {
         for (let i = 0; i < 5; i++) ball(f, W, 0.059 * Math.sin(i * 1.257), 0.059 * Math.cos(i * 1.257), 0, 0.049)
         ball(f, gold, 0, 0, 0.053, 0.037)
       }
+  }
+  if(k===12){
+    flare(base,c,0,-.66,0,.55,.83,.44,.72)
+    flare(base,trim,0,-1.065,0,.80,.83,.062,.73)
+    for(let i=0;i<7;i++)star(base,'#ffe9b8',(i-3)*.19,-.55+(i%2)*.17,.45-.02*Math.abs(i-3),.055)
+    shape('heart',base,'#fff2cf',0,.06,.39,.13)
+  }
+  if(k===13){
+    // Varsity jacket with striped ribbing and varsity star.
+    tube(base,trim,0,-.39,0,.55,.075,.36)
+    tube(base,W,0,-.39,0,.553,.021,.37)
+    star(base,gold,.31,.16,.40,.125)
+    for(let i=0;i<3;i++)ball(base,W,0,.17-i*.15,.389,.026)
+  }
+  if(k===14){
+    box(base,W,0,-.15,.36,.35,.33,.055)
+    box(base,trim,.20,.08,.423,.095,.08,.025)
+    for(const d of side)for(let i=0;i<3;i++)ball(base,trim,d*.17,.30-i*.13,.375,.032)
+    tube(base,c,0,-.37,0,.55,.055,.375)
+  }
+  if(k===15){
+    for(let i=0;i<6;i++)star(base,W,(i%3-1)*.27,.23-Math.floor(i/3)*.28,.36,.065)
+    box(base,trim,.26,-.17,.38,.16,.14,.03)
+    ball(base,gold,.26,-.09,.43,.039)
+  }
+  if(k===16){
+    for(const d of side){
+      box(base,trim,d*.34,.18,.35,.18,.14,.05)
+      for(let i=0;i<3;i++)box(base,'#f3cf91',d*(.19+i*.1),.035,.413,.021,.09,.021)
+    }
+    shape('prism',base,ruby,0,.28,.415,.22,.14,.17).rotation.x=-Math.PI/2
+    tube(base,'#764b36',0,-.32,0,.56,.065,.38)
+    box(base,gold,0,-.32,.41,.125,.074,.032)
+  }
+  if(k===17){
+    flare(base,tint(c,.4),0,-.39,0,.42,.91,.19,.75)
+    flare(base,c,0,-.56,0,.63,.95,.10,.74)
+    flare(base,tint(c,.23),0,-.68,0,.65,.92,.10,.73)
+    shape('heart',base,W,0,.09,.394,.13)
+  }
+  if(k===18){
+    for(let i=0;i<4;i++)tube(base,['#fff0c8',trim,'#fff0c8',trim][i],0,.12-i*.12,0,.559,.039,.38)
+    for(const d of side)box(base,W,d*.30,.22,.34,.12,.035,.02).rotation.z=d*.4
+  }
+  if(k===19){
+    for(const d of side){
+      box(base,c,d*.25,.23,.31,.074,.27,.058).rotation.z=-d*.24
+      ball(base,gold,d*.21,.12,.40,.045)
+    }
+    box(base,c,0,-.16,.31,.34,.30,.075)
+    for(let i=0;i<4;i++)box(base,[ruby,gold,'#39cb9a','#5aa9ff'][i],0,.06-i*.075,.391,.21,.035,.025)
+    tube(base,c,0,-.38,0,.542,.104,.36)
   }
   if (k === 3) {
     for (const d of side) {
@@ -603,7 +784,7 @@ function clothes(root, a, c, skin, shoeColor) {
   for (const d of side) {
     const arm = group(base, 0.508 * d, 0.304, 0)
     arm.name = 'sleeve' + d
-    const short = [2, 3, 4, 6, 8].includes(k)
+    const short = [2, 3, 4, 6, 8,12,17,18,19].includes(k)
     ball(arm, short ? skin : armColor, 0, -0.37, 0, 0.162, 0.403, 0.175)
     if (!short) tube(arm, k === 9 ? c : trim, 0, -0.623, 0, 0.159, 0.083, 0.164)
     ball(arm, armColor, 0, -0.116, 0, dress ? 0.237 : 0.19, 0.245, 0.212)
@@ -613,17 +794,62 @@ function clothes(root, a, c, skin, shoeColor) {
     if (k === 7) tube(arm, '#ffe382', 0, -0.7, 0, 0.166, 0.041, 0.172)
     const leg = group(base, d * 0.252, -0.426, 0)
     leg.name = 'leg' + d
-    const lc = dress ? skin : pants
+    const lc = dress || shortPants ? skin : pants
     ball(leg, lc, 0, -0.322, 0, 0.215, 0.462, 0.266)
     flare(leg, lc, 0, -0.457, 0, 0.205, 0.161, 0.257, 1.17)
     if (k === 11 || k === 9) box(leg, k === 9 ? c : W, d * 0.129, -0.435, 0.156, 0.041, 0.229, 0.039)
-    if (!dress) tube(leg, tint(lc, -0.18), 0, -0.682, 0, 0.194, 0.049, 0.221)
+    if(shortPants){
+      ball(leg,pants,0,-.15,0,.228,.27,.276)
+      tube(leg,W,0,-.35,0,.211,.04,.265)
+    } else if (!dress) tube(leg, tint(lc, -0.18), 0, -0.682, 0, 0.194, 0.049, 0.221)
     shoe(leg, a.shoe, shoeColor, d, skin)
   }
 }
 function shoe(parent, k, c, d, skin) {
   const g = group(parent, 0, -0.823, 0.04)
   g.rotation.y = d * 0.09
+  if(k>=6){
+    const trim=tint(c,-.26)
+    const boot=[6,7,11].includes(k), pump=k===9
+    oval(g,c,0,-.01,.09,.251,pump?.11:.17,.397)
+    oval(g,[7,9,13].includes(k)?'#493040':W,0,-.128,.09,.264,k===8?.098:.056,.412)
+    if(boot){
+      tube(g,c,0,k===6?.23:.17,-.016,.218,k===6?.24:.18,.249)
+      tube(g,trim,0,k===6?.46:.35,-.015,.226,.052,.256)
+      if(k===6)for(const d of side)box(g,'#f8e8c3',d*.08,.43,.235,.035,.065,.025)
+      if(k===7){
+        star(g,gold,0,.18,.249,.11)
+        box(g,'#62422e',0,-.155,-.16,.20,.062,.14)
+      }
+      if(k===11)for(let i=0;i<3;i++)box(g,'#ecdfc7',0,.1-i*.015,.19+i*.06,.13,.025,.028)
+    }
+    if(k===8 || k===12){
+      ball(g,W,0,-.03,.35,.22,.10,.15)
+      for(let i=0;i<3;i++)box(g,W,0,.12,.13+i*.068,.13,.02,.025)
+      if(k===8)for(let i=0;i<3;i++)box(g,trim,0,-.11,.25-i*.13,.27,.018,.025)
+      else star(g,gold,d*.20,.02,.20,.105)
+    }
+    if(pump){
+      ball(g,skin,0,.07,.04,.168,.075,.156)
+      for(const d of side)ball(g,tint(c,.38),d*.09,.105,.33,.10,.075,.057)
+      ball(g,trim,0,.105,.36,.055)
+      box(g,'#493040',0,-.16,-.17,.16,.07,.12)
+    }
+    if(k===10){
+      oval(g,tint(c,.42),0,.03,.24,.25,.15,.22)
+      for(const d of side){
+        oval(g,c,d*.10,.17,.32,.08,.16,.069).rotation.z=-d*.12
+        ball(g,'#694451',d*.07,.07,.429,.025)
+      }
+      ball(g,'#d87699',0,.036,.44,.035)
+    }
+    if(k===13){
+      ball(g,skin,0,.06,.027,.16,.075,.14)
+      box(g,trim,0,.088,.18,.23,.045,.089)
+      box(g,gold,0,.105,.192,.074,.028,.043)
+    }
+    return
+  }
   const sole = k === 2 ? '#492533' : k === 3 ? ink : W
   const low = k === 3 || k === 4,
     skate = k === 5

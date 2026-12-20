@@ -65,6 +65,36 @@ test('custom avatar draft, saved looks, characters and poster poses survive a ba
   d.characters = [d.actor]
   assert.deepEqual(validated(JSON.parse(JSON.stringify(d))), d)
 })
+test('legacy wardrobe is upgraded without changing previous choices', () => {
+  const d = fresh()
+  const original = { ...standard(), outfit: 2, shoe: 5, hat: 8, glasses: 4 }
+  const old = { ...original }
+  for (const k of ['earring', 'bow', 'earringColor', 'bowColor']) delete old[k]
+  d.avatarDraft = { ...newDraft(), look: old, name: 'Old favorite' }
+  d.avatars = [d.avatarDraft]
+  d.homeAvatar = d.avatarDraft.name
+  d.actor.avatar = old
+  d.characters = [d.actor]
+  d.posters = [{ ...d.actor, snapshot: [0.51, 0.79, false] }]
+  const upgraded = validated(JSON.parse(JSON.stringify(d)))
+  const expected = { ...original, earring: 1 }
+  for (const look of [upgraded.avatarDraft.look, upgraded.avatars[0].look,
+    upgraded.actor.avatar, upgraded.characters[0].avatar, upgraded.posters[0].avatar]) {
+    assert.deepEqual(look, expected)
+  }
+  assert.equal(upgraded.homeAvatar, 'Old favorite')
+  assert.equal(Object.hasOwn(old, 'earring'), false)
+})
+test('expanded wardrobe accessories can be combined and saved independently', () => {
+  const d = fresh()
+  const look = { ...standard(), outfit: 17, shoe: 10, hat: 12, glasses: 7,
+    earring: 5, bow: 3, earringColor: 6, bowColor: 4 }
+  d.avatarDraft = { ...newDraft(), look }
+  d.avatars = [{ ...d.avatarDraft, name: 'Sparkle' }]
+  assert.deepEqual(validated(JSON.parse(JSON.stringify(d))), d)
+  const bounds = new Box3().setFromObject(makeAvatar(look, 2, true)(0.35, 0, false), true)
+  assert.ok(bounds.max.y < 3.1 && bounds.min.y > -2.7)
+})
 test('all avatar choices have a local selection picture, valid IDs and finite 3D bounds', () => {
   for (const [k, v] of Object.entries(looks))
     for (const i of v.keys()) {

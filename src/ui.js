@@ -66,6 +66,8 @@ import {
   Pencil,
   Camera,
   Gift,
+  Gem,
+  Ribbon,
 } from 'lucide'
 const icons = {
   House,
@@ -133,6 +135,8 @@ const icons = {
   Pencil,
   Camera,
   Gift,
+  Gem,
+  Ribbon,
 }
 export const icon = (name, size = 21) =>
   name
