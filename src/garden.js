@@ -37,13 +37,18 @@ let feeling = -1,
   paint = 5,
   brush = 10,
   erase = false,
-  draft = ''
-const gardenView = () =>
-  stage({ mode: 'garden', items: db.garden, bg: 2 }, 'Butterflies, flowers and a waterfall') +
-  `<h3>${db.garden.length} flowers planted</h3>`
+  draft = '',
+  newBloom = false
+const gardenView = () => {
+  const view = stage({ mode: 'garden', items: db.garden, bg: 2, newBloom }, 'Butterflies, flowers, lily pond and a waterfall') +
+    `<h3>${db.garden.length} flowers planted</h3>`
+  newBloom = false
+  return view
+}
 function plant(n) {
   if (db.garden.length >= 100) db.garden.shift()
   db.garden.push(n)
+  newBloom = true
   win('bloom' + n)
 }
 function breathe() {

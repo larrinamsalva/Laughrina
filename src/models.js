@@ -307,33 +307,66 @@ function garden(g, o) {
       if (n === 5) for (const d of pair) ball(g, '#ff55a3', d * 1.644, 1.61, 0, 0.42, 0.54, 0.43)
     }
   } else if (o.mode === 'garden') {
-    for (const d of pair)
-      for (let i = 0; i < 4; i++) ball(g, '#3e9384', d * (1.4 + 0.345 * i), -0.597, -1.3, 0.66, 2 - i * 0.3, 0.76)
-    for (let i = 0; i < 6; i++)
-      box(g, i % 2 ? '#49caff' : '#6fddfb', -0.777 + i * 0.307, -0.04, -1.34, 0.168, 1.62, 0.31)
-    for (let i = 0; i < 15; i++)
-      ball(g, white, ((i % 5) - 2) * 0.34, 0, -0.965, 0.046, 0.167, 0.056).name = 'drop' + i
-    ball(g, '#47cfee', 0, -1.574, 0, 1.42, 0.152, 1.45)
-    for (let i = 0; i < 2; i++) {
-      const b = group(g, 0, 0, 0.5)
-      b.name = 'fly' + i
-      for (const d of pair)
-        ball(b, i ? gold : '#ff46be', d * 0.16, 0, 0, 0.175, 0.245, 0.078).rotation.z = -d * 0.42
-      ball(b, dark, 0, 0, 0, 0.048, 0.18, 0.06)
+    // A miniature living waterfall with layered stone, water, ripples and lilies.
+    for (const d of pair) {
+      for (let i = 0; i < 4; i++) {
+        ball(g, ['#6b9e86','#82bca1','#739f9a','#9eb6a5'][i], d * (1.04 + 0.43 * i), -0.79 - i * 0.17, -1.37, 0.66, 1.65 - i * 0.28, 0.74)
+        ball(g, '#72bd4c', d * (1.04 + 0.43 * i), 0.47 - i * 0.4, -1.33, 0.53, 0.27, 0.48)
+      }
     }
-    o.items
-      .slice(-20)
-      .forEach(
-        (n, i) =>
-          (flower(
-            g,
-            Math.sin(i * 2.4) * 1.92,
-            -1 + (i % 3) * 0.088,
-            1.59 * Math.cos(i * 2.4),
-            paints[n + 1],
-            0.305,
-          ).name = 'bloom'),
-      )
+    ball(g, '#82afa0', 0, 1.02, -1.5, 1.11, 0.33, 0.63)
+    ball(g, '#5acbdb', 0, 1.22, -1.32, 0.85, 0.12, 0.47)
+    for (let i = 0; i < 7; i++) {
+      const x = (i - 3) * 0.218
+      const stream = ball(g, i % 2 ? '#4dbbdc' : '#81e8f2', x, -0.08, -1.16 + Math.abs(i - 3) * 0.018, 0.155, 1.38, 0.16)
+      stream.name = 'garden-stream-' + i
+    }
+    for (let i = 0; i < 19; i++)
+      ball(g, i % 3 === 0 ? '#fff9e8' : '#aaf4ff', ((i % 7) - 3) * 0.21, 0, -0.93, 0.032 + (i % 2) * 0.012, 0.14, 0.038).name = 'drop' + i
+    ball(g, '#286f9f', 0, -1.59, 0.14, 1.58, 0.15, 1.42)
+    ball(g, '#4ad4eb', 0, -1.49, 0.14, 1.45, 0.075, 1.31)
+    for (let i = 0; i < 3; i++) {
+      const ripple = group(g, 0, -1.37 + i * 0.01, -0.52)
+      ripple.name = 'garden-ripple-' + i
+      ring(ripple, '#adf2f7', 0, 0, 0, 0.96, 0.96, 0.105).rotation.x = Math.PI / 2
+    }
+    for (let i = 0; i < 8; i++) {
+      const foam = ball(g, '#e5ffff', (i - 3.5) * 0.16, -1.31, -0.88 + (i % 3) * 0.16, 0.095, 0.06, 0.085)
+      foam.name = 'garden-foam-' + i
+    }
+    for (const [i, x, z] of [[0,-0.86,0.42],[1,0.86,0.34],[2,-0.25,1.00]]) {
+      const pad = group(g, x, -1.35, z)
+      pad.name = 'garden-lily-' + i
+      ball(pad, '#26944e', 0, 0, 0, 0.37, 0.045, 0.31)
+      for (let j = 0; j < 5; j++) {
+        const ang = j * Math.PI * 2 / 5
+        ball(pad, i === 1 ? '#ffe6a2' : '#ffaacb', 0.13 * Math.cos(ang), 0.1, 0.13 * Math.sin(ang), 0.104, 0.12, 0.104)
+      }
+      ball(pad, gold, 0, 0.15, 0, 0.085)
+    }
+    for (let i = 0; i < 3; i++) {
+      const b = group(g, 0, 0, 0.5)
+      b.name = 'garden-butterfly-' + i
+      const color = ['#ff72b4','#ffd45b','#a78aff'][i]
+      for (const d of pair) {
+        const wing = group(b, d * 0.028, 0, 0)
+        wing.name = 'garden-wing-' + i + '-' + (d === 1 ? 'r' : 'l')
+        ball(wing, color, d * 0.18, 0.095, 0, 0.19, 0.226, 0.046).rotation.z = -d * 0.43
+        ball(wing, color, d * 0.14, -0.12, 0, 0.13, 0.14, 0.046).rotation.z = d * 0.28
+        ball(wing, '#fff4cb', d * 0.2, 0.105, 0.042, 0.054, 0.066, 0.019)
+      }
+      ball(b, dark, 0, 0, 0.025, 0.049, 0.21, 0.063)
+    }
+    for (let i = 0; i < 7; i++) {
+      const petal = ball(g, ['#ff99bb','#fbd9aa','#c6a7ff'][i%3], 0, 0, 0, 0.092, 0.045, 0.027)
+      petal.name = 'garden-petal-' + i
+    }
+    const planted = o.items.slice(-20)
+    planted.forEach((n, i) => {
+      const a = i * 2.4
+      const b = flower(g, Math.sin(a) * 1.96, -0.98 + (i % 3) * 0.088, 1.60 * Math.cos(a), paints[n + 1], 0.305)
+      b.name = o.newBloom && i === planted.length - 1 ? 'garden-new-bloom' : 'bloom'
+    })
   } else if (o.mode === 'pet') {
     const p = group(g, 0, -0.34, 0, 0.91)
     p.name = 'pet'
@@ -514,12 +547,36 @@ export function model(o) {
         }
       }
       if (k === 'tile') m.position.y = -1.839 + 0.044 * Math.sin(time * 4 + m.position.x * 2 + m.position.z)
-      if (k.startsWith('drop')) m.position.y = 1.528 - ((Number(k.slice(4)) * 0.229 + t * 2.314) % 3.047)
-      if (k.startsWith('fly')) {
-        m.position.x = 1.72 * Math.sin(t * 1.4 + 3 * d * 0.51)
-        m.position.y = 0.54 + 0.73 * Math.cos(2 * t + d)
-        m.scale.x = 0.54 + 0.45 * Math.sin(15 * t + d)
-        m.rotation.z = 0.433 * Math.sin(t + d)
+      if (k.startsWith('drop')) m.position.y = 1.18 - ((Number(k.slice(4)) * 0.191 + t * 1.55) % 2.51)
+      if (k.startsWith('garden-')) {
+        const n = Number(k.split('-').at(-1))
+        if (k.startsWith('garden-stream')) m.scale.x = 0.155 * (1 + 0.08 * Math.sin(t * 2.6 + n))
+        if (k.startsWith('garden-foam')) m.scale.y = 0.06 * (1 + 0.33 * Math.sin(t * 2.2 + n))
+        if (k.startsWith('garden-ripple')) {
+          const r = ((t * 0.23 + n / 3) % 1)
+          m.scale.set(0.22 + 0.8 * r, 1, 0.22 + 0.8 * r)
+        }
+        if (k.startsWith('garden-lily')) m.position.y = -1.35 + 0.021 * Math.sin(t * 2 + n)
+        if (k.startsWith('garden-butterfly')) {
+          const phase = n * 2.094
+          m.position.set(1.89 * Math.sin(t * 0.83 + phase), 0.4 + 0.85 * Math.sin(t * 1.18 + phase + 0.9), 0.66 + 0.41 * Math.cos(t * 0.83 + phase))
+          m.rotation.y = 0.62 * Math.cos(t * 0.83 + phase)
+          m.rotation.z = 0.16 * Math.sin(t * 1.18 + phase)
+        }
+        if (k.startsWith('garden-wing')) {
+          const phase = Number(k.split('-')[2]) * 0.85
+          m.rotation.y = (k.endsWith('-r') ? 1 : -1) * (0.28 + 0.92 * Math.sin(t * 6.5 + phase)**2)
+        }
+        if (k.startsWith('garden-petal')) {
+          const f = ((t * 0.105 + n / 7) % 1)
+          m.position.set(2.05 * Math.sin(n * 2.1 + f * 2.4), 1.9 - f * 3.0, 0.65 + 0.37 * Math.sin(n))
+          m.rotation.z = f * Math.PI * 2 + n
+        }
+        if (k === 'garden-new-bloom') {
+          const f = quiet ? 1 : Math.min(1, Math.max(0.1, t / 1.35))
+          m.scale.setScalar(0.305 * (f * f * (3 - 2 * f)))
+          m.rotation.z = 0.12 * Math.sin(t * 1.6 + m.position.x)
+        }
       }
       if (k === 'bloom' || k === 'charm') m.rotation.z = 0.138 * Math.sin(t * 2 + m.position.x)
       if (k === 'cog') m.rotation.z = t * 0.72

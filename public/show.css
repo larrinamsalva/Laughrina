@@ -576,3 +576,14 @@
   .world-entrance .worldhead h1{font-size:1.65rem}
 }
 @media(prefers-reduced-motion:reduce){.world-entrance,.world .stage{transition:none}}
+
+/* A calm, scenic breathing activity; the exercise timing and controls are unchanged. */
+.world[data-world="garden"] .breathing {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:linear-gradient(150deg,#1c606a33,#18385269),var(--world-scene) center/cover;
+  border:2px solid #8ce4ca;box-shadow:inset 0 0 34px #15404d66;
+}
+.world[data-world="garden"] #orb {
+  background:radial-gradient(circle at 34% 29%,#ffffff 0 4%,#ddfff7 7%,#9ce9e8d9 25%,#73cbfacc 50%,#966cf3e0 77%,#fbf6ff 99%);
+  border:2px solid #efffffba;box-shadow:0 0 30px #eaffefaa,0 0 64px #70f8e97a,inset 0 -7px 26px #735cc973;
+}
