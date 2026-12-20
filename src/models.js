@@ -162,24 +162,75 @@ function actor(root, m, color) {
 }
 function pet(g, n) {
   const c = ['#db8546', '#8791ac', '#f8efdd', '#47b6d7', '#85c969', '#e7954a'][n]
-  ball(g, c, 0, -0.55, 0, 0.93, 0.88, 0.78)
-  ball(g, white, 0, -0.56, 0.47, 0.65, 0.7, 0.4)
-  ball(g, c, 0, 0.47, 0, 1.14, 1.02, 1)
+  const body = group(g)
+  body.name = 'pet-body'
+  const size = n === 4 ? 0.78 : n === 5 ? 0.84 : 1
+  ball(body, c, 0, -0.55, 0, 0.93 * size, 0.88 * size, 0.78 * size)
+  ball(body, white, 0, -0.56, 0.47, 0.65 * size, 0.7 * size, 0.4)
+  if (n === 4) {
+    ball(body, '#237655', 0, -0.43, -0.29, 1.17, 0.95, 0.9)
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2 * Math.PI / 5
+      ball(body, '#9bc966', 0.69 * Math.sin(a), -0.22 + 0.5 * Math.cos(a), -0.92, 0.29, 0.25, 0.15)
+    }
+  }
+  const head = group(g, 0, 0.34, 0, size)
+  head.name = 'pet-head'
+  ball(head, c, 0, 0.13, 0, 1.14, 1.02, 1)
   for (const d of pair) {
-    ball(g, c, d * 0.62, -1.19, 0.43, 0.397, 0.238, 0.49)
-    if (n === 0) ball(g, wood, d * 1.03, 0.49, 0.04, 0.41, 0.91, 0.52).rotation.z = 0.235 * d
-    if (n === 1) shape('cone', g, c, d * 0.72, 1.26, 0, 0.5, 0.66, 0.57).rotation.z = -d * 0.31
+    const foot = group(g, d * 0.62 * size, -1.19, 0.43)
+    foot.name = 'pet-foot' + d
+    ball(foot, c, 0, 0, 0, 0.397 * size, 0.238 * size, 0.49 * size)
+    for (let i = 0; i < 3; i++) ball(foot, n === 3 ? gold : '#fff0dc', (i - 1) * 0.12, -0.04, 0.36 * size, 0.071, 0.076, 0.08)
+    if (n === 0) {
+      const ear = group(head, d * 0.98, 0.45, 0.05)
+      ear.name = 'pet-ear' + d
+      ball(ear, wood, d * 0.14, -0.35, 0, 0.39, 0.77, 0.5)
+    }
+    if (n === 1) {
+      const ear = group(head, d * 0.72, 0.9, 0)
+      ear.name = 'pet-ear' + d
+      shape('cone', ear, c, 0, 0.15, 0, 0.5, 0.62, 0.57).rotation.z = -d * 0.25
+      shape('cone', ear, '#f7a8bf', 0, 0.15, 0.29, 0.29, 0.43, 0.2).rotation.z = -d * 0.25
+    }
     if (n === 2 || n === 5) {
       const h = n === 2 ? 0.77 : 0.38
-      ball(g, c, d * 0.58, 1.38, 0.07, 0.34, h, 0.33).rotation.z = -0.23 * d
-      ball(g, '#ffb3c0', d * 0.58, 1.42, 0.24, 0.2, h * 0.77, 0.21).rotation.z = -0.23 * d
+      const ear = group(head, d * 0.58, 0.91, 0.07)
+      ear.name = 'pet-ear' + d
+      ball(ear, c, 0, h * 0.42, 0, 0.34, h, 0.33).rotation.z = -0.23 * d
+      ball(ear, '#ffb3c0', 0, h * 0.45, 0.17, 0.2, h * 0.77, 0.21).rotation.z = -0.23 * d
     }
-    if (n === 3) ball(g, blue, d * 0.955, -0.37, 0.046, 0.35, 0.65, 0.4).rotation.z = 0.5 * d
-    if (n === 4) ball(g, '#237655', 0, -0.49, -0.355, 1.16, 1.07, 0.87)
+    if (n === 3) {
+      const wing = group(body, d * 0.82, -0.24, 0.04)
+      wing.name = 'pet-wing' + d
+      ball(wing, blue, d * 0.2, -0.25, 0.01, 0.36, 0.65, 0.4).rotation.z = 0.5 * d
+      for (let j = 0; j < 3; j++) ball(wing, '#258ccd', d * (0.15 + 0.11 * j), -0.52, 0.06, 0.10, 0.28, 0.16).rotation.z = 0.34 * d
+    } else {
+      const paw = group(body, d * 0.71, -0.55, 0.46)
+      paw.name = 'pet-paw' + d
+      ball(paw, c, d * 0.11, -0.26, 0.1, 0.24, 0.43, 0.26)
+      ball(paw, '#fff0dc', d * 0.11, -0.49, 0.19, 0.23, 0.16, 0.25)
+    }
+    if (n === 1 || n === 2 || n === 5) {
+      for (let j = 0; j < 3; j++)
+        ball(head, n === 2 ? '#b7a6ac' : '#52445f', d * 0.73, -0.08 - j * 0.11, 0.88, 0.36, 0.021, 0.025).rotation.z = d * (0.16 - j * 0.18)
+    }
   }
-  face(g, 0, 0.424, 0.96, 1.1)
-  if (n !== 4) ball(g, n === 3 ? gold : dark, 0, 0.427, 1.1, n === 3 ? 0.224 : 0.14, 0.106, 0.1)
-  if (n === 3) ball(g, gold, 0.05, 1.49, 0, 0.118, 0.412, 0.22).rotation.z = -0.33
+  face(head, 0, 0.084, 0.96, 1.1)
+  if (n !== 4) ball(head, n === 3 ? gold : dark, 0, 0.087, 1.1, n === 3 ? 0.26 : 0.14, 0.106, 0.13)
+  if (n === 3) {
+    const crest = group(head, 0.05, 1.04, 0)
+    crest.name = 'pet-crest'
+    ball(crest, gold, 0.03, 0.18, 0, 0.118, 0.412, 0.22).rotation.z = -0.33
+  }
+  const tail = group(body, 0.73 * size, -0.61, -0.4)
+  tail.name = 'pet-tail'
+  if (n === 0 || n === 1) {
+    for (let i = 0; i < 5; i++) ball(tail, n === 0 ? wood : c, 0.13 * i, 0.16 * i, -0.055 * i, 0.19 - 0.012 * i, 0.25, 0.19 - 0.013 * i)
+  } else if (n === 2) ball(tail, white, 0.16, -0.08, -0.05, 0.34)
+  else if (n === 3) {
+    for (let i = 0; i < 3; i++) ball(tail, blue, -0.07 + i * 0.15, -0.03 - i * 0.08, 0, 0.16, 0.42, 0.14).rotation.z = -0.72
+  } else ball(tail, c, 0.16, -0.14, 0, 0.25, 0.13, 0.17)
 }
 function block(g, b) {
   const m = group(g, (b.x - 3) * 0.76, (2.5 - b.y) * 0.76, 0, 0.37)
@@ -287,6 +338,22 @@ function garden(g, o) {
     const p = group(g, 0, -0.34, 0, 0.91)
     p.name = 'pet'
     pet(p, o.pet)
+    if (o.react) {
+      const heart = group(g, 1.4, 0.9, 0.5, 0.23)
+      heart.name = 'pet-heart'
+      shape('heart', heart, '#ff719f', 0, 0, 0)
+      if (o.action === 'feed' || o.action === 'water') {
+        const bowl = group(g, -1.5, -1.48, 0.7)
+        tube(bowl, '#aa64d9', 0, 0, 0, 0.43, 0.15, 0.43)
+        tube(bowl, o.action === 'water' ? '#7adcf9' : '#a9703a', 0, 0.16, 0, 0.35, 0.034, 0.35)
+      }
+      if (o.action === 'play') {
+        const toy = group(g, -1.6, -1.45, 0.7)
+        toy.name = 'pet-toy'
+        ball(toy, '#ffbb46', 0, 0, 0, 0.28)
+        ring(toy, '#8c4ddc', 0, 0, 0, 0.26)
+      }
+    }
     for (const n of o.items) {
       if (n === 0) ball(g, red, -1.69, -1.41, 0.95, 0.321)
       if (n === 1) flower(g, 1.63, -0.69, 0.74, gold, 0.5)
@@ -412,9 +479,39 @@ export function model(o) {
         m.rotation.z = beat * 0.056
         m.position.y = hop * 0.058
       }
-      if (k === 'pet') {
-        m.rotation.z = beat * 0.077
-        m.position.y = -0.34 + (o.react ? hop * 0.481 : hop * 0.044)
+      if (k.startsWith('pet')) {
+        const excited = o.react && !quiet ? Math.max(0, 1 - t / 2.7) : 0
+        const play = o.action === 'play' || o.action === 'home'
+        const food = o.action === 'feed' || o.action === 'water'
+        const speed = o.pet === 4 ? 0.38 : 1
+        const sway = Math.sin(t * 3.2 * speed)
+        if (k === 'pet') {
+          m.rotation.z = quiet ? 0 : sway * (0.045 + excited * 0.06)
+          m.position.y = -0.34 + (quiet ? 0 : hop * (0.044 + excited * (play ? 0.36 : 0.11)) * speed)
+        }
+        if (k === 'pet-body') m.scale.y = quiet ? 1 : 1 + 0.018 * Math.sin(t * 2.5)
+        if (k === 'pet-head') {
+          m.rotation.z = quiet ? 0 : sway * (0.06 + excited * 0.13)
+          m.rotation.x = quiet ? 0 : (food ? excited * 0.23 * Math.abs(beat) : 0.04 * wave)
+          m.rotation.y = quiet ? 0 : 0.075 * Math.sin(t * 1.7)
+        }
+        if (k === 'pet-tail') {
+          m.rotation.y = quiet ? 0 : Math.sin(t * (o.pet === 0 ? 11 : 5)) * (0.35 + excited * 0.38)
+          m.rotation.z = quiet ? 0 : 0.14 * sway
+        }
+        if (k.startsWith('pet-ear')) m.rotation.z = quiet ? 0 : d * (0.07 * sway + excited * 0.21 * wave)
+        if (k.startsWith('pet-wing')) m.rotation.z = quiet ? 0 : d * (0.14 * wave + excited * 0.71 * wave)
+        if (k === 'pet-crest') m.rotation.z = quiet ? 0 : 0.12 * wave
+        if (k.startsWith('pet-paw')) m.rotation.z = quiet ? 0 : d * (0.05 * wave + (play ? excited * 0.49 * hop : 0))
+        if (k.startsWith('pet-foot')) m.rotation.x = quiet ? 0 : d * 0.18 * excited * hop
+        if (k === 'pet-heart') {
+          m.position.y = quiet ? 1.22 : 0.9 + Math.min(2.7, t) * 0.36
+          m.scale.setScalar(quiet ? 0.23 : Math.max(0.001, 0.25 * excited))
+        }
+        if (k === 'pet-toy') {
+          m.position.x = -1.6 + (quiet ? 0 : 0.42 * excited * Math.sin(6 * t))
+          m.rotation.z = quiet ? 0 : t * excited * 3
+        }
       }
       if (k === 'tile') m.position.y = -1.839 + 0.044 * Math.sin(time * 4 + m.position.x * 2 + m.position.z)
       if (k.startsWith('drop')) m.position.y = 1.528 - ((Number(k.slice(4)) * 0.229 + t * 2.314) % 3.047)

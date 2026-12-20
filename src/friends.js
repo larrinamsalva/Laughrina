@@ -47,6 +47,7 @@ const decor = ['Toy ball', 'Flower', 'Soft mat', 'Heart flags']
 let pet = 0,
   reaction = '',
   liked = false,
+  petAction = '',
   wrong = -1,
   kind = 0,
   draft = '',
@@ -56,6 +57,7 @@ function switchPet(i) {
   pet = i
   reaction = ''
   liked = false
+  petAction = ''
   wrong = -1
   redraw()
 }
@@ -71,8 +73,11 @@ export function paws(p) {
     switchPet,
   )
   const art =
-    stage({ mode: 'pet', pet, items: h.decor, bg: 2, react: liked }, label) +
+    stage({ mode: 'pet', pet, items: h.decor, bg: 2, react: liked, action: petAction }, label) +
     `<h3>${label}</h3><p>${tips[pet]}</p>`
+  // One care action creates one brief reaction, not a permanent jump loop.
+  liked = false
+  petAction = ''
   const next = btn('Next animal', () => switchPet((pet + 1) % 6), 'PawPrint')
   if (p === 0) {
     const care = ['Feed', 'Fresh water', 'Clean home', pet < 3 ? 'Brush gently' : 'Care check', games[pet]]
@@ -96,6 +101,7 @@ export function paws(p) {
                 if (!h.care.includes(i)) h.care.push(i)
                 reaction = comments[i]
                 liked = true
+                petAction = ['feed', 'water', 'clean', 'brush', 'play'][i]
                 win('pet' + pet + i)
                 redraw()
               },
@@ -125,6 +131,7 @@ export function paws(p) {
                   h.home = true
                   wrong = -1
                   liked = true
+                  petAction = 'home'
                   win('home' + pet)
                 } else wrong = n
                 redraw()
