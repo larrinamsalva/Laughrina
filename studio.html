@@ -263,6 +263,50 @@
             ><button id="pauseTimer" class="secondary-button">Pause</button
             ><button id="resetTimer" class="secondary-button">Reset</button>
           </div>
+          <section class="panel accessible-stage" aria-labelledby="accessStageTitle" id="accessibleStage">
+            <details id="accessibleStageOptions">
+              <summary id="accessStageTitle">💬 Accessible Comedy Stage</summary>
+              <p class="muted">Perform without a microphone. Write one caption per line and reveal each line at your own pace.</p>
+              <label for="captionScript">Performance script</label>
+              <textarea id="captionScript" rows="4" maxlength="12000" placeholder="Type your setup on one line, then your punchline on the next."></textarea>
+              <div class="button-row">
+                <button id="captionUseJoke" class="secondary-button">Use current joke</button>
+                <button id="captionUseSet" class="secondary-button">Use rehearsal set</button>
+                <button id="captionPresent" class="primary-button">Present script</button>
+              </div>
+              <div class="caption-settings">
+                <label for="captionSize">Caption text size <select id="captionSize"><option value="normal">Large</option><option value="larger">Extra large</option><option value="largest">Largest</option></select></label>
+                <label class="caption-toggle"><input id="captionContrast" type="checkbox" /> High contrast</label>
+                <label class="caption-toggle"><input id="captionStill" type="checkbox" /> Still avatar</label>
+              </div>
+              <div class="caption-display" id="captionDisplay" data-size="normal">
+                <div id="captionHost" aria-hidden="true">🌻</div>
+                <div id="captionLine" role="status" aria-live="polite" aria-atomic="true" tabindex="0">Your caption will appear here.</div>
+                <p id="captionPosition">0 / 0</p>
+                <p id="captionReaction" role="status" aria-live="polite"></p>
+              </div>
+              <div class="button-row">
+                <button id="captionPrev" class="secondary-button" disabled>Previous line</button>
+                <button id="captionNext" class="primary-button" disabled>Next line</button>
+                <button id="captionRestart" class="secondary-button" disabled>Restart</button>
+              </div>
+              <p class="muted">With the caption focused, use the left and right arrow keys to change lines.</p>
+              <h3>Visual reactions (silent)</h3>
+              <div class="fx-grid" id="captionReactions">
+                <button data-reaction="👏 Applause">👏 Applause</button><button data-reaction="😂 Laughter">😂 Laughter</button>
+                <button data-reaction="🥁 Drum roll">🥁 Drum roll</button><button data-reaction="💨 Fart">💨 Fart</button>
+                <button data-reaction="❤️ Love">❤️ Love</button><button data-reaction="">Clear reaction</button>
+              </div>
+              <h3>Optional type-to-speak</h3>
+              <label for="captionVoice">On-device voice</label>
+              <select id="captionVoice" disabled><option>No local voice available</option></select>
+              <div class="button-row">
+                <button id="captionSpeak" class="secondary-button" disabled>Speak current caption</button>
+                <button id="captionStopVoice" class="secondary-button" disabled>Stop voice</button>
+              </div>
+              <p id="captionVoiceStatus" class="muted" role="status">Caption-only mode is ready.</p>
+            </details>
+          </section>
           <section class="practice-recorder comedy-soundboard" aria-labelledby="fxTitle">
             <div class="panel-heading"><h3 id="fxTitle">🎛️ Comedy Soundboard</h3><button id="fxStop" class="secondary-button">Stop all</button></div>
             <label>Effect volume <input id="fxVolume" type="range" min="0" max="100" value="60" /></label>

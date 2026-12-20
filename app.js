@@ -262,6 +262,7 @@ function switchTab(id) {
   }
   document.querySelectorAll('.studio-panel').forEach((x) => x.classList.toggle('active', x.id === id))
   document.querySelectorAll('.studio-tab').forEach((x) => x.classList.toggle('active', x.dataset.tab === id))
+  if (id === 'practice') window.dispatchEvent(new Event('practice-enter'))
   $('#' + id).scrollIntoView({
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     block: 'start',

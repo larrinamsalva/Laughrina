@@ -6,7 +6,7 @@ cpSync('public', 'dist', { recursive: true })
 const qa = process.argv.includes('--qa')
 for (const filename of ['index.html', 'studio.html', 'styles.css', 'studio-v2.css', 'LICENSE', '.nojekyll'])
   copyFileSync(filename, 'dist/' + filename)
-const classic = ['studio-storage.js', 'app.js', 'comedy-pack.js', 'studio-v2.js', 'joke-library.js', 'joke-vault.js', 'practice-recorder.js', 'comedy-soundboard.js']
+const classic = ['studio-storage.js', 'app.js', 'comedy-pack.js', 'studio-v2.js', 'joke-library.js', 'joke-vault.js', 'practice-recorder.js', 'comedy-soundboard.js', 'accessible-stage.js']
   .map((path) => readFileSync(path, 'utf8'))
   .join('\n;\n')
 writeFileSync('dist/studio.js', qa ? classic.replaceAll('laughrina-', 'qa-laughrina-') : classic)

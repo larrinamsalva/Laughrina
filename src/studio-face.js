@@ -3,7 +3,7 @@ import { storageKey, validated } from './data.js'
 
 const byId = (id) => document.getElementById(id)
 const chooser = byId('studioLooks')
-let host, family, current, lastProfile
+let host, family, current, lastProfile, captionHost
 
 // Only look at Home after entry. Never write Studio choices into the family save.
 function readProfile() {
@@ -27,7 +27,26 @@ function showPerformer() {
   const still = settings.quiet || matchMedia('(prefers-reduced-motion: reduce)').matches
   host.place(byId('hostSocket'), false, settings.lite, still, false, guest?.look)
   byId('studioArtist').textContent = (current === null && djName) || guest?.name || 'Laughrina'
+  refreshCaptionHost()
 }
+
+function refreshCaptionHost() {
+  const active=byId('accessibleStageOptions')?.open && byId('practice')?.classList.contains('active') && !byId('content').hidden
+  if(!active||!family){captionHost?.pause(true);return}
+  captionHost ??= createHost()
+  const { avatars, homeAvatar, settings }=family
+  const name=current===null?homeAvatar:current
+  const guest=avatars.find(entry=>entry.name&&entry.name===name)
+  const still=settings.quiet||byId('captionStill').checked||matchMedia('(prefers-reduced-motion: reduce)').matches
+  captionHost.place(byId('captionHost'),true,settings.lite,still,false,guest?.look)
+}
+for(const event of ['caption-stage-refresh','practice-enter'])window.addEventListener(event,refreshCaptionHost)
+window.addEventListener('practice-away',()=>captionHost?.pause(true))
+window.addEventListener('caption-speaking',event=>captionHost?.speaking(Boolean(event.detail)))
+window.addEventListener('caption-reaction',event=>{
+  if(event.detail.includes('Laughter'))captionHost?.act('laugh')
+  else if(event.detail)captionHost?.act('cheer')
+})
 
 function choose() {
   const list = byId('studioChoices')
@@ -79,6 +98,7 @@ window.addEventListener('studio-ready', mount)
 window.addEventListener('studio-away', () => {
   chooser.close()
   host?.pause(true)
+  captionHost?.pause(true)
 })
 window.addEventListener('storage', (event) => {
   if (!host || byId('content').hidden || (event.key !== storageKey && event.key !== null)) return
