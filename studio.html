@@ -263,6 +263,18 @@
             ><button id="pauseTimer" class="secondary-button">Pause</button
             ><button id="resetTimer" class="secondary-button">Reset</button>
           </div>
+          <section class="practice-recorder comedy-soundboard" aria-labelledby="fxTitle">
+            <div class="panel-heading"><h3 id="fxTitle">🎛️ Comedy Soundboard</h3><button id="fxStop" class="secondary-button">Stop all</button></div>
+            <label>Effect volume <input id="fxVolume" type="range" min="0" max="100" value="60" /></label>
+            <div class="fx-grid" id="fxPads">
+              <button data-fx="laugh">😂 Laughter</button><button data-fx="applause">👏 Applause</button>
+              <button data-fx="crickets">🦗 Crickets</button><button data-fx="boo">👻 Boo!</button>
+              <button data-fx="drum">🥁 Drum roll</button><button data-fx="fart">💨 Fart</button>
+              <button data-fx="wah">🎺 Wah-wah</button><button data-fx="rimshot">🥁 Rimshot</button>
+            </div>
+            <p id="fxStatus" class="muted" role="status" aria-live="polite">Ready</p>
+            <p class="muted">Effects play during practice. They are not directly mixed into saved microphone recordings.</p>
+          </section>
           <section class="practice-recorder" aria-labelledby="recordTitle">
             <div class="panel-heading">
               <h3 id="recordTitle">🎙️ Comedy Recording Studio</h3>

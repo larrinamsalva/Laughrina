@@ -17,9 +17,15 @@ fn search_jokes(query: String, entries: Vec<String>) -> Result<Vec<usize>, Strin
     Ok(matching_indices(&query, &entries))
 }
 
+mod comedy_fx;
+#[tauri::command]
+fn render_comedy_fx(effect: String) -> Result<Vec<i16>, String> {
+    comedy_fx::render(&effect).ok_or_else(|| "Unknown comedy sound".to_owned())
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![search_jokes])
+        .invoke_handler(tauri::generate_handler![search_jokes, render_comedy_fx])
         .run(tauri::generate_context!())
         .expect("Could not start Laughrina's GiggleVerse");
 }
