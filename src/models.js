@@ -512,48 +512,101 @@ function garden(g, o) {
 function experiment(g, o) {
   const n = o.value
   ground(g, '#4879a1')
+  // A small rounded science bench, recessed rubber feet, bright instrument panels.
+  box(g,'#243d64',0,-1.61,-.13,2.49,.17,1.65)
+  box(g,'#73bbd1',0,-1.43,-.13,2.43,.06,1.59)
+  for(const d of pair) {
+    box(g,'#e6a64f',d*2.1,-1.32,.95,.23,.045,.14)
+    ball(g,'#d7edeb',d*2.12,-1.46,-1.36,.095)
+  }
   if (o.part === 1) {
-    const a = gear(g, -1.21, 0, 0, gold, 1.126)
+    // Counter-rotating gears on a mounted gearbox, with colorful spokes and hubs.
+    box(g,'#426983',0,-.25,-.5,2.48,1.12,.16)
+    for (const d of pair) {
+      tube(g,'#b0c9d7',d*1.16,0,-.23,.29,.25,.29).rotation.x=Math.PI/2
+      box(g,'#385373',d*1.16,-1.16,-.35,.23,.26,.26)
+    }
+    const a = gear(g, -1.21, 0, 0.12, gold, 1.126)
     a.name = 'left'
-    const b = gear(g, 1.1, 0, 0, blue, 1.095)
+    const b = gear(g, 1.1, 0, 0.12, blue, 1.095)
     b.name = 'right'
+    for(const [c,color] of [[a,'#b66b31'],[b,'#315bb4']]){
+      for(let i=0;i<5;i++){
+        const angle=i*Math.PI*2/5
+        box(c,color,.48*Math.sin(angle),.48*Math.cos(angle),.08,.075,.27,.07).rotation.z=-angle
+      }
+      ring(c,'#f4e9b8',0,0,.24,.29)
+      ball(c,'#f1f5ed',0,0,.27,.1,.1,.045)
+    }
+    const motor=group(g,0,-1.12,.62)
+    box(motor,'#784eae',0,0,0,.57,.25,.3)
+    ball(motor,n===0?'#ff947d':'#5be4ad',0,.13,.31,.091)
   } else if (o.part === 2) {
+    // Visible pole colors, grip bands and a horizontal rail make movement clear.
+    box(g,'#d3e8f1',0,-.67,-.1,2.75,.065,.43)
+    for(let i=0;i<11;i++) box(g,'#658aac',(i-5)*.48,-.6,.33,.035,.028,.09)
     for (const d of pair) {
       const h = group(g, 0, 0, 0)
       h.name = 'pole' + d
-      for (const side of pair)
-        box(h, side === (d === 1 && n ? -1 : 1) ? '#ff4358' : '#4e92fd', side * 0.504, 0, 0, 0.5, 0.52, 0.425)
+      for (const side of pair) {
+        const redPole=side === (d === 1 && n ? -1 : 1)
+        box(h,redPole?'#ff4358':'#4e92fd',side*.504,0,0,.5,.52,.425)
+        box(h,redPole?'#ffd5cd':'#d2eaff',side*.69,0,.43,.125,.35,.024)
+      }
+      box(h,'#d2dce3',0,0,0,.035,.53,.44)
+      const indicator=group(g,d*(n?1.06:.66),1,0)
+      indicator.name='lab-magnet-arrow-'+(d>0?1:0)
+      const dir=n?d:-d
+      tube(indicator,'#ffd75d',0,0,0,.062,.27,.062).rotation.z=Math.PI/2
+      shape('cone',indicator,'#ffd75d',dir*.35,0,0,.15,.18,.15).rotation.z=-dir*Math.PI/2
     }
   } else if (o.part === 3) {
-    for (const d of pair) {
-      box(g, '#ee9f4e', 1.65 * d, 0, 0, 0.06, 0.968, 0.079)
-      box(g, '#ee9f4e', 0.89 * d, 0.95, 0, 0.792, 0.07, 0.073)
-      box(g, '#ee9f4e', 1.16 * d, -0.91, 0, 0.534, 0.07, 0.07)
+    // Oversized pretend circuit: battery, copper traces, bulb and a visible switch gap.
+    box(g,'#1c676d',0,-.02,-.45,2.18,1.23,.16)
+    for(const d of pair){
+      box(g,'#e8bd70',1.65*d,0,0,.06,.968,.079)
+      box(g,'#e8bd70',.89*d,.95,0,.79,.07,.073)
+      box(g,'#e8bd70',1.16*d,-.91,0,.534,.07,.07)
+      ball(g,'#ffe6a3',d*.64,-.91,.12,.13)
     }
-    tube(g, dark, 0, 0.666, 0, 0.315, 0.31, 0.315)
-    ball(g, n ? '#fff240' : '#71839c', 0, 1.088, 0, 0.65)
-    if (n)
-      for (let i = -2; i <= 2; i++)
-        box(
-          g,
-          gold,
-          1.026 * Math.sin(i * 0.92),
-          1.088 + 1.026 * Math.cos(i * 0.92),
-          0,
-          0.045,
-          0.19,
-          0.05,
-        ).rotation.z = -i * 0.92
-    box(g, n ? mint : red, -0.02, n ? -0.91 : -0.49, 0.01, 0.796, 0.094, 0.11).rotation.z = n ? 0 : 0.52
-  } else if (o.part === 4) ball(g, red, 0, 1.8, 0, 0.383).name = 'fall'
-  else {
-    shape('prism', g, gold, 0, -1.07, 0, 0.876, 0.63, 0.81).rotation.x = Math.PI / 2
+    box(g,'#5f83aa',-1.65,-.87,.11,.31,.24,.16)
+    box(g,'#ffde85',-1.65,-.65,.12,.13,.06,.13)
+    box(g,'#344b62',0,.67,0,.33,.31,.27)
+    for(let i=0;i<3;i++) ring(g,'#bfcad1',0,.47+i*.11,.16,.29,.09,.3).rotation.x=Math.PI/2
+    ball(g,n?'#fff4a0':'#71889c',0,1.11,.02,.5,.58,.48)
+    if(n) {
+      for(let i=-3;i<=3;i++) box(g,gold,.82*Math.sin(i*.62),1.1+.82*Math.cos(i*.62),.02,.035,.17,.04).rotation.z=-i*.62
+      // Tracer lights travel around the closed path as a visual indicator.
+      for(let i=0;i<7;i++) ball(g,'#fff9ab',0,0,.19,.043).name='lab-circuit-'+i
+    }
+    const sw=group(g,-.64,-.91,.15)
+    const lever=box(sw,n?mint:'#ff7c65',.64,n?0:.31,0,.65,.085,.075)
+    lever.rotation.z=n?0:.48
+  } else if (o.part === 4) {
+    // Marked drop tower, same starting height and floor in both locations.
+    const moon=n<=2
+    box(g,moon?'#aeb4c9':'#45b576',0,-1.35,0,1.65,.13,1.2)
+    for(let i=0;i<5;i++){
+      const x=-1.24+i*.56,z=i%2?.68:-.56
+      ball(g,moon?'#79829e':'#78cb8a',x,-1.21,z,.18,.035,.14)
+    }
+    tube(g,'#7f9fb8',-1.22,.22,-.26,.068,1.55,.068)
+    for(let i=0;i<7;i++) box(g,i%2?'#dbeafa':'#ffd871',-1.04,-1.23+i*.49,-.26,.14,.027,.035)
+    box(g,'#6380a1',0,2,-.22,1.26,.07,.18)
+    ball(g,red,0,1.8,.13,.383).name='fall'
+  } else {
+    // A stable stand with realistic trays and identical-sized blocks.
+    box(g,'#705396',0,-1.34,0,.85,.11,.67)
+    shape('prism',g,gold,0,-.88,0,.72,.52,.58).rotation.x=Math.PI/2
     const beam = group(g, 0, -0.173, 0)
-    beam.rotation.z = Math.max(-0.51, Math.min(0.51, (n - o.other) * 0.154))
-    box(beam, wood, 0, 0, 0, 2.4, 0.106, 0.454)
-    for (const d of pair)
-      for (let i = 0; i < (d === 1 ? o.other : n); i++)
-        box(beam, d === 1 ? red : mint, d * (1.88 - (i % 2) * 0.63), 0.415 + Math.floor(i / 2) * 0.6, 0, 0.296)
+    beam.rotation.z = Math.max(-.32, Math.min(.32, (n - o.other) * .096))
+    box(beam,'#b69a69',0,0,0,2.38,.105,.41)
+    ball(beam,'#fff1ab',0,0,.43,.18,.18,.075)
+    for (const d of pair) {
+      box(beam,'#537e9e',d*1.68,.16,0,.64,.075,.47)
+      for (let i=0;i<(d===1?o.other:n);i++)
+        box(beam,d===1?red:mint,d*(1.95-(i%2)*.54),.45+Math.floor(i/2)*.47,0,.25,.23,.25)
+    }
   }
 }
 export function model(o) {
@@ -581,7 +634,10 @@ export function model(o) {
       }
   } else if (o.mode === 'build') {
     for (const b of o.blocks) block(g, b)
-    box(g, '#4b5a8b', 0, -2.39, 0, 2.978, 0.09, 1.27)
+    box(g, '#34476b', 0, -2.39, 0, 2.978, 0.09, 1.27)
+    box(g,'#86a8cc',0,-2.29,0,2.97,.035,1.24)
+    for(const d of pair) box(g,'#efb85c',d*2.49,-2.21,.83,.32,.035,.11)
+    for(let i=0;i<7;i++) box(g,'#647f99',(i-3)*.76,-2.245,1.07,.026,.025,.11)
   } else if (o.mode === 'experiment') experiment(g, o)
   else if (o.mode === 'skills') lifeSet(g, o)
   else garden(g, o)
@@ -722,8 +778,20 @@ export function model(o) {
       if (k === 'left') m.rotation.z = t * o.value
       if (k === 'right') m.rotation.z = -t * o.value + 0.31
       if (k.startsWith('pole'))
-        m.position.x = d * (o.value ? 1.84 : 1.01) + d * (o.value ? -0.713 : 0.754) * Math.exp(-time * 3)
-      if (k === 'fall') m.position.y = 1.8 - Math.min(3.09, o.run ? (quiet ? 4 : time * time * o.value) : 0)
+        m.position.x = d * (o.value ? 1.84 : 1.01) + d * (o.value ? -0.713 : 0.754) * (quiet ? 0 : Math.exp(-t * 3))
+      if (k.startsWith('lab-magnet-arrow')) {
+        const side=k.endsWith('1')?1:-1
+        m.position.x=side*(o.value?1.06:.66)+side*(o.value?1:-1)*.12*Math.sin(t*3)
+      }
+      if(k.startsWith('lab-circuit')) {
+        const i=Number(k.split('-').at(-1))
+        const f=(t*.36+i/7)%1
+        const segment=Math.floor(f*4), a=f*4-segment
+        const points=[[-1.65,-.91],[-1.65,.95],[1.65,.95],[1.65,-.91]]
+        const from=points[segment],to=points[(segment+1)%4]
+        m.position.set(from[0]+(to[0]-from[0])*a,from[1]+(to[1]-from[1])*a,.19)
+      }
+      if (k === 'fall') m.position.y = 1.8 - Math.min(2.64, o.run ? (quiet ? 4 : .5*time*time*o.value) : 0)
     }
     return scene
   }

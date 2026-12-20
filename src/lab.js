@@ -322,7 +322,8 @@ export function lab(p) {
         : '<p>No inventions saved yet. Build something in the workshop to see it here.</p>') +
         btn('Go to workshop', () => go(4, 0), 'Plus', 'gold'),
     )
-  const view = stage({ mode: 'experiment', bg: 3, part: p, value: settings[p], other, run }, 'Experiment model')
+  const labels = ['Workshop', 'Two meshing gears and motor', 'Two magnets with marked poles', 'Pretend battery, switch and bulb', 'Gravity drop tower and marked height scale', 'Balance beam with two stacks of blocks']
+  const view = stage({ mode: 'experiment', bg: 3, part: p, value: settings[p], other, run }, labels[p])
   const change = (n) => {
     settings[p] = n
     win('lab' + p)
