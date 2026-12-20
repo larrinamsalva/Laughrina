@@ -125,3 +125,15 @@ test('all avatar styles can wave, laugh, dance and speak without losing the orig
     }
   }
 })
+
+test('every world has a distinct local WebP scenery asset', () => {
+  const ids = ['factory','kindness','skills','garden','lab','paws','tree','domistika']
+  const hashes = ids.map(id => {
+    const image = readFileSync('public/art/world-' + id + '.webp')
+    assert.equal(image.subarray(0, 4).toString(), 'RIFF')
+    assert.equal(image.subarray(8, 12).toString(), 'WEBP')
+    assert.ok(image.length > 10000)
+    return createHash('sha256').update(image).digest('hex')
+  })
+  assert.equal(new Set(hashes).size, ids.length)
+})

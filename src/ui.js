@@ -327,7 +327,7 @@ export function panel(title, description, left, right, tip = '') {
 }
 export function stage(config, label = 'Animated scene') {
   ui.after.push(() => ui.mountScene(config))
-  return `<div class="stage scene${config.bg || 0}" id="stage"><span class="loading">Getting ready…</span><canvas id="scene" tabindex="0" role="img" aria-label="${esc(label)}. Drag or use left and right keys to turn."></canvas></div>`
+  return `<div class="stage scene${config.bg || 0}" data-scene-mode="${esc(config.mode || 'actor')}" id="stage"><span class="loading">Getting ready…</span><canvas id="scene" tabindex="0" role="img" aria-label="${esc(label)}. Drag or use left and right keys to turn."></canvas></div>`
 }
 for (const type of ['click', 'input', 'change']) {
   const attr = type === 'click' ? 'do' : type

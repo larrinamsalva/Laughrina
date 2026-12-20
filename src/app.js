@@ -273,9 +273,9 @@ function world() {
         `<p>Choose an activity to play.</p><div class="list">${w.parts.map((s, j) => btn(s, () => go(i, j), p === j ? 'Check' : 'Play', 'listing ' + (p === j ? 'primary' : ''))).join('')}</div>`,
     )
   const game = games[i](p)
-  return `<div class="world" style="--rim:${w.rim};--color:${w.color}">
- <div class="worldhead"><div class="row">${btn('Home', () => go(-1), 'House', 'compact')}${btn('Activities', menu, 'Menu', 'compact')}</div><h1>${w.name}</h1><div class="row">${btn('Help', help, 'CircleHelp', 'compact')}${ib('Pause', pause, 'Pause')}</div></div>
- ${introduction(i)}
+  return `<div class="world" data-world="${w.id}" style="--rim:${w.rim};--color:${w.color};--world-scene:url(./art/world-${w.id}.webp)">
+ <div class="world-entrance"><div class="worldhead"><div class="row">${btn('Home', () => go(-1), 'House', 'compact')}${btn('Activities', menu, 'Menu', 'compact')}</div><h1>${w.name}</h1><div class="row">${btn('Help', help, 'CircleHelp', 'compact')}${ib('Pause', pause, 'Pause')}</div></div>
+ ${introduction(i)}</div>
  <div class="tabs" aria-label="Activities">${w.parts.map((t, n) => btn(t, () => go(i, n), '', n === p ? 'active' : '', n === p ? 'aria-current="page"' : '')).join('')}</div>
  ${game}
  <div class="footnav">${btn('Back', () => (p ? go(i, p - 1) : go(-1)))}${btn('Restart', reset, 'RotateCcw')}${!ui.quizKey ? btn('Play again', () => go(i, 0), 'RefreshCw') : ''}${btn(p === w.parts.length - 1 ? 'Next world' : 'Next activity', () => (p === w.parts.length - 1 ? go((i + 1) % worlds.length) : go(i, p + 1)), 'Play', 'primary')}</div>

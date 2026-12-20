@@ -533,3 +533,46 @@
     animation: none;
   }
 }
+
+/* Scenic world refresh: identical game controls, separate illustrated environments. */
+.world-entrance {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: clamp(14px, 2.4vw, 26px);
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #140e32b8 0%, #140e3222 44%, #140e3299 100%), var(--world-scene) center 46% / cover no-repeat;
+  border: 2px solid var(--rim);
+  box-shadow: 0 12px 30px #13052b66, inset 0 1px 1px #ffffff55;
+  margin-bottom: 14px;
+}
+.world-entrance .worldhead {margin: 0 0 32px}
+.world-entrance .worldhead h1 {color:#fff; text-shadow:0 2px 2px #100b2c,0 0 12px #100b2c; font-size:clamp(1.6rem,3.5vw,2.85rem)}
+.world-entrance .worldhead .btn {background:#211740f0;color:#fff;border-color:#ffffff78}
+.world-entrance .worldhead .btn:hover {background:#493367}
+.world-entrance .guidance {margin:0 auto; box-shadow:0 5px 20px #140e3270; border-color:var(--edge)}
+.world .tabs {margin-top:4px}
+.world .playarea {background:linear-gradient(150deg,color-mix(in srgb,var(--panel) 95%,var(--rim)),var(--panel) 52%);box-shadow:0 13px 26px #15064655,inset 0 1px 0 #ffffff18}
+.world .intro h2 {color:var(--ink)}
+.world .intro {border-bottom:1px solid var(--edge);padding-bottom:12px;margin-bottom:18px}
+.world .side .choices button {border-color:color-mix(in srgb,var(--rim) 45%,var(--edge))}
+.world .stage:not([data-scene-mode="actor"]) {
+  background: linear-gradient(180deg,#120b2c10,#120b2c33),var(--world-scene) center/cover no-repeat;
+  border:2px solid color-mix(in srgb,var(--rim) 70%,var(--edge));
+  box-shadow:0 6px 16px #140c374f,inset 0 0 32px #190e3733;
+}
+.world .stage:not([data-scene-mode="actor"]):before{opacity:.3}
+.world .stage:not([data-scene-mode="actor"]) canvas {filter:drop-shadow(0 4px 3px #2319394d)}
+.world .footnav {padding-top:6px}
+@media(max-width:720px){
+  .world-entrance{min-height:178px;border-radius:20px;padding:13px}
+  .world-entrance .worldhead{margin-bottom:20px}
+}
+@media(max-width:400px){
+  .world-entrance{padding:10px}
+  .world-entrance .worldhead h1{font-size:1.65rem}
+}
+@media(prefers-reduced-motion:reduce){.world-entrance,.world .stage{transition:none}}
