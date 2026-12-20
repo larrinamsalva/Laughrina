@@ -132,15 +132,16 @@ function clearIdeaForm() {
   $('#ideaStage').selectedIndex = 0
 }
 function renderIdeas() {
+  const indices = vaultIdeaIndices(ideas, $('#vaultQuery').value, $('#vaultStage').value, $('#vaultOrder').value)
   $('#ideaCount').textContent = `${ideas.length} ideas`
-  $('#ideaList').innerHTML = ideas.length
-    ? ideas
+  $('#vaultCount').textContent = `${indices.length} of ${ideas.length} jokes`
+  $('#ideaList').innerHTML = indices.length
+    ? indices
         .map(
-          (x, i) =>
-            `<article class="idea-card"><div><strong>${safe(x.title || 'Untitled joke')}</strong><span>${safe(x.stage)}</span></div><p>${safe(x.observation || x.setup || x.punchline || 'Empty seed')}</p>${x.punchline ? `<blockquote>${safe(x.punchline)}</blockquote>` : ''}<small>${safe(x.seconds)}s ${x.tags ? `• ${safe(x.tags)}` : ''}</small><div class="mini-actions"><button data-add="${i}">Add to set</button><button data-edit="${i}">Edit</button><button data-del="${i}">Delete</button></div></article>`,
+          (i) => { const x = ideas[i]; return `<article class="idea-card"><div><strong>${safe(x.title || 'Untitled joke')}</strong><span>${safe(x.stage)}</span></div><p>${safe(x.observation || x.setup || x.punchline || 'Empty seed')}</p>${x.punchline ? `<blockquote>${safe(x.punchline)}</blockquote>` : ''}<small>${safe(x.seconds)}s ${x.tags ? `• ${safe(x.tags)}` : ''}</small><div class="mini-actions"><button data-add="${i}">Add to set</button><button data-edit="${i}">Edit</button><button data-del="${i}">Delete</button></div></article>` },
         )
         .join('')
-    : '<p class="empty-state">Plant your first observation above.</p>'
+    : (ideas.length ? '<p class="empty-state">No jokes match these filters.</p>' : '<p class="empty-state">Plant your first observation above.</p>')
   document.querySelectorAll('[data-add]').forEach(
     (b) =>
       (b.onclick = () => {

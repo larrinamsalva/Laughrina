@@ -69,7 +69,16 @@ function initJokeLibrary() {
         document.querySelector('.stage-card').scrollIntoView({ block: 'center' })
         document.getElementById('favoriteButton').focus({ preventScroll: true })
       })
-      card.append(mode, text, tag, btn)
+      const save = document.createElement('button')
+      save.className = 'secondary-button'
+      save.textContent = libraryAlreadySaved(ideas, joke) ? '✓ In your vault' : 'Save to vault'
+      save.addEventListener('click', () => {
+        if (addLibraryJokeToVault(joke) || libraryAlreadySaved(ideas, joke)) save.textContent = '✓ In your vault'
+      })
+      const actions = document.createElement('div')
+      actions.className = 'mini-actions'
+      actions.append(btn, save)
+      card.append(mode, text, tag, actions)
       results.append(card)
     }
   }

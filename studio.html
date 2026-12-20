@@ -150,7 +150,7 @@
           <div class="panel-heading">
             <div>
               <p class="eyebrow">PRIVATE LOCAL NOTEBOOK</p>
-              <h2>Laughrina's Joke Garden</h2>
+              <h2>Laughrina’s Joke Garden &amp; Vault</h2>
             </div>
             <span id="ideaCount" class="counter">0 ideas</span>
           </div>
@@ -189,7 +189,25 @@
             <button id="saveIdea" class="primary-button">Plant this joke 🌱</button
             ><button id="clearIdeaForm" class="secondary-button">Clear form</button>
           </div>
-          <div id="ideaList" class="card-list"></div>
+          <section class="vault-panel" aria-labelledby="vaultTitle">
+            <div class="panel-heading">
+              <h3 id="vaultTitle">🔐 My Joke Vault</h3>
+              <button id="vaultBackup" class="secondary-button">Backup / Restore</button>
+            </div>
+            <div class="library-controls">
+              <label>Find a saved joke<input id="vaultQuery" type="search" placeholder="Title, punchline, tags…" /></label>
+              <label>Stage<select id="vaultStage">
+                <option value="">All stages</option><option>🌱 Seed</option><option>🌿 Growing</option>
+                <option>🌻 Stage Ready</option><option>🎤 Performed</option><option>😂 Keeper</option>
+              </select></label>
+              <label>Sort<select id="vaultOrder">
+                <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+                <option value="title">Title A–Z</option>
+              </select></label>
+            </div>
+            <p id="vaultCount" class="muted" aria-live="polite"></p>
+            <div id="ideaList" class="card-list"></div>
+          </section>
         </section>
         <section id="sets" class="panel studio-panel">
           <div class="panel-heading">
