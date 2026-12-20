@@ -23,3 +23,10 @@ jobs:
         run: npx --yes @tauri-apps/cli@2.13.1 icon src-tauri/icon.svg --output src-tauri/icons
       - name: Compile Windows preview
         run: npx --yes @tauri-apps/cli@2.13.1 build --no-bundle
+      - name: Package Windows preview for download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Laughrina-Windows-Preview
+          path: src-tauri/target/release/laughrina-giggleverse.exe
+          if-no-files-found: error
+          retention-days: 14
