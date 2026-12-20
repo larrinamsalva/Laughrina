@@ -285,7 +285,8 @@ export const lessons = [
 ]
 let coins = 0,
   cart = 0,
-  fold = 0
+  fold = 0,
+  basket = []
 function practice(i, p) {
   const notice =
     '<p class="muted">Practice with a grown-up. Let adults handle heat, sharp tools and cleaners. Emergency examples use U.S. rules.</p>'
@@ -294,8 +295,11 @@ function practice(i, p) {
     const amount = [3, 5, 8][p],
       current = i === 0 ? cart : coins
     const add = (n) => {
-      if (i === 0) cart = cart + n
-      else coins = coins + n
+      if (i === 0) {
+        cart += n
+        basket.push(n)
+        if (basket.length > 8) basket.shift()
+      } else coins = coins + n
       if (current + n === amount) win('extra' + p + i)
       redraw()
     }
@@ -303,6 +307,7 @@ function practice(i, p) {
       'Clear',
       () => {
         cart = coins = 0
+        basket = []
         redraw()
       },
     )}</div></div>`
@@ -332,7 +337,7 @@ function practice(i, p) {
       ? ''
       : i === 11
         ? stage({ mode: 'pet', pet: 0, items: [], bg: 2 }, 'Puppy')
-        : stage({ mode: 'skills', topic: i, total: i === 0 ? cart : coins, bg: 2 }, 'Finn the fox · ' + topics[i])
+        : stage({ mode: 'skills', topic: i, total: i === 0 ? cart : coins, basket, bg: 2 }, 'Finn the fox · ' + topics[i])
   return display + '<h3>' + esc(topics[i]) + '</h3>' + activity + notice
 }
 export function skills(p) {

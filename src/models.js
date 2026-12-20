@@ -674,8 +674,17 @@ export function model(o) {
       if (k.startsWith('foot')) m.rotation.x = o.pose === 0 ? beat * d * 0.58 : o.pose === 1 ? -0.41 * hop : 0
       if (k === 'blink') m.scale.y = t % 3.4 < 0.115 ? 0.12 : 1
       if (k === 'fox') {
-        m.rotation.z = beat * 0.056
-        m.position.y = hop * 0.058
+        m.rotation.z = beat * 0.025
+        m.position.y = hop * 0.025-.014
+      }
+      if(k==='skills-head') m.rotation.z=.052*Math.sin(t*1.7)
+      if(k==='skills-tail') m.rotation.y=.28*Math.sin(t*2.8)
+      if(k.startsWith('skills-arm')) m.rotation.z=(k.endsWith('1')?1:-1)*(.08+.095*Math.sin(t*2))
+      if(k==='skills-coin') m.rotation.y=t*.9
+      if(k==='skills-washer') m.rotation.z=t*.6
+      if(k.startsWith('skills-bubble')){
+        const n=Number(k.split('-').at(-1)), f=(t*.22+n/5)%1
+        m.position.set(.35*Math.sin(n*2+f),.03+f*1.66,.25+.12*Math.cos(n))
       }
       if (k.startsWith('pet')) {
         const excited = o.react && !quiet ? Math.max(0, 1 - t / 2.7) : 0
@@ -799,82 +808,162 @@ export function model(o) {
 
 // Small everyday sets for the three skill levels.
 function lifeSet(g, o) {
+  const topic=o.topic
   ground(g, '#5a9e98')
-  const fox = group(g, -1.11, -0.014, 0, 0.895)
-  fox.name = 'fox'
-  const fur = '#ff8032'
-  ball(fox, '#2185aa', 0, -0.8, 0, 0.83, 0.81, 0.66)
-  ball(fox, white, 0, -0.76, 0.45, 0.49, 0.64, 0.32)
-  for (const d of pair) {
-    ball(fox, wood, d * 0.46, -1.61, 0.2, 0.38, 0.23, 0.43)
-    ball(fox, fur, d * 0.86, -0.78, 0.051, 0.22, 0.52, 0.244).rotation.z = d * 0.28
-    shape('cone', fox, fur, d * 0.74, 1.39, 0, 0.52, 0.77, 0.47).rotation.z = -d * 0.26
-    shape('cone', fox, '#ffbeaa', d * 0.784, 1.39, 0.192, 0.32, 0.553, 0.32).rotation.z = -d * 0.26
+  const fox=group(g,-1.24,-.014,.04,.86)
+  fox.name='fox'
+  const fur='#ff9142', overalls='#248fa1'
+  ball(fox,overalls,0,-.77,0,.72,.79,.61)
+  ball(fox,'#4ab7b0',0,-.72,.45,.48,.54,.25)
+  box(fox,'#217483',0,-.86,.67,.24,.18,.053)
+  for(const d of pair){
+    box(fox,'#267f91',d*.32,-.33,.48,.13,.39,.08).rotation.z=d*.15
+    ball(fox,gold,d*.32,-.52,.55,.083)
+    ball(fox,wood,d*.39,-1.61,.23,.33,.23,.42)
+    const arm=group(fox,d*.71,-.38,.03)
+    arm.name='skills-arm-'+(d>0?1:0)
+    ball(arm,fur,d*.1,-.36,0,.22,.46,.23).rotation.z=d*.22
+    ball(arm,'#fff0d5',d*.15,-.72,.015,.19,.19,.2)
   }
-  ball(fox, fur, 0, 0.484, 0, 1.176, 0.96, 0.982)
-  for (const d of pair) ball(fox, white, d * 0.456, 0.123, 0.46, 0.691, 0.46, 0.49)
-  face(fox, 0, 0.41, 0.978, 1.18)
-  ball(fox, dark, 0, 0.404, 1.12, 0.161, 0.1, 0.11)
-  const prop = group(g, 1.375, -0.049, 0, 0.87)
-  if (o.topic === 0 || o.topic === 6) {
-    for (const d of pair) wheel(prop, d * 0.634, -1.64, 0, 0.27)
-    box(prop, blue, 0, -0.98, 0, 1.02, 0.474, 0.488)
-    box(prop, '#92c6ff', 0, -0.53, 0, 1.134, 0.086, 0.543)
-    for (let n = 0; n < Math.min(7, 1 + o.total); n++) {
-      const x = ((n % 3) - 1) * 0.58,
-        y = -0.314 + Math.floor(n / 3) * 0.59
-      ball(prop, n % 2 ? gold : red, x, y, 0, 0.326)
-      ball(prop, mint, x + 0.057, y + 0.33, 0, 0.124, 0.164, 0.081).rotation.z = -0.46
+  const tail=group(fox,-.5,-1.06,-.39)
+  tail.name='skills-tail'
+  ball(tail,fur,-.51,.2,-.17,.73,.31,.34).rotation.z=-.47
+  ball(tail,'#fff2db',-.93,.43,-.19,.39,.25,.28).rotation.z=-.47
+  const head=group(fox,0,.42,.04)
+  head.name='skills-head'
+  ball(head,fur,0,.01,0,1.03,.91,.88)
+  for(const d of pair){
+    shape('cone',head,fur,d*.65,.93,-.02,.42,.69,.39).rotation.z=-d*.23
+    shape('cone',head,'#ffba9c',d*.65,.93,.16,.24,.48,.24).rotation.z=-d*.23
+    ball(head,'#fff3df',d*.41,-.31,.52,.52,.37,.41)
+  }
+  face(head,0,.06,.87,.97)
+  ball(head,'#423144',0,-.11,1.055,.14,.1,.1)
+  const prop=group(g,1.27,-.049,.03,.83)
+  const fruit=(p,x,y,z,color,size=.28)=>{
+    ball(p,color,x,y,z,size,size*.94,size)
+    tube(p,wood,x,y+size,z,.025,.07,.025)
+    ball(p,'#65bd61',x+.08,y+size,z,.13,.045,.063).rotation.z=.45
+  }
+  if(topic===0){
+    // Open cart basket, handle and fruit actually added by the bonus buttons.
+    for(const d of pair) wheel(prop,d*.65,-1.58,.21,.25)
+    box(prop,'#327eb5',0,-1.19,0,1.04,.10,.55)
+    box(prop,'#66c7e6',0,-.98,0,1.06,.12,.55)
+    for(const d of pair){
+      box(prop,'#439bbd',d*.96,-.65,0,.055,.36,.54)
+      box(prop,'#439bbd',0,-.28,d*.5,1.04,.065,.065)
     }
-  } else if (o.topic < 3) {
-    for (let i = 0; i < Math.min(11, o.total + 1); i++)
-      tube(prop, gold, 0, -1.801 + i * 0.19, 0, 0.784, 0.081, 0.784)
-    ring(prop, gold, 0, 1.08, 0, 0.68)
-    tube(prop, '#ef9528', 0, 1.08, 0, 0.567, 0.084, 0.567).rotation.x = 1.57
-  } else if (o.topic === 3) {
-    box(prop, white, 0, -0.44, 0, 1.15, 1.414, 0.78)
-    ring(prop, blue, 0, -0.666, 0.79, 0.861)
-    ball(prop, '#344973', 0, -0.666, 0.84, 0.631, 0.631, 0.12)
-    box(prop, mint, -0.502, 0.578, 0.783, 0.38, 0.115, 0.05)
-    ball(prop, red, 0.696, 0.532, 0.777, 0.163)
-  } else if (o.topic === 7 || o.topic === 4) {
-    for (const d of pair) {
-      box(prop, d === 1 ? blue : mint, 0.562 * d, -1.094, 0, 0.5, 0.78, 0.541)
-      box(prop, white, 0.562 * d, -0.26, 0, 0.515, 0.072, 0.562)
+    for(let i=0;i<6;i++)box(prop,'#75d0ed',(i-2.5)*.32,-.62,.53,.032,.32,.033)
+    box(prop,'#57a0c1',0,-.98,.52,1.04,.055,.048)
+    box(prop,'#275c84',-.96,.1,0,.065,.31,.06).rotation.z=.52
+    box(prop,'#e7ac66',-1.09,.35,0,.27,.06,.12)
+    ;(o.basket||[]).slice(-8).forEach((item,i)=>{
+      const food=group(prop,((i%3)-1)*.56,-.06+Math.floor(i/3)*.43,.06)
+      if(item===2){
+        shape('cone',food,'#faa13e',0,0,0,.19,.32,.2).rotation.z=Math.PI
+        for(const d of pair)ball(food,'#41ae69',d*.07,.32,0,.07,.19,.065).rotation.z=-d*.34
+      } else fruit(food,0,0,0,'#ed5273',.25)
+    })
+  } else if(topic===1 || topic===2){
+    // Savings jar and coins, with total available as text outside the canvas.
+    if(topic===2){
+      ball(prop,'#f784b4',0,-.55,0,.96,.75,.73)
+      ball(prop,'#ffafd3',0,-.52,.67,.42,.25,.19)
+      for(const d of pair){
+        ball(prop,'#924765',d*.15,-.51,.84,.055,.07,.034)
+        ball(prop,'#f784b4',d*.55,-1.12,.22,.22,.46,.23)
+        shape('cone',prop,'#f4a4ce',d*.56,.14,.06,.22,.39,.21).rotation.z=-d*.34
+        ball(prop,'#563446',d*.37,-.29,.67,.075)
+      }
+      box(prop,'#884565',0,.19,0,.31,.035,.06)
+    } else {
+      for(let i=0;i<Math.min(10,Math.max(1,o.total||0));i++)
+        tube(prop,'#ffca56',0,-1.61+i*.16,.02,.72,.075,.72)
     }
-  } else if (o.topic === 13) {
-    tube(prop, dark, 0, -0.77, 0, 0.085, 1.18, 0.085)
-    box(prop, dark, 0, 0.531, 0, 0.532, 1.277, 0.4)
-    for (let i = 0; i < 3; i++) ball(prop, [red, gold, mint][i], 0, 1.288 - i * 0.749, 0.42, 0.313, 0.313, 0.118)
-  } else if (o.topic === 12) {
-    box(prop, dark, 0, -0.11, 0, 0.74, 1.186, 0.21)
-    box(prop, '#86d5fb', 0, 0.014, 0.217, 0.633, 0.924, 0.032)
-    box(prop, white, 0, 0, 0.28, 0.386, 0.102, 0.05)
-    box(prop, white, 0, 0, 0.28, 0.102, 0.386, 0.05)
-  } else if (o.topic === 5) {
-    box(prop, '#6558a5', 0, -1.64, 0, 1.02, 0.18, 0.742)
-    tube(prop, red, 0, -0.847, 0, 0.856, 0.62, 0.856)
-    tube(prop, dark, 0, -0.126, 0, 0.981, 0.066, 0.981)
-    ball(prop, red, 0, 0.012, 0, 0.199)
-  } else if (o.topic === 10) {
-    box(prop, '#9a8df9', 0, -0.884, 0, 0.644, 0.956, 0.615)
-    tube(prop, white, 0, 0.16, 0, 0.274, 0.188, 0.274)
-    box(prop, white, 0.215, 0.4, 0, 0.5, 0.091, 0.115)
-    for (let i = 0; i < 4; i++)
-      ball(prop, '#90d9ff', Math.sin(i * 4) * 0.682, 0.718 + i * 0.31, 0.15, 0.141 + i * 0.037)
-  } else {
-    box(prop, white, 0, 0, 0, 1, 0.974, 0.125)
-    box(prop, red, 0, 0.793, 0.124, 1.031, 0.257, 0.089)
-    for (let i = 0; i < 12; i++)
-      box(
-        prop,
-        i === 4 ? red : blue,
-        ((i % 4) - 1.5) * 0.417,
-        0.271 - Math.floor(i / 4) * 0.435,
-        0.136,
-        0.122,
-        0.124,
-        0.034,
-      )
+    const coin=group(prop,0,1.03,.15)
+    coin.name='skills-coin'
+    tube(coin,'#ffd76f',0,0,0,.48,.073,.48).rotation.x=Math.PI/2
+    ring(coin,'#c48b36',0,0,.083,.39)
+    shape('heart',coin,'#fff1ac',0,0,.09,.18)
+  } else if(topic===3) {
+    box(prop,'#e4eff7',0,-.48,0,1.04,1.33,.74)
+    box(prop,'#b4cfdf',0,.58,.75,1.02,.24,.055)
+    ring(prop,'#648cb0',0,-.64,.77,.77)
+    ball(prop,'#293d67',0,-.64,.83,.58,.58,.075)
+    const drum=group(prop,0,-.64,.91)
+    drum.name='skills-washer'
+    for(let i=0;i<3;i++)box(drum,['#ff95bc','#8ee0c3','#97b5ff'][i],.29*Math.sin(i*2.094),.29*Math.cos(i*2.094),0,.19,.13,.05).rotation.z=i*2.094
+    ring(prop,'#b5dbfa',0,-.64,.98,.65)
+    ball(prop,'#5c92bc',.65,.58,.82,.15,.15,.04)
+    for(let i=0;i<3;i++)box(prop,['#edafcf','#ffd68d','#96ceb8'][i],-.13,.94+i*.11,0,.61,.052,.38)
+  } else if(topic===4 || topic===7){
+    const colors=topic===7?['#28a875','#379cda']:['#b17ace','#edaa59']
+    for(const d of pair){
+      const c=colors[d>0?1:0]
+      box(prop,c,d*.56,-1.04,0,.51,.67,.57)
+      box(prop,'#d6e6e7',d*.56,-.34,0,.54,.085,.62)
+      box(prop,'#e5eee7',d*.56,-.25,0,.28,.045,.25)
+      if(topic===7){
+        // Distinct recycling shapes: a clean paper sheet and an empty can.
+        if(d<0) box(prop,'#fff8db',d*.55,-.07,.24,.27,.065,.34).rotation.z=.3
+        else tube(prop,'#dae5ec',d*.56,-.01,.14,.16,.24,.16)
+      } else {
+        box(prop,'#ffc76a',d*.56,-.06,.16,.25,.18,.22)
+        ball(prop,'#ff7e98',d*.44,.03,-.09,.19)
+      }
+    }
+  } else if(topic===5){
+    box(prop,'#7185b0',0,-1.2,0,1.07,.52,.7)
+    box(prop,'#dce3ed',0,-.62,0,1.09,.08,.73)
+    for(const d of pair) ring(prop,'#4c5271',d*.51,-.51,.15,.35,.035,.35).rotation.x=Math.PI/2
+    tube(prop,'#e87679',0,-.07,-.07,.68,.39,.68)
+    tube(prop,'#7485a8',0,.38,-.07,.73,.055,.73)
+    ball(prop,'#3e577b',0,.51,-.07,.12)
+    box(prop,'#49526d',.88,-.04,-.05,.28,.055,.07)
+    // A stationary warm-water pot illustration, not a cooking interaction.
+  } else if(topic===6){
+    tube(prop,'#fff2d7',0,-1.18,.07,1.1,.085,.75)
+    ring(prop,'#57b5ce',0,-1.08,.07,1.01,.12,.68).rotation.x=Math.PI/2
+    ball(prop,'#f4e4bb',-.42,-.95,0,.43,.18,.34)
+    for(let i=0;i<5;i++)ball(prop,'#a75d58',-.18+i*.13,-.92,.31,.085,.075,.08)
+    for(let i=0;i<3;i++)ball(prop,'#4baa62',.48+(i-1)*.17,-.88,.02,.19,.17,.17)
+    fruit(prop,.46,-.44,.12,'#f6af4c',.31)
+    box(prop,'#b6daec',0,-1.47,0,1.11,.13,.84)
+  } else if(topic===10){
+    box(prop,'#a7c9de',0,-1.09,0,.91,.7,.64)
+    box(prop,'#e5f4f5',0,-.38,0,.99,.11,.73)
+    ball(prop,'#7ac3dc',0,-.24,.15,.68,.085,.45)
+    tube(prop,'#bcc6dc',0,.01,-.37,.095,.37,.095)
+    box(prop,'#bcc6dc',0,.35,-.12,.09,.09,.29)
+    box(prop,'#6cccb0',.63,-.08,.02,.25,.14,.17)
+    for(let i=0;i<5;i++) ball(prop,'#9de1f6',0,0,.29,.10+(i%3)*.035).name='skills-bubble-'+i
+  } else if(topic===12){
+    // Illustration only: no phone or call actions.
+    box(prop,'#454c75',0,-.09,0,.74,1.2,.21)
+    box(prop,'#e0edfc',0,.02,.22,.64,.91,.03)
+    box(prop,'#4288af',0,.46,.27,.53,.22,.03)
+    box(prop,'#f08b85',0,-.12,.28,.41,.105,.04)
+    box(prop,'#f08b85',0,-.12,.28,.105,.41,.04)
+    box(prop,'#acbad4',0,-.94,.23,.22,.05,.03)
+  } else if(topic===13){
+    // Marked crossing with a stationary red traffic signal; no walk permission implied.
+    box(prop,'#506577',0,-1.66,0,1.4,.09,1.4)
+    for(let i=0;i<5;i++)box(prop,'#fff4de',(i-2)*.44,-1.55,.19,.14,.025,.93)
+    tube(prop,'#58637c',.25,-.64,-.5,.07,1.05,.07)
+    box(prop,'#3b445b',.25,.59,-.5,.4,.83,.25)
+    for(let i=0;i<3;i++)ball(prop,['#f45762','#92815d','#526c60'][i],.25,1.09-i*.51,-.23,.19,.19,.09)
+    tube(prop,'#e4bc65',-.88,-.9,.63,.078,.7,.078)
+    box(prop,'#e8ba55',-.88,-.21,.63,.31,.31,.05).rotation.z=Math.PI/4
+    ball(prop,'#fff7dd',-.88,-.21,.69,.09)
+  } else if(topic===9){
+    box(prop,'#fff8e9',0,0,0,1.08,1.08,.14)
+    box(prop,'#f08aa4',0,.85,.15,1.11,.23,.054)
+    for(const d of pair)ring(prop,'#bca2d9',d*.55,1.05,.2,.12,.16,.12)
+    for(let i=0;i<28;i++){
+      const x=((i%7)-3)*.27,y=.43-Math.floor(i/7)*.36
+      box(prop,'#d3d6ea',x,y,.15,.103,.13,.022)
+      if(i===7||i===14) shape('heart',prop,'#ff82a9',x,y,.184,.083)
+    }
   }
 }
