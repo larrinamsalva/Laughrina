@@ -3,6 +3,7 @@
 
 const extraComedy = {
   "Porch Talk": [
+    ["What kind of turkey did Forrest Gump eat for Thanksgiving?", "O-Jenny!"],
     ["I made a to-do list so organized I needed a nap just from looking at it.", "administrative exhaustion"],
     ["I went into the kitchen for one thing and came back with a snack, a spoon, and no memory of the mission.", "side quest completed"],
     ["I finally folded the laundry. Now it lives permanently in a clean pile with management potential.", "promotion pending"],
@@ -31,6 +32,7 @@ const extraComedy = {
     ["The room got quiet and somehow he took that as encouragement.", "signal misread"]
   ],
   "Animal Chaos": [
+    ["What do you call it when a dog watches a cat trying to poop in the litter box?", "Prairie dogging!"],
     ["My dog heard a wrapper open from three rooms away but somehow cannot hear his own name from four feet.", "selective acoustics"],
     ["The cat pushed a glass toward the edge while maintaining eye contact. That was not curiosity. That was policy.", "terms enforced"],
     ["My dogs protect the house from delivery drivers and then welcome every actual moth like family.", "security priorities"],

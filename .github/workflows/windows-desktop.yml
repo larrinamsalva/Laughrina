@@ -1,0 +1,25 @@
+name: Windows desktop preview
+on:
+  push:
+    branches: [feature/rust-tauri-desktop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Select stable Rust
+        run: rustup default stable
+      - run: npm ci
+      - run: npm test
+      - name: Generate app icons
+        run: npx --yes @tauri-apps/cli@2.13.1 icon src-tauri/icon.svg --output src-tauri/icons
+      - name: Compile Windows preview
+        run: npx --yes @tauri-apps/cli@2.13.1 build --no-bundle

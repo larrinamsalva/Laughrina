@@ -7,16 +7,23 @@ import { Box3 } from 'three'
 import { hostRig } from '../src/laughrina.js'
 import { fresh, validated } from '../src/data.js'
 import { avatarTracks, isAvatarTrack, lines } from '../src/lines.js'
-test('all jokes, moods, labels and roast levels match Laughrina 49555c9', () => {
+test('new jokes join the rotation without changing the original Laughrina library', () => {
   const data = readFileSync('app.js', 'utf8').split(/let currentMode\s*=/)[0]
   const json = runInNewContext(
     data + '\n;' + readFileSync('comedy-pack.js', 'utf8') + '\n;JSON.stringify({modes,moods,roasts})',
   )
+  const { modes, moods, roasts } = JSON.parse(json)
+  assert.equal(Object.values(modes).flatMap((m) => m.jokes).length, 87)
+  assert.deepEqual(modes['Porch Talk'].jokes.splice(3, 1), [[
+    'What kind of turkey did Forrest Gump eat for Thanksgiving?', 'O-Jenny!',
+  ]])
+  assert.deepEqual(modes['Animal Chaos'].jokes.splice(2, 1), [[
+    'What do you call it when a dog watches a cat trying to poop in the litter box?', 'Prairie dogging!',
+  ]])
   assert.equal(
-    createHash('sha256').update(json).digest('hex'),
+    createHash('sha256').update(JSON.stringify({ modes, moods, roasts })).digest('hex'),
     'be20e17f5c927f466fefe8d79eb45db08600321c52043cf08603b9502d0cd5ff',
   )
-  const { modes, moods, roasts } = JSON.parse(json)
   assert.equal(Object.values(modes).flatMap((m) => m.jokes).length, 85)
   assert.equal(Object.values(roasts).flat().length, 21)
   assert.equal(moods.length, 5)
