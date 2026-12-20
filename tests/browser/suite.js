@@ -106,7 +106,7 @@ const widths = () => {
   preview(390, 844)
 }
 async function visit(index, part = 0) {
-  const id = ['factory', 'kindness', 'skills', 'garden', 'lab', 'paws', 'tree'][index]
+  const id = ['factory', 'kindness', 'skills', 'garden', 'lab', 'paws', 'tree', 'domistika'][index]
   screen = id + ' ' + part
   paint()
   if (!q('.portals')) {
@@ -130,7 +130,7 @@ async function load() {
   win().addEventListener('unhandledrejection', (e) => assert(false, String(e.reason)))
 }
 async function levels() {
-  const total = [10, 2, 3, 7, 8, 3, 3]
+  const total = [10, 2, 3, 7, 8, 3, 3, 1]
   for (const [i, length] of total.entries()) {
     await visit(i)
     assert(all('.tabs button').length === length, 'activity count')
@@ -173,6 +173,7 @@ async function levels() {
           'Little Inventors Laboratory',
           'Rescue Paws Adventure',
           'The Tree of Humanity',
+          'Domistika Art Work Lab',
           'The Giggle Factory',
         ][i],
       'next world',
@@ -180,7 +181,7 @@ async function levels() {
     click('Home')
     await waitFor(() => q('.portal'), 'home')
   }
-  note('36 activity screens checked at six sizes. Home, Back, Next, Help, Pause, Resume and menus checked.')
+  note('37 activity screens checked at six sizes. Home, Back, Next, Help, Pause, Resume and menus checked.')
 }
 async function questions() {
   for (const [w, p, keyName, n] of [
@@ -464,7 +465,7 @@ async function suite() {
     click('How to play')
     click('Let’s play', 'dialog')
     click('Worlds')
-    assert(all('dialog .listing').length === 7, 'World menu')
+    assert(all('dialog .listing').length === 8, 'World menu')
     click('Close', 'dialog')
     click('My progress')
     click('Close', 'dialog')
@@ -856,9 +857,9 @@ async function hostChecks() {
   assert(q('dialog').textContent.includes('Laughrina’s voice'), 'Laughrina voice menu')
   click('Done', 'dialog')
   const seen = new Set()
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     await visit(i)
-    await track(i + 1)
+    await track(i === 7 ? 10 : i + 1)
     seen.add(q('.guidance p').textContent)
     assert(canvas()?.width > 90, 'host in world ' + i)
     if (i === 0) {
@@ -868,7 +869,7 @@ async function hostChecks() {
       await waitFor(() => !audio().paused, 'resumed voice')
     }
   }
-  assert(seen.size === 7, 'unique introductions')
+  assert(seen.size === 8, 'unique introductions')
   click('My avatar')
   await waitFor(() => q('#studio'), 'avatar arrival')
   await track(8)

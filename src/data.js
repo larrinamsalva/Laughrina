@@ -28,6 +28,7 @@ export const worlds = [
   ],
   ['Rescue Paws Adventure', 'paws', '#45ebf9', '#007fa3', 'Daily care|Match a home|Decorate'],
   ['The Tree of Humanity', 'tree', '#bb91ff', '#7333c2', 'Decorate the tree|Encouragement cards|My ornaments'],
+  ['Domistika Art Work Lab', 'domistika', '#ffc578', '#8e328a', 'Art Work Lab'],
 ].map(([name, id, rim, color, parts]) => ({ name, id, rim, color, parts: parts.split('|') }))
 export const names = [
   'Disco Pickle DJ',
@@ -99,7 +100,7 @@ export const fresh = () => ({
     sv: 42,
   },
   stars: [],
-  bookmarks: [0, 0, 0, 0, 0, 0, 0],
+  bookmarks: worlds.map(() => 0),
   quiz: {},
   coins: 0,
   town: [],
@@ -128,6 +129,8 @@ export function validated(obj) {
   const clean = (obj, keys) => Object.fromEntries(Object.keys(keys).map((k) => [k, obj[k]]))
   if (!obj || obj.version !== 1) fail()
   const d = clean(obj, fresh())
+  // Older seven-world saves gain a bookmark for the new art portal.
+  if (Array.isArray(d.bookmarks) && d.bookmarks.length === 7) d.bookmarks = [...d.bookmarks, 0]
   // A spin in the game can suggest a name without replacing the one chosen for Home.
   for (const key of ['djName', 'lastDJ']) {
     if (d[key] === undefined) d[key] = ''
@@ -172,8 +175,8 @@ export function validated(obj) {
     !seq(d.town, 6, 6) ||
     !seq(d.garden, 6, 100) ||
     !list(d.journal, (s) => string(s, 800)) ||
-    !seq(d.bookmarks, 10, 7) ||
-    d.bookmarks.length !== 7 ||
+    !seq(d.bookmarks, 10, worlds.length) ||
+    d.bookmarks.length !== worlds.length ||
     d.bookmarks.some((p, i) => p >= worlds[i].parts.length)
   )
     fail()

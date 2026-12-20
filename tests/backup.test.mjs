@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fresh, validated, worlds, mascots, names } from '../src/data.js'
 test('world counts and game inventory', () => {
-  assert.equal(worlds.length, 7)
-  assert.equal(worlds.flatMap((w) => w.parts).length, 36)
+  assert.equal(worlds.length, 8)
+  assert.equal(worlds.flatMap((w) => w.parts).length, 37)
   assert.equal(names.length, 15)
   assert.equal(mascots.length, 8)
 })
@@ -89,4 +89,13 @@ test('all avatar fields reject missing, negative, fractional and out-of-range va
   }
   assert.throws(() => validated({ ...d, avatars: Array(101).fill(newDraft()) }))
   assert.throws(() => validated({ ...d, avatarDraft: { ...newDraft(), name: 'a'.repeat(31) } }))
+})
+
+test('older seven-world backups preserve bookmarks and gain the Domistika destination', () => {
+  const old = fresh()
+  old.bookmarks = [3, 1, 2, 6, 7, 2, 2]
+  assert.deepEqual(validated(old).bookmarks, [3, 1, 2, 6, 7, 2, 2, 0])
+  assert.equal(worlds[7].id, 'domistika')
+  assert.equal(worlds[7].parts.length, 1)
+  assert.throws(() => validated({...fresh(), bookmarks: [0,0,0,0,0,0,0,1]}))
 })

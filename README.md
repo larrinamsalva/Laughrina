@@ -2,7 +2,7 @@
 
 **Less fighting. More laughing. One giggle at a time.**
 
-Launch the hub, meet Laughrina and select one of seven illustrated portals. **Voice** plays short local introductions. **My avatar** opens the character maker from any world. **Original Laughrina** opens a separate grown-up entry. It loads the comedy library and local notebook only when the visitor enters the Studio. This is a navigation choice, not a secure lock. Give children their own device profile when sharing a browser.
+Launch the hub, meet Laughrina and select one of eight portals. **Voice** plays short local introductions. **My avatar** opens the character maker from any world. **Original Laughrina** opens a separate grown-up entry. It loads the comedy library and local notebook only when the visitor enters the Studio. This is a navigation choice, not a secure lock. Give children their own device profile when sharing a browser.
 
 ## Original Laughrina
 
@@ -17,6 +17,10 @@ Laughrina is a playful, local-first comedy companion inspired by warm storytelli
 - **Gentle Fire** — three levels of playful roasts
 
 Try the mood buttons and save a favorite. Capture a setup and punchline in Joke Garden, use Would You Laugh? for local writing feedback, order jokes in Set Builder and rehearse from saved sets on Practice Stage. The Studio maintains its own theme, favorites, writing, sets, roast heat and latest practice rating.
+
+## Domistika Art Work Lab
+
+The eighth world opens MichaelWave369’s independent [Domistika art studio](https://michaelwave369.github.io/Domistika/) in a separate tab and links to GiggleVerse drawing and coloring. No other repository is modified, and Domistika artwork is not part of GiggleVerse backups.
 
 ## Family games
 
@@ -48,7 +52,7 @@ For browser checks, use `node build.mjs --qa` and serve the resulting `dist/` lo
 ## Project map
 
 - `index.html` and `src/app.js` run the hub, router and shared game menus. `src/data.js` contains inventories and save validation.
-- `src/guide.js`, `src/laughrina.js` and `src/lines.js` implement the host. Speech is bundled. To regenerate Laughrina’s tracks 0–7, run `node tools/voices.mjs` with FFmpeg, libflite and MP3 support. The script preserves the two finished avatar clips. Tracks 8 (maker) and 9 (welcome) were rendered offline with Kokoro-82M v1.0, an even blend of `af_heart` and `af_jessica`, and custom pitch contours. Replace these clips separately if their lines change. The browser plays only the bundled MP3s. Never send user text to the voice renderer.
+- `src/guide.js`, `src/laughrina.js` and `src/lines.js` implement the host. Speech is bundled. To regenerate Laughrina’s tracks 0–7, run `node tools/voices.mjs` with FFmpeg, libflite and MP3 support. The script preserves the two finished avatar clips. Track 10 is the Domistika introduction; tracks 8 (maker) and 9 (welcome) were rendered offline with Kokoro-82M v1.0, an even blend of `af_heart` and `af_jessica`, and custom pitch contours. Replace these clips separately if their lines change. The browser plays only the bundled MP3s. Never send user text to the voice renderer.
 - `src/scene.js` and `src/software.js` handle animated 3D and the lightweight renderer. Style indices in `src/avatar-catalog.js` are permanent save identifiers. Append new options and regenerate thumbnails via `tools/catalog.mjs`.
 - `studio.html` and `public/door.js` control the grown-up entrance. The build combines `studio-storage.js`, `app.js`, `comedy-pack.js` and `studio-v2.js` in that order. The retired `loud-audio.js` remains in source and stays out of the build.
 - `build.mjs` emits all required assets, local fonts and credits. Browser suites and development tools are excluded from production.

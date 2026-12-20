@@ -9,6 +9,7 @@ import {
   restore,
   theme,
   toast,
+  panel,
   btn,
   ib,
   bind,
@@ -30,22 +31,33 @@ import { garden, resetGarden } from './garden.js'
 import { lab, resetLab } from './lab.js'
 import { paws, resetPaws, tree, resetTree } from './friends.js'
 import { avatarStudio, openAvatar, shelf } from './avatar.js'
-const games = [factory, kingdom, skills, garden, lab, paws, tree]
-const icons = ['Smile', 'Heart', 'ShoppingCart', 'Flower2', 'FlaskConical', 'PawPrint', 'Trees']
+const DOMISTIKA_URL = 'https://michaelwave369.github.io/Domistika/'
+const domistikaArt = '<span class="domistika-art" aria-hidden="true">🎨</span>'
+function worldArt(i) {
+  return i === 7 ? domistikaArt : `<img alt="" src="./art/${i}.webp">`
+}
+function domistika() {
+  return panel('Art Work Lab', 'Explore Mikey’s independent art studio, or create a picture right here in GiggleVerse.',
+    '<div class="domistika-hero">' + domistikaArt + '<h3>Imagine it. Draw it. Make it yours.</h3></div>',
+    `<h3>Domistika by MichaelWave369</h3><p>Open the original browser art application in a new tab. Its projects and saves are separate from GiggleVerse.</p><a class="domistika-open" href="${DOMISTIKA_URL}" target="_blank" rel="noopener noreferrer">Open Domistika Art Studio</a><h3>Draw in GiggleVerse</h3><div class="row">${btn('Drawing', () => go(3, 4), 'Pencil', 'primary')}${btn('Coloring', () => go(3, 5), 'Palette')}</div>`,
+    'Return to the GiggleVerse tab when you are finished. Save or export artwork in the studio where you made it.')
+}
+const games = [factory, kingdom, skills, garden, lab, paws, tree, domistika]
+const icons = ['Smile', 'Heart', 'ShoppingCart', 'Flower2', 'FlaskConical', 'PawPrint', 'Trees', 'Palette']
 const pip = '<img class="pip" alt="" src="./pip.svg">'
 const count = (i) => db.stars.filter((v) => v.startsWith(i + '-')).length
 function picker() {
   dialog(
     'Choose a world',
     () =>
-      `<div class="list">${worlds.map((w, i) => btn(`<img alt="" src="./art/${i}.webp">${w.name}`, () => go(i), '', 'listing')).join('')}</div>`,
+      `<div class="list">${worlds.map((w, i) => btn(`${worldArt(i)}${w.name}`, () => go(i), '', 'listing')).join('')}</div>`,
   )
 }
 function progress() {
   dialog(
     'My progress',
     () =>
-      `<p>${db.stars.length} stars collected. New activities and answers earn stars. Replay for practice.</p><div class="list">${worlds.map((w, i) => btn(`<img alt="" src="./art/${i}.webp"><span>${w.name}<small>${w.parts[db.bookmarks[i]]}</small></span><b>★ ${count(i)}</b>`, () => go(i, db.bookmarks[i]), '', 'listing')).join('')}</div>`,
+      `<p>${db.stars.length} stars collected. New activities and answers earn stars. Replay for practice.</p><div class="list">${worlds.map((w, i) => btn(`${worldArt(i)}<span>${w.name}<small>${w.parts[db.bookmarks[i]]}</small></span><b>★ ${count(i)}</b>`, () => go(i, db.bookmarks[i]), '', 'listing')).join('')}</div>`,
   )
 }
 function collection() {
@@ -60,6 +72,7 @@ function collection() {
         ['Garden', 3, 3],
         ['Animal habitats', 5, 2],
         ['Tree ornaments', 6, 2],
+        ['Domistika Art Work Lab', 7, 0],
       ]
         .map(([s, i, p]) => btn(s, () => go(i, p), icons[i], 'listing'))
         .join('')}</div>`,
@@ -235,12 +248,12 @@ function hub() {
        w,
        i,
      ) => `<button aria-label="${w.name}" class="portal world${i}" style="--rim:${w.rim};--color:${w.color};--n:${i}" data-do="${bind(() => go(i))}">
- <img src="./art/${i}.webp" width="760" height="504" alt="" ${i < 4 ? 'fetchpriority="high"' : ''}>
+ ${i === 7 ? domistikaArt : `<img src="./art/${i}.webp" width="760" height="504" alt="" ${i < 4 ? 'fetchpriority="high"' : ''}>`}
  ${count(i) ? `<span class="earned">${icon('Star', 17)} ${count(i)}</span>` : ''}
  <span class="band">${icon(icons[i], 25)}<span>${w.name}</span></span></button>`,
    )
    .join('')}</div>
- <div class="hubfoot">${btn('Surprise me!', () => go(random(7)), 'Dices', 'gold big')}${btn('How to play', help, 'CircleHelp', 'big glass')}</div></div>`
+ <div class="hubfoot">${btn('Surprise me!', () => go(random(worlds.length)), 'Dices', 'gold big')}${btn('How to play', help, 'CircleHelp', 'big glass')}</div></div>`
 }
 function reset() {
   if (ui.quizKey) return restartQuiz()
@@ -265,7 +278,7 @@ function world() {
  ${introduction(i)}
  <div class="tabs" aria-label="Activities">${w.parts.map((t, n) => btn(t, () => go(i, n), '', n === p ? 'active' : '', n === p ? 'aria-current="page"' : '')).join('')}</div>
  ${game}
- <div class="footnav">${btn('Back', () => (p ? go(i, p - 1) : go(-1)))}${btn('Restart', reset, 'RotateCcw')}${!ui.quizKey ? btn('Play again', () => go(i, 0), 'RefreshCw') : ''}${btn(p === w.parts.length - 1 ? 'Next world' : 'Next activity', () => (p === w.parts.length - 1 ? go((i + 1) % 7) : go(i, p + 1)), 'Play', 'primary')}</div>
+ <div class="footnav">${btn('Back', () => (p ? go(i, p - 1) : go(-1)))}${btn('Restart', reset, 'RotateCcw')}${!ui.quizKey ? btn('Play again', () => go(i, 0), 'RefreshCw') : ''}${btn(p === w.parts.length - 1 ? 'Next world' : 'Next activity', () => (p === w.parts.length - 1 ? go((i + 1) % worlds.length) : go(i, p + 1)), 'Play', 'primary')}</div>
  <p class="under">${part} · Activity ${p + 1} of ${w.parts.length}</p></div>`
 }
 let mountScene

@@ -38,14 +38,14 @@ test('old family settings default to silent guidance without changing rewards', 
   data.settings.voice = 'yes'
   assert.throws(() => validated(data))
 })
-test('both hosts, seven worlds and avatar maker have distinct introductions', () => {
-  assert.equal(new Set(lines).size, 10)
+test('both hosts, eight worlds and avatar maker have distinct introductions', () => {
+  assert.equal(new Set(lines).size, 11)
   const hashes = lines.map((_, i) => {
     const track = readFileSync('public/voice/' + i + '.mp3')
     assert.ok(track.length > 22000)
     return createHash('sha256').update(track).digest('hex')
   })
-  assert.equal(new Set(hashes).size, 10)
+  assert.equal(new Set(hashes).size, 11)
 })
 test('only the avatar greeting and maker get the childlike voice', () => {
   assert.deepEqual(lines.filter((_, i) => isAvatarTrack(i)), [lines[8], lines[9]])

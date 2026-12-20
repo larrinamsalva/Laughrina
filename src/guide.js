@@ -2,7 +2,7 @@ import { btn, icon, db, ui, save, toast, $, esc, dialog, closeDialog, redraw } f
 import { playLaugh, stopLaugh, laughLevel } from './audio.js'
 import { djBadge } from './dj.js'
 import { openAvatar } from './avatar.js'
-import { avatarTracks, isAvatarTrack, lines } from './lines.js'
+import { avatarTracks, isAvatarTrack, lines, worldTrack } from './lines.js'
 let actor,
   model,
   clip,
@@ -176,10 +176,10 @@ export function welcome() {
  </div>`
 }
 export function introduction(i) {
-  return `<aside class="guidance" aria-label="World introduction"><div id="hostSocket"><img alt="" src="./pip.svg"></div><p>${lines[i + 1]}</p>${speakButton()}</aside>`
+  return `<aside class="guidance" aria-label="World introduction"><div id="hostSocket"><img alt="" src="./pip.svg"></div><p>${lines[worldTrack(i)]}</p>${speakButton()}</aside>`
 }
 export function syncGuide() {
-  const key = ui.avatar ? avatarTracks.maker : ui.world < 0 && homeHost() ? avatarTracks.home : ui.world + 1
+  const key = ui.avatar ? avatarTracks.maker : ui.world < 0 && homeHost() ? avatarTracks.home : worldTrack(ui.world)
   if (key !== current) {
     current = key
     play()
