@@ -11,7 +11,7 @@
     <title>Laughrina Studio — Grow Your Funny</title>
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="./pip.svg" />
     <link rel="stylesheet" href="./styles.css" />
@@ -263,6 +263,21 @@
             ><button id="pauseTimer" class="secondary-button">Pause</button
             ><button id="resetTimer" class="secondary-button">Reset</button>
           </div>
+          <section class="practice-recorder" aria-labelledby="recordTitle">
+            <div class="panel-heading">
+              <h3 id="recordTitle">🎙️ Comedy Recording Studio</h3>
+              <span id="recordElapsed" class="counter">0:00</span>
+            </div>
+            <p class="muted">Record your practice on this device. Stop before closing the app. Download important takes separately from your Studio writing backup.</p>
+            <label>Take name<input id="recordName" maxlength="80" placeholder="My comedy take" /></label>
+            <div class="button-row">
+              <button id="recordStart" class="primary-button">Start recording</button>
+              <button id="recordStop" class="secondary-button" disabled>Stop &amp; save</button>
+            </div>
+            <p id="recordStatus" class="muted" role="status" aria-live="polite">Microphone off</p>
+            <h3>My recordings</h3>
+            <div id="recordingsList" class="card-list"></div>
+          </section>
           <details id="ratingOptions" class="practice-options">
             <summary>
               <span class="practice-label">How did it feel?<span id="lastRating" class="practice-value"></span></span>

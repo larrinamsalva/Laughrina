@@ -256,7 +256,10 @@ function renderSets() {
   )
 }
 function switchTab(id) {
-  if (id !== 'practice' && running) pauseTimer()
+  if (id !== 'practice') {
+    if (running) pauseTimer()
+    window.dispatchEvent(new Event('practice-away'))
+  }
   document.querySelectorAll('.studio-panel').forEach((x) => x.classList.toggle('active', x.id === id))
   document.querySelectorAll('.studio-tab').forEach((x) => x.classList.toggle('active', x.dataset.tab === id))
   $('#' + id).scrollIntoView({
