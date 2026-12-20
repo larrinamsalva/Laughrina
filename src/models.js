@@ -1,5 +1,5 @@
 import { makeAvatar } from './avatar-model.js'
-import { Group, Vector3 } from 'three'
+import { Group, Vector3, Mesh, MeshStandardMaterial, TorusGeometry } from 'three'
 import { group, shape, ball, box, tube, ring } from './shapes.js'
 import { paints } from './data.js'
 const dark = '#231939',
@@ -269,6 +269,86 @@ function tree(g, x, z, s) {
       0.9,
     )
 }
+// A miniature castle plaza, with six permanent decorations bought using kindness coins.
+const rainbowArc = new TorusGeometry(1, 0.035, 6, 32, Math.PI)
+function kingdomCastle(g, o) {
+  const stone = '#f3a5c7', trim = '#fff1bc', roof = '#9e58d8'
+  // Central keep, rounded entrance and tiled path.
+  box(g, stone, 0, -0.63, -0.65, 0.91, 1.12, 0.65)
+  box(g, trim, 0, 0.47, -0.59, 0.99, 0.083, 0.72)
+  box(g, '#713b9b', 0, -1.2, 0.025, 0.39, 0.53, 0.075)
+  ball(g, '#713b9b', 0, -0.69, 0.04, 0.39, 0.39, 0.078)
+  for (const d of pair) {
+    box(g, '#ffddaa', d * 0.42, -1.15, 0.13, 0.065, 0.59, 0.11)
+    box(g, '#ffe495', d * 0.1, -1.26, 0.13, 0.033, 0.033, 0.035)
+  }
+  shape('heart', g, gold, 0, 0.17, 0.13, 0.27)
+  for (let i=0;i<5;i++)
+    box(g, i%2 ? '#eecbbb' : '#ffe2c9', 0, -1.676, 0.31+i*0.37, 0.43+i*0.08, 0.027, 0.17)
+  // Two round towers, candy-colored roofs, golden finials and waving royal flags.
+  for (const d of pair) {
+    const x = d * 1.12
+    tube(g, d < 0 ? '#f7b6dc' : '#e7acf8', x, -0.5, -0.85, 0.57, 1.18, 0.57)
+    tube(g, trim, x, 0.65, -0.85, 0.66, 0.095, 0.66)
+    shape('cone', g, roof, x, 1.15, -0.85, 0.68, 0.51, 0.68)
+    ball(g, gold, x, 1.67, -0.85, 0.09)
+    tube(g, gold, x, 1.91, -0.85, 0.024, 0.25, 0.024)
+    const flag = group(g,x,2.04,-0.85)
+    flag.name = 'town-flag-' + (d > 0 ? 1 : 0)
+    box(flag, d > 0 ? '#50dbcf' : '#ff79b5', 0.22, 0, 0, 0.23, 0.12, 0.026)
+    shape('heart', flag, trim, 0.2, 0, 0.04, 0.087)
+    for (const y of [-0.52,0.13]) {
+      box(g, trim, x, y, -0.27, 0.2, 0.29, 0.065)
+      box(g, '#72c5ef', x, y, -0.19, 0.14, 0.22, 0.047)
+      box(g, trim, x, y, -0.12, 0.026, 0.22, 0.022)
+    }
+    for(let i=0;i<3;i++) box(g, trim, d*(0.35+i*0.27),0.62,-0.14,0.105,0.14,0.13)
+    // Hedges frame the pathway without hiding the optional flower beds.
+    for(let i=0;i<4;i++) ball(g, ['#46ac72','#80c965'][i%2],d*(1.64+i*0.16),-1.43,0.03-i*0.23,0.28,0.29,0.3)
+  }
+  for(const n of o.items || []) {
+    const dec = group(g)
+    dec.name = 'town-decoration-' + n
+    if(n===0 || n===1) for(const d of pair) {
+      const x=d*(n===0?1.0:2.04), z=n===0?1.38:0.76
+      ball(dec,'#94603d',x,-1.65,z,0.48,0.055,0.31)
+      for(let i=0;i<3;i++) {
+        const f=flower(dec,x+(i-1)*0.27,-1.29+(i%2)*0.13,z+(i%2)*0.17,n===0?'#fff7ef':'#ff527e',0.19)
+        f.name='town-flower-'+(n*6+(d>0?3:0)+i)
+      }
+    }
+    if(n===2) {
+      tube(dec,wood,0,-1.16,1.95,0.06,0.37,0.06)
+      shape('heart',dec,'#ff4b83',0,-0.71,1.95,0.33)
+      shape('heart',dec,trim,0,-0.71,2.08,0.16)
+    }
+    if(n===3) for(const d of pair) {
+      tube(dec,'#8a5d8f',d*2.22,-0.95,0.34,0.053,0.72,0.053)
+      const lantern=group(dec,d*2.22,-0.12,0.34)
+      lantern.name='town-lantern-'+(d>0?1:0)
+      box(lantern, gold, 0,0,0,0.18,0.22,0.18)
+      box(lantern, trim,0,0,0.18,0.12,0.14,0.026)
+      shape('cone',lantern,roof,0,0.28,0,0.24,0.11,0.24)
+    }
+    if(n===4) {
+      for(let i=0;i<6;i++){
+        const arc=new Mesh(rainbowArc,new MeshStandardMaterial({color:['#ff647a','#ffad53','#ffe672','#71d893','#70b6ff','#b797ef'][i]}))
+        arc.position.set(0,-0.35,-1.97)
+        arc.scale.setScalar(2.67-i*0.11)
+        dec.add(arc)
+      }
+    }
+    if(n===5) for(const d of pair){
+      const bunch=group(dec,d*2.04,0.9,0.59)
+      bunch.name='town-balloon-'+(d>0?1:0)
+      for(let i=0;i<3;i++){
+        const x=(i-1)*0.24,y=0.15+(i%2)*0.3
+        tube(bunch,'#fff0db',x*0.55,y-0.51,0,0.012,0.42,0.012).rotation.z=-x*0.64
+        ball(bunch,['#ff79a9','#ffcf55','#75d8ed'][i],x,y,0,0.23,0.32,0.22)
+      }
+    }
+  }
+}
 function garden(g, o) {
   ground(g, '#65b63f')
   if (o.mode === 'tree') {
@@ -285,27 +365,7 @@ function garden(g, o) {
       }
     })
   } else if (o.mode === 'town') {
-    for (let i = 0; i < 3; i++) {
-      const x = (i - 1) * 1.62,
-        h = i === 1 ? 1.46 : 1
-      box(g, ['#ff9687', '#ffe7ca', '#c090f7'][i], x, h - 1.64, -0.85, 0.8, h, 0.66)
-      shape('cone', g, [red, blue, '#8342bd'][i], x, h * 2 - 1.17, -0.85, 1.11, 0.8, 1.1)
-      box(g, wood, x, -1.15, -0.165, 0.27, 0.53, 0.08)
-      for (const d of pair) box(g, '#73deff', x + 0.425 * d, h * 2 - 2.19, -0.166, 0.157, 0.24, 0.08)
-    }
-    for (const n of o.items) {
-      if (n === 0 || n === 1)
-        for (const d of pair) flower(g, d * (1.55 + n * 0.58), -1.12, 0.97, paints[2 + n], 0.345)
-      if (n === 2) shape('heart', g, red, 0, 0.35, 0, 0.414)
-      if (n === 3)
-        for (const d of pair) {
-          tube(g, wood, d * 2.33, -0.72, 0.39, 0.052, 1, 0.052)
-          ball(g, gold, d * 2.33, 0.366, 0.39, 0.225)
-        }
-      if (n === 4)
-        for (let i = 0; i < 6; i++) ring(g, paints[i], 0, -1.416, -1.71, 3.8 - i * 0.128, 4.47 - i * 0.18, 0.42)
-      if (n === 5) for (const d of pair) ball(g, '#ff55a3', d * 1.644, 1.61, 0, 0.42, 0.54, 0.43)
-    }
+    kingdomCastle(g, o)
   } else if (o.mode === 'garden') {
     // A miniature living waterfall with layered stone, water, ripples and lilies.
     for (const d of pair) {
@@ -576,6 +636,20 @@ export function model(o) {
           const f = quiet ? 1 : Math.min(1, Math.max(0.1, t / 1.35))
           m.scale.setScalar(0.305 * (f * f * (3 - 2 * f)))
           m.rotation.z = 0.12 * Math.sin(t * 1.6 + m.position.x)
+        }
+      }
+      if (k.startsWith('town-')) {
+        const n = Number(k.split('-').at(-1))
+        if (k.startsWith('town-flag')) m.rotation.y = 0.25 * Math.sin(t*3+n)
+        if (k.startsWith('town-balloon')) {
+          m.position.y = 0.9 + 0.12 * Math.sin(t*2+n)
+          m.rotation.z = 0.09 * Math.sin(t*2.3+n)
+        }
+        if (k.startsWith('town-flower')) m.rotation.z = 0.09 * Math.sin(t*2+n)
+        if (k.startsWith('town-lantern')) m.rotation.z = 0.06 * Math.sin(t*2+n)
+        if (k.startsWith('town-decoration') && n === o.newDecoration) {
+          const f = quiet ? 1 : Math.min(1, Math.max(0.1,t/1.2))
+          m.scale.setScalar(0.72 + 0.28*f*f*(3-2*f))
         }
       }
       if (k === 'bloom' || k === 'charm') m.rotation.z = 0.138 * Math.sin(t * 2 + m.position.x)

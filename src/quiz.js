@@ -142,10 +142,14 @@ const kindness = [
   ],
 ]
 const town = ['Daisy beds', 'Rose garden', 'Heart sign', 'Lanterns', 'Rainbow', 'Balloons']
+let newDecoration = -1
 export function kingdom(p) {
-  const art = () =>
-    stage({ mode: 'town', bg: 1, items: db.town }, 'Your kindness town') +
-    `<h3 class="funname">${db.coins} kindness coins</h3>`
+  const art = () => {
+    const added = newDecoration
+    newDecoration = -1
+    return stage({ mode: 'town', bg: 1, items: db.town, newDecoration: added }, 'Your fairytale kindness castle and garden') +
+      `<h3 class="funname">${db.coins} kindness coins</h3><p>${db.town.length} of 6 decorations collected</p>`
+  }
   if (!p)
     return quiz(
       'kind',
@@ -176,7 +180,9 @@ export function kingdom(p) {
           s + (db.town.includes(i) ? ' ✓' : ' · 2'),
           () => {
             if (db.coins < 2) return toast('Try another Kind choice to earn coins.')
+            if (db.town.includes(i)) return
             db.town.push(i)
+            newDecoration = i
             db.coins -= 2
             win('town' + i)
             redraw()
