@@ -108,8 +108,10 @@ let choices = Array(6).fill(0),
   index = 0,
   wheel = 0,
   spin = 0,
-  slip = false
+  slip = false,
+  lastSound = ''
 const moves = ['Dance', 'Jump', 'Wave', 'Freeze']
+const soundLabels = ['Boing!', 'Raspberry', 'Giggle', 'Chirps', 'Slide whistle', 'Ta-da!']
 const preferred = [0, 1, 2, 3, 7, 4, 5, 1, 7, 2, 6, 7, 7, 5, 1]
 function makeName(all) {
   delete db.actor.snapshot
@@ -380,7 +382,7 @@ export function factory(p) {
       'Tap a pad to hear it. These pads turn sound effects on. Adjust the volume at the top.',
       character(),
       '<div class="fields">' +
-        ['Boing!', 'Raspberry', 'Giggle', 'Chirps', 'Slide whistle', 'Ta-da!']
+        soundLabels
           .map((s, i) =>
             btn(
               s,
@@ -391,18 +393,21 @@ export function factory(p) {
                 syncAudio(db.settings)
                 if (!db.stars.includes('0-sound')) win('sound')
                 sound(i + 2)
+                lastSound = s
                 redraw()
               },
               'Music',
-              'bright',
+              'bright sound-pad' + (lastSound === s && db.settings.effects ? ' last-pad' : ''),
             ),
           )
           .join('') +
         '</div>' +
+        `<p class="sound-feedback" role="status">${!db.settings.effects ? 'Effects stopped.' : lastSound ? 'Last sound: ' + esc(lastSound) : 'Choose a sound.'}</p>` +
         btn(
           'Stop effects',
           () => {
             db.settings.effects = false
+            lastSound = ''
             save()
             syncAudio(db.settings)
             redraw()
@@ -465,7 +470,7 @@ export function factory(p) {
   return panel(
     'Random comedy wheel',
     'Spin, then try the challenge with a friend or on your own.',
-    `<div class="wheelbox"><div class="wheel" style="--angle:${wheel * 60}deg">${['🤖', '🐧', '🐭', '🥪', '🐟', '🏴‍☠️'].map((s, i) => `<span style="--n:${i}">${s}</span>`).join('')}</div></div>`,
+    `<div class="wheelbox"><div class="wheel${db.settings.quiet ? ' still-wheel' : ''}" style="--angle:${wheel * 60}deg">${['🤖', '🐧', '🐭', '🥪', '🐟', '🏴‍☠️'].map((s, i) => `<span style="--n:${i}">${s}</span>`).join('')}</div></div>`,
     `<h3 id="challenge" aria-live="polite">${spin ? challenges[wheel] : 'What will you get?'}</h3>` +
       btn(
         'Spin the wheel',
@@ -494,6 +499,7 @@ export function factory(p) {
 export function resetFactory() {
   j = index = spin = wheel = 0
   show = slip = false
+  lastSound = ''
   story = ''
   dance = []
   choices.fill(0)

@@ -75,6 +75,12 @@ function actor(root, m, color) {
     box(body, dark, 0, 0.61, 0.93, 0.13, 0.035, 0.026)
     ring(body, gold, 0, -0.48, 0, 1.06, 0.89, 0.42).rotation.x = 1.32
     ball(body, gold, 0, -0.79, 0.84, 0.21, 0.21, 0.07)
+    ring(body,'#fff0ad',0,-.79,.91,.16)
+    box(body,'#42276c',0,-.79,.954,.041,.1,.015).rotation.z=.4
+    for(const d of pair){
+      ring(body,'#f2c94f',d*1.15,.49,.32,.19,.3,.12)
+      box(body,'#fff0cc',d*1.12,.78,.07,.11,.045,.14)
+    }
     fy = 0.18
     fz = 0.893
   } else if (m === 1) {
@@ -84,6 +90,8 @@ function actor(root, m, color) {
     box(body, dark, 0, 0.38, 0, 0.92, 0.43, 0.73)
     box(body, red, -1.13, 0.65, -0.35, 0.52, 0.097, 0.11).rotation.z = -0.4
     box(body, red, 0, -0.9, 0, 0.94, 0.14, 0.75)
+    box(body,'#ffe1a4',0,-.91,.77,.22,.17,.054)
+    for(let i=0;i<5;i++) ball(body,'#f3d18a',-.55+i*.24,-.47,.72,.045,.06,.024)
     fy = 0.25
     fz = 0.76
   } else if (m === 2 || m === 4) {
@@ -96,9 +104,13 @@ function actor(root, m, color) {
       [-0.36, -0.67],
     ])
       ball(body, '#d88026', x, y, 0.727, 0.149, 0.142, 0.023)
+    if(m===2) for(const [x,y] of [[-.75,.09],[.72,.27],[-.32,-.57],[.18,.64]])
+      ring(body,'#be782f',x,y,.78,.13,.1,.08)
     if (m === 4) {
       box(body, '#be2e69', 0, 0.16, 0.74, 0.79, 0.28, 0.076)
       for (const d of pair) box(body, white, d * 1.08, 0.59, -0.23, 0.18, 0.54, 0.15).rotation.z = -0.6 * d
+      ring(body,'#ffdb71',0,-.58,.78,.33,.18,.1)
+      shape('heart',body,gold,0,-.58,.88,.13)
     }
     fz = 0.85
     fy = 0.02
@@ -106,7 +118,12 @@ function actor(root, m, color) {
     box(body, color, 0, -0.43, 0, 1.64, 0.65, 0.79)
     box(body, m === 3 ? gold : '#109ce7', -0.13, 0.28, 0, 1.32, 0.58, 0.72)
     box(body, '#a3eeff', -0.13, 0.355, 0.7, 1.21, 0.38, 0.1)
-    for (const d of pair) wheel(body, d * 1.03, -1.04, 0.65, 0.47)
+    for (const d of pair) {
+      wheel(body, d * 1.03, -1.04, 0.65, 0.47)
+      ball(body,'#fff4b7',d*1.25,-.18,.81,.19,.145,.079)
+      box(body,'#ffd36e',d*.8,-.77,.81,.22,.07,.04)
+    }
+    box(body,'#d4e3ed',0,-.46,.83,.49,.09,.05)
     if (m === 3) {
       for (let i = 0; i < 3; i++) {
         ball(body, '#a6442c', i * 0.82 - 0.88, 1, 0, 0.425)
@@ -129,6 +146,11 @@ function actor(root, m, color) {
       box(body, '#ffe49b', 0, 1.22, d * 0.34 + 0.05, 0.596, 0.341, 0.114)
     }
     for (const d of pair) ball(body, gold, d * 0.93, -0.69, 0.71, 0.124, 0.124, 0.064)
+    for(let i=0;i<3;i++)box(body,'#f6df9b',-.38+i*.38,-.65,.73,.12,.07,.045)
+    const lever=group(body,1.22,.16,.02)
+    lever.name='factory-toaster-lever'
+    box(lever,'#493a77',.18,0,0,.24,.055,.12)
+    ball(lever,gold,.36,0,.07,.14)
     fz = 0.74
     fy = 0.03
     w = 1.26
@@ -140,6 +162,7 @@ function actor(root, m, color) {
     box(body, blue, 0, -0.568, 0, 1.11, 0.128, 0.93)
     shape('heart', body, red, 0, -0.91, 0.88, 0.187)
     box(body, '#cf3772', 0, -0.38, -0.65, 1.48, 1.07, 0.24)
+    for(const d of pair) shape('heart',body,'#f0b0d9',d*.61,-.86,.82,.105)
     fz = 0.976
     w = 1.16
   }
@@ -609,6 +632,40 @@ function experiment(g, o) {
     }
   }
 }
+function factoryStage(g, bg=0) {
+  const palettes=[
+    ['#a14ff0','#f549a7','#2d78ff','#2ee0cd'],
+    ['#e75a85','#ffb85c','#b56edc','#f17c56'],
+    ['#41bfa5','#90e2c4','#3d90c0','#d1eeba'],
+    ['#3948a2','#8f5ddd','#637ffc','#da77eb'],
+  ]
+  const colors=palettes[bg]||palettes[0]
+  box(g,'#382457',0,-2.045,0,2.99,.17,2.05)
+  for(let y=-2;y<=2;y++) for(let x=-3;x<=3;x++){
+    const tile=shape('flat',g,colors[(x+7+y*3+12)%4],x*.797,-1.838,y*.77,.386,.037,.363)
+    tile.name='tile'
+  }
+  for(const d of pair){
+    box(g,'#8257b1',d*2.68,-.74,-1.7,.29,1.06,.25)
+    box(g,'#403064',d*2.68,-.66,-1.43,.25,.97,.07)
+    for(let i=0;i<2;i++){
+      ring(g,'#b29bdd',d*2.68,-.19-i*.63,-1.32,.22,.22,.085)
+      ball(g,'#272347',d*2.68,-.19-i*.63,-1.26,.15,.15,.07)
+    }
+    for(let i=0;i<4;i++)ball(g,colors[i],d*2.65,-1.72,-.95+i*.62,.072)
+  }
+  for(let i=0;i<9;i++) ball(g,i%2?'#fff0a9':'#dad6fd',(i-4)*.64,-1.91,2.04,.08)
+  // A small mirrored disco ball stays above the mascots and behind their performance.
+  tube(g,'#d8c7eb',0,2.5,-1.83,.022,.15,.022)
+  const disco=group(g,0,2.12,-1.83)
+  disco.name='factory-disco'
+  ball(disco,'#a8b4db',0,0,0,.32)
+  for(let i=0;i<4;i++)for(let j=0;j<8;j++){
+    const theta=(j+i*.5)*Math.PI/4,y=(i-1.5)*.14,r=Math.sqrt(.32*.32-y*y)
+    const facet=box(disco,['#f5eaff','#e0c7fa','#a6e9ef','#efd89f'][(j+i)%4],r*Math.sin(theta),y,r*Math.cos(theta),.048,.049,.025)
+    facet.rotation.y=theta
+  }
+}
 export function model(o) {
   if (o.mode === 'actor' && o.avatar) return makeAvatar(o.avatar, o.pose, true)
   const scene = new Group(),
@@ -617,21 +674,7 @@ export function model(o) {
     const p = group(g, 0, 0.12, 0, 0.896)
     p.name = 'dancer'
     actor(p, o.model, paints[o.paint])
-    for (let y = -2; y <= 2; y++)
-      for (let x = -3; x <= 3; x++) {
-        const tile = shape(
-          'flat',
-          g,
-          ['#a14ff0', '#f549a7', '#2d78ff', '#2ee0cd'][(x + 7 + y * 3 + 12) % 4],
-          x * 0.797,
-          -1.838,
-          y * 0.77,
-          0.386,
-          0.037,
-          0.363,
-        )
-        tile.name = 'tile'
-      }
+    factoryStage(g,o.bg)
   } else if (o.mode === 'build') {
     for (const b of o.blocks) block(g, b)
     box(g, '#34476b', 0, -2.39, 0, 2.978, 0.09, 1.27)
@@ -647,12 +690,13 @@ export function model(o) {
   })
   const turn = new Vector3(0, 1, 0)
   return (time, rotation, quiet) => {
-    const t = quiet ? 0.67 : time,
+    const frozen = o.mode === 'actor' && o.pose === 3
+    const t = quiet || frozen ? 0.67 : time,
       beat = Math.sin(4 * t),
       wave = Math.sin(7 * t),
       hop = Math.abs(Math.sin(3 * t))
     scene.rotation.x = 0.132
-    g.setRotationFromAxisAngle(turn, rotation + (quiet ? 0 : Math.sin(t * 0.946) * 0.125))
+    g.setRotationFromAxisAngle(turn, rotation + (quiet || frozen ? 0 : Math.sin(t * 0.946) * 0.125))
     for (const m of active) {
       const k = m.name,
         d = k.endsWith('1') && !k.endsWith('-1') ? 1 : -1
@@ -720,7 +764,9 @@ export function model(o) {
           m.rotation.z = quiet ? 0 : t * excited * 3
         }
       }
-      if (k === 'tile') m.position.y = -1.839 + 0.044 * Math.sin(time * 4 + m.position.x * 2 + m.position.z)
+      if (k === 'tile') m.position.y = -1.839 + 0.027 * Math.sin(t * 4 + m.position.x * 2 + m.position.z)
+      if(k==='factory-disco') m.rotation.y=t*.38
+      if(k==='factory-toaster-lever') m.position.y=.16+.08*Math.sin(t*3)
       if (k.startsWith('drop')) m.position.y = 1.18 - ((Number(k.slice(4)) * 0.191 + t * 1.55) % 2.51)
       if (k.startsWith('garden-')) {
         const n = Number(k.split('-').at(-1))

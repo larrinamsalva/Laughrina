@@ -587,3 +587,55 @@
   background:radial-gradient(circle at 34% 29%,#ffffff 0 4%,#ddfff7 7%,#9ce9e8d9 25%,#73cbfacc 50%,#966cf3e0 77%,#fbf6ff 99%);
   border:2px solid #efffffba;box-shadow:0 0 30px #eaffefaa,0 0 64px #70f8e97a,inset 0 -7px 26px #735cc973;
 }
+
+/* The Giggle Factory has four distinct stage moods, including for custom avatars. */
+.world[data-world="factory"] .stage[data-scene-mode="actor"] {
+  border:2px solid #d9aeff;
+  box-shadow:0 6px 18px #190a3f70,inset 0 0 25px #09032366;
+}
+.world[data-world="factory"] .stage.scene0[data-scene-mode="actor"] {
+  background:linear-gradient(#12063024,#361b7544),var(--world-scene) center/cover;
+}
+.world[data-world="factory"] .stage.scene1[data-scene-mode="actor"] {
+  background:radial-gradient(circle at 22% 15%,#fff0ac 0,transparent 27%),radial-gradient(ellipse at 78% 20%,#ffafd7 0,transparent 48%),linear-gradient(155deg,#674de4,#ef739c 50%,#ffb54c);
+}
+.world[data-world="factory"] .stage.scene2[data-scene-mode="actor"] {
+  background:radial-gradient(ellipse at 20% 30%,#f2fff2 0,transparent 34%),radial-gradient(ellipse at 80% 18%,#c7fcee 0,transparent 36%),linear-gradient(#60c8e4,#6dd6b7 65%,#357d94);
+}
+.world[data-world="factory"] .stage.scene3[data-scene-mode="actor"] {
+  background:radial-gradient(ellipse at 65% 25%,#cb7bfa55,transparent 48%),url(./art/sky.webp) center/cover;
+}
+.world[data-world="factory"] .sound-pad {
+  min-height:64px;
+  border:2px solid color-mix(in srgb,var(--rim) 68%,var(--edge));
+}
+.world[data-world="factory"] .sound-pad.last-pad {
+  outline:3px solid #ffe46b;
+  outline-offset:2px;
+}
+.world[data-world="factory"] .sound-feedback {
+  margin:0;
+  padding:8px 12px;
+  border-radius:10px;
+  background:var(--surface);
+  font-weight:800;
+}
+.world[data-world="factory"] .wheel {
+  border:10px solid #ffdd59;
+  box-shadow:0 0 0 4px #8455c9,0 0 0 7px #fbe0ff,0 8px 24px #190d3b80,inset 0 0 0 3px #fff8ca;
+}
+.world[data-world="factory"] .wheel:after {
+  content:'★';
+  display:grid;
+  place-items:center;
+  position:absolute;
+  top:40%;left:40%;width:20%;height:20%;
+  border-radius:50%;
+  background:#371d65;
+  color:#fff0a9;
+  border:3px solid #ffdd59;
+  font-size:10cqw;
+  box-sizing:border-box;
+}
+.world[data-world="factory"] .wheel.still-wheel {transition:none}
+@media(prefers-reduced-motion:reduce){.world[data-world="factory"] .wheel{transition:none}}
