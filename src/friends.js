@@ -225,13 +225,29 @@ function drawCard() {
     ['#ffe6f2', '#6d1c54', '#bc3477'],
     ['#fff5c3', '#402568', '#873bbd'],
   ][scheme]
-  c.fillStyle = bg
+  const wash = c.createLinearGradient(0, 0, 1200, 840)
+  wash.addColorStop(0, bg)
+  wash.addColorStop(1, ['#39245e', '#fff4f7', '#ffdfaf'][scheme])
+  c.fillStyle = wash
   c.fillRect(0, 0, 1200, 840)
   c.strokeStyle = accent
   c.lineWidth = 7
   c.beginPath()
   c.roundRect(23, 23, 1154, 794, 42)
   c.stroke()
+  // Small botanical corners leave the entire message area open.
+  for (const x of [76,1124]) for (const y of [76,764]) {
+    c.save()
+    c.translate(x,y)
+    c.rotate(x>600?Math.PI/2:0)
+    c.fillStyle = accent
+    for(let i=0;i<3;i++){
+      c.beginPath()
+      c.ellipse(Math.sin(i*1.1)*24,Math.cos(i*1.1)*24,9,19,i*1.1,0,Math.PI*2)
+      c.fill()
+    }
+    c.restore()
+  }
   c.fillStyle = accent
   c.font = '900 37px Nunito'
   c.textAlign = 'center'
@@ -288,10 +304,14 @@ function fromOrnament(item) {
   card = item.note
   go(6, 1)
 }
+let newOrnament = false
 export function tree(p) {
-  const art = () =>
-    stage({ mode: 'tree', items: db.tree, bg: 3 }, 'The Tree of Humanity') +
-    `<h3>${db.tree.length} ornaments</h3><p>${db.tree.length > 24 ? 'The newest 24 are on display. ' : ''}Your tree stays in this browser. Anyone with access to it can read your messages.</p>`
+  const art = () => {
+    const added = newOrnament
+    newOrnament = false
+    return stage({ mode: 'tree', items: db.tree, bg: 3, newOrnament: added }, 'Flowering Tree of Humanity with hanging keepsake ornaments') +
+      `<h3>${db.tree.length} ornament${db.tree.length === 1 ? '' : 's'}</h3><p>${db.tree.length > 24 ? 'The newest 24 are on display. ' : ''}Your tree stays in this browser. Anyone with access to it can read your messages.</p>`
+  }
   if (p === 0)
     return panel(
       'Grow the Tree of Humanity',
@@ -309,6 +329,7 @@ export function tree(p) {
             if (db.tree.length >= 500)
               return toast('Your tree is full. Export a backup before removing old ornaments.')
             db.tree.unshift({ note: $('#message').value.trim() || defaults[kind], type: kind })
+            newOrnament = true
             draft = ''
             win('tree' + kind)
             redraw()

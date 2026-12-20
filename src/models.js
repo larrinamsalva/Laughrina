@@ -253,21 +253,81 @@ function ground(g, c) {
   tube(g, c, 0, -1.866, 0, 2.86, 0.165, 2.55)
   tube(g, '#64468b', 0, -2.08, 0, 2.68, 0.1, 2.42)
 }
-function tree(g, x, z, s) {
-  const t = group(g, x, -1.72, z, s)
-  tube(t, wood, 0, 1, 0, 0.277, 1, 0.26)
-  for (const d of pair) tube(t, wood, 0.53 * d, 1.78, 0, 0.118, 0.81, 0.12).rotation.z = -d * 0.87
-  for (let i = 0; i < 9; i++)
-    ball(
-      t,
-      ['#7844bf', '#d553b3', '#9140b6'][i % 3],
-      1.12 * Math.sin(i * 2.39),
-      2.91 + 0.69 * Math.cos(i * 2.39),
-      -0.28 * (i % 2),
-      0.86,
-      0.89,
-      0.9,
-    )
+// A living tree with layered foliage, roots, and meaningful keepsakes.
+function treeBranch(g, from, to, radius, color) {
+  const start = new Vector3(...from), end = new Vector3(...to)
+  const delta = end.clone().sub(start)
+  const mid = start.clone().add(end).multiplyScalar(0.5)
+  const branch = tube(g,color,mid.x,mid.y,mid.z,radius,delta.length()/2,radius)
+  branch.quaternion.setFromUnitVectors(new Vector3(0,1,0),delta.normalize())
+}
+function humanityTree(g, o) {
+  const bark = '#955a45', lightBark = '#bd8055'
+  treeBranch(g,[0,-1.72,0],[0,-0.3,0],0.37,bark)
+  treeBranch(g,[0,-0.6,0],[0.05,1.14,-0.2],0.27,lightBark)
+  for(let i=0;i<6;i++){
+    const angle=i*Math.PI/3
+    treeBranch(g,[0,-1.5,0],[0.85*Math.cos(angle),-1.62,0.69*Math.sin(angle)],0.15,bark)
+  }
+  // A broad canopy, modeled as individual softly swaying lobes.
+  const leaves=['#389a76','#5fbb80','#8bc870','#9a72d5','#c88ad9','#bf67b5']
+  const clusters=[
+    [-1.53,0.63,-0.32,.77],[-.83,1.35,-.36,.8],[0,1.58,-.38,.82],[.84,1.35,-.36,.8],[1.53,.63,-.32,.77],
+    [-1.05,.62,.22,.82],[0,.88,.22,.93],[1.05,.62,.22,.82],[-.55,1.54,.11,.64],[.55,1.54,.11,.64],
+  ]
+  clusters.forEach(([x,y,z,r],i)=>{
+    treeBranch(g,[0,-0.38,0],[x*.88,y*.88,z],0.11,bark)
+    const c=group(g,x,y,z)
+    c.name='humanity-crown-'+i
+    ball(c,leaves[i%leaves.length],0,0,0,r,r*.81,r*.78)
+    ball(c,leaves[(i+1)%leaves.length],x>0?.18:-.18,.21,-.14,r*.54,r*.48,r*.51)
+    for(let j=0;j<3;j++){
+      const px=(j-1)*r*.42, py=.23+.2*Math.sin(i+j)
+      ball(c,['#ffcf9e','#ffd6e8','#fff4ad'][(i+j)%3],px,py,r*.64,.078,.073,.054)
+    }
+  })
+  // Low flowers and stones keep the ground welcoming but leave the trunk clear.
+  for(let i=0;i<9;i++){
+    const a=i*2.399, x=2.1*Math.cos(a),z=1.65*Math.sin(a)
+    flower(g,x,-1.42,z,['#f6b3dd','#fff0b7','#bfa7ff'][i%3],.14)
+  }
+  for(let i=0;i<8;i++) {
+    const mote=ball(g,['#fff6bd','#ffd9fb','#d5faff'][i%3],0,0,0,.033)
+    mote.name='humanity-mote-'+i
+  }
+  // Only the newest 24 ornaments are drawn; every saved note remains available in the list.
+  const slots=[[-.75,2],[-.25,2],[.25,2],[.75,2],[-1.55,1.43],[-1.03,1.43],[-.51,1.43],[0,1.43],[.51,1.43],[1.03,1.43],[1.55,1.43],[-1.83,.87],[-1.32,.87],[-.8,.87],[-.27,.87],[.27,.87],[.8,.87],[1.32,.87],[1.83,.87],[-1.27,.31],[-.64,.31],[0,.31],[.64,.31],[1.27,.31]]
+  ;(o.items || []).slice(0,24).forEach(({type},i)=>{
+    const [x,y]=slots[i]
+    const z=0.96 + (1-Math.abs(x)/2)*.24
+    const item=group(g,x,y,z)
+    item.name='humanity-ornament-'+i
+    tube(item,'#f2cf82',0,-.12,0,.018,.13,.018)
+    const charm=group(item,0,-.34,0)
+    charm.name='humanity-type-'+type
+    if(type===0) flower(charm,0,0,0,'#ff96cb',.16)
+    else if(type===1) shape('heart',charm,'#ff688e',0,0,0,.17)
+    else if(type===2) {
+      box(charm,'#ffefb9',0,0,0,.19,.13,.05)
+      for(let j=0;j<2;j++) box(charm,'#ad7e8f',0,.045-j*.09,.057,.12,.015,.014)
+    } else if(type===3) {
+      ball(charm,gold,0,0,0,.13)
+      for(let j=0;j<5;j++){
+        const a=j*Math.PI*2/5
+        shape('cone',charm,gold,.14*Math.sin(a),.14*Math.cos(a),0,.078,.12,.065).rotation.z=-a
+      }
+    } else if(type===4) {
+      box(charm,'#b9b2f5',0,0,0,.19,.14,.055)
+      shape('heart',charm,'#fff2c3',0,0,.075,.095)
+    } else if(type===5) {
+      box(charm,'#d5ae69',0,0,0,.115,.16,.1)
+      box(charm,'#fff3c5',0,0,.101,.082,.113,.026)
+      shape('cone',charm,'#b47b5e',0,.21,0,.16,.085,.15)
+    } else {
+      shape('heart',charm,'#ff89b1',-.09,0,0,.12)
+      shape('heart',charm,'#8ee3c0',.09,0,.04,.12)
+    }
+  })
 }
 // A miniature castle plaza, with six permanent decorations bought using kindness coins.
 const rainbowArc = new TorusGeometry(1, 0.035, 6, 32, Math.PI)
@@ -352,18 +412,7 @@ function kingdomCastle(g, o) {
 function garden(g, o) {
   ground(g, '#65b63f')
   if (o.mode === 'tree') {
-    tree(g, 0, 0, 0.94)
-    const objects = o.items.slice(0, 24)
-    objects.forEach(({ type }, i) => {
-      const x = ((i % 6) - 2.5) * 0.55,
-        y = 1.72 - Math.floor(i / 6) * 0.52,
-        z = 1
-      if (type === 0 || type === 4) flower(g, x, y, z, paints[type + 1], 0.232)
-      else {
-        tube(g, gold, x, y + 0.23, z, 0.016, 0.26, 0.016)
-        shape('heart', g, [red, red, gold, mint, blue, '#fff0cd', '#ff8ec3'][type], x, y, z, 0.194).name = 'charm'
-      }
-    })
+    humanityTree(g, o)
   } else if (o.mode === 'town') {
     kingdomCastle(g, o)
   } else if (o.mode === 'garden') {
@@ -636,6 +685,22 @@ export function model(o) {
           const f = quiet ? 1 : Math.min(1, Math.max(0.1, t / 1.35))
           m.scale.setScalar(0.305 * (f * f * (3 - 2 * f)))
           m.rotation.z = 0.12 * Math.sin(t * 1.6 + m.position.x)
+        }
+      }
+      if (k.startsWith('humanity-')) {
+        const n=Number(k.split('-').at(-1))
+        if(k.startsWith('humanity-crown')) m.rotation.z=0.035*Math.sin(t*1.25+n*.7)
+        if(k.startsWith('humanity-mote')) {
+          const f=(t*.1+n/8)%1
+          m.position.set(2.58*Math.sin(n*2.4+t*.28),-1.35+3.25*f,1.19+.37*Math.cos(n+t*.3))
+        }
+        if(k.startsWith('humanity-ornament')) {
+          m.rotation.z=.095*Math.sin(t*2.1+n*.63)
+          m.rotation.y=.12*Math.sin(t*1.6+n*.54)
+          if(n===0&&o.newOrnament) {
+            const f=quiet?1:Math.min(1,Math.max(.15,t/1.1))
+            m.scale.setScalar(f*f*(3-2*f))
+          }
         }
       }
       if (k.startsWith('town-')) {
