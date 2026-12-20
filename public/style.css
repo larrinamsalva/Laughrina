@@ -1389,8 +1389,8 @@ dialog[open] > * {
   }
 }
 
-/* The art portal has its own palette illustration; Pip's art stays at index seven. */
-.domistika-art{display:grid;place-items:center;background:radial-gradient(circle at 22% 24%,#ffd980 0 12%,transparent 13%),radial-gradient(circle at 78% 22%,#ff95bc 0 10%,transparent 11%),radial-gradient(circle at 83% 75%,#86e0c9 0 11%,transparent 12%),linear-gradient(140deg,#513080,#b64792 55%,#fa9d62);color:white;font-size:clamp(48px,11vw,145px);line-height:1.15;text-shadow:0 8px 12px #29113c66}
-.portal .domistika-art{position:absolute;inset:0 0 24%;width:100%;height:76%;font-size:clamp(40px,56cqw,120px)}
-.listing .domistika-art{flex:0 0 48px;width:48px;height:40px;border-radius:8px;font-size:25px}
-.domistika-hero{overflow:hidden;border-radius:18px;text-align:center;background:var(--color);padding-bottom:14px;color:white}.domistika-hero .domistika-art{min-height:210px;aspect-ratio:2/1}.domistika-hero h3{margin:14px 10px 0}.domistika-open{display:block;text-align:center;text-decoration:none;font-weight:900;padding:14px 12px;border-radius:13px;background:#ffe08d;color:#331d43;margin:14px 0}.domistika-open:focus-visible{outline:3px solid #8155e0;outline-offset:3px}
+/* Original mandala artwork for the art portal; the full design remains visible. */
+.domistika-art{display:block;object-fit:contain;background:#26143e}
+.portal .domistika-art{position:absolute;inset:0 0 24%;width:100%;height:76%;object-fit:contain;object-position:center}
+.listing .domistika-art{flex:0 0 48px;width:48px;height:40px;border-radius:8px;object-fit:cover}
+.domistika-hero{overflow:hidden;border-radius:18px;text-align:center;background:var(--color);padding-bottom:14px;color:white}.domistika-hero .domistika-art{width:100%;height:auto;max-height:380px;aspect-ratio:760/504;object-fit:contain}.domistika-hero h3{margin:14px 10px 0}.domistika-open{display:block;text-align:center;text-decoration:none;font-weight:900;padding:14px 12px;border-radius:13px;background:#ffe08d;color:#331d43;margin:14px 0}.domistika-open:focus-visible{outline:3px solid #8155e0;outline-offset:3px}

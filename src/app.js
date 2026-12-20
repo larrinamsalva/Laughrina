@@ -32,7 +32,7 @@ import { lab, resetLab } from './lab.js'
 import { paws, resetPaws, tree, resetTree } from './friends.js'
 import { avatarStudio, openAvatar, shelf } from './avatar.js'
 const DOMISTIKA_URL = 'https://michaelwave369.github.io/Domistika/'
-const domistikaArt = '<span class="domistika-art" aria-hidden="true">🎨</span>'
+const domistikaArt = '<img class="domistika-art" src="./art/domistika-mandala.webp" width="760" height="504" alt="" />'
 function worldArt(i) {
   return i === 7 ? domistikaArt : `<img alt="" src="./art/${i}.webp">`
 }
