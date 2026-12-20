@@ -59,6 +59,102 @@ async function comedyEffectSamples(effect,invoke) {
   }
   return {data:synthComedyEffect(effect),engine:'Local audio'}
 }
+const CUSTOM_FX_LIMIT=30, CUSTOM_FX_BYTES=15*1024*1024, CUSTOM_FX_SECONDS=60
+function customFxName(value){return String(value||'').trim().slice(0,80)||'Custom sound'}
+function customFxFileError(file){
+  if(!file||!file.size)return 'Choose a non-empty audio file.'
+  if(file.size>CUSTOM_FX_BYTES)return 'The file is larger than 15 MB.'
+  if(!String(file.type).startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|webm|flac)$/i.test(file.name||''))return 'Choose an audio file.'
+  return ''
+}
+function customFxDurationError(seconds){return !Number.isFinite(seconds)||seconds<=0||seconds>CUSTOM_FX_SECONDS?'Sound must be 60 seconds or shorter.':''}
+let customFxDbPromise
+function customFxDb(){
+  if(!customFxDbPromise)customFxDbPromise=new Promise((resolve,reject)=>{
+    const request=indexedDB.open('laughrina-custom-fx-v1',1)
+    request.onupgradeneeded=()=>request.result.createObjectStore('sounds',{keyPath:'id'})
+    request.onsuccess=()=>resolve(request.result)
+    request.onerror=()=>reject(request.error)
+    request.onblocked=()=>reject(Error('Sound storage blocked'))
+  }).catch(error=>{customFxDbPromise=undefined;throw error})
+  return customFxDbPromise
+}
+async function customFxTransaction(mode,operation){
+  const db=await customFxDb()
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('sounds',mode),request=operation(tx.objectStore('sounds'))
+    tx.oncomplete=()=>resolve(request.result)
+    tx.onabort=tx.onerror=()=>reject(tx.error||request.error||Error('Sound storage failed'))
+  })
+}
+function initCustomFxLibrary({play,stop,decode}){
+  const files=$('#customFxFiles'),add=$('#customFxAdd'),list=$('#customFxList'),status=$('#customFxStatus')
+  const sounds=new Map()
+  let busy=true
+  function setBusy(value){busy=value;add.disabled=value;files.disabled=value;for(const button of list.querySelectorAll('button,input'))button.disabled=value}
+  function button(label,action){
+    const el=document.createElement('button');el.type='button';el.className='secondary-button';el.textContent=label;el.onclick=action;return el
+  }
+  async function validate(file){
+    const error=customFxFileError(file);if(error)throw Error(error)
+    let buffer
+    try{buffer=await decode(file)}catch{throw Error('This audio format could not be decoded on this device.')}
+    const durationError=customFxDurationError(buffer.duration);if(durationError)throw Error(durationError)
+    return buffer.duration
+  }
+  function render(){
+    list.replaceChildren()
+    if(!sounds.size){const empty=document.createElement('p');empty.className='empty-state';empty.textContent='No custom sounds yet.';list.append(empty)}
+    for(const sound of sounds.values()){
+      const card=document.createElement('article');card.className='custom-fx-card'
+      const nameLabel=document.createElement('label');nameLabel.textContent='Sound name'
+      const name=document.createElement('input');name.maxLength=80;name.value=sound.name;nameLabel.append(name)
+      const actions=document.createElement('div');actions.className='button-row'
+      const replacement=document.createElement('input');replacement.type='file';replacement.accept=files.accept;replacement.hidden=true
+      const saveName=button('Save name',()=>change(async()=>{
+        const updated={...sound,name:customFxName(name.value)};await customFxTransaction('readwrite',store=>store.put(updated));sounds.set(sound.id,updated);return 'Name saved.'
+      }))
+      replacement.onchange=()=>{const file=replacement.files[0];if(file)change(async()=>{
+        const duration=await validate(file)
+        const updated={...sound,blob:file,filename:file.name,duration};await customFxTransaction('readwrite',store=>store.put(updated));stop();sounds.set(sound.id,updated);return 'Sound replaced.'
+      });replacement.value=''}
+      actions.append(button('▶ Play',()=>play(sound)),saveName,button('Replace',()=>replacement.click()),button('Download',()=>{
+        const url=URL.createObjectURL(sound.blob);const link=document.createElement('a');link.href=url;link.download=sound.filename||'custom-sound';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+      }),button('Delete',()=>{if(confirm('Delete this custom sound?'))change(async()=>{
+        await customFxTransaction('readwrite',store=>store.delete(sound.id));stop();sounds.delete(sound.id);return 'Sound deleted.'
+      })}))
+      const duration=document.createElement('p');duration.className='muted';duration.textContent=Math.ceil(sound.duration)+' sec · '+sound.filename
+      card.append(nameLabel,duration,actions,replacement);list.append(card)
+    }
+  }
+  async function change(operation){
+    if(busy)return
+    setBusy(true)
+    try{status.textContent=await operation();render()}catch(error){status.textContent=error.message||'Could not save your sounds.'}
+    finally{setBusy(false)}
+  }
+  add.onclick=()=>{
+    const chosen=[...files.files];if(!chosen.length){status.textContent='Choose audio files first.';return}
+    change(async()=>{
+      let saved=0;const errors=[]
+      for(const file of chosen){
+        if(sounds.size>=CUSTOM_FX_LIMIT){errors.push('Library limit reached.');break}
+        try{
+          const duration=await validate(file)
+          const sound={id:crypto.randomUUID(),name:customFxName(file.name.replace(/\.[^.]+$/,'')),filename:file.name,blob:file,duration}
+          await customFxTransaction('readwrite',store=>store.put(sound));sounds.set(sound.id,sound);saved++
+        }catch(error){errors.push(file.name+': '+(error.message||'Could not save.'))}
+      }
+      files.value=''
+      return saved+' sound(s) added.'+(errors.length?' '+errors.join(' '):'')
+    })
+  }
+  setBusy(true)
+  customFxTransaction('readonly',store=>store.getAll()).then(items=>{
+    for(const item of items)sounds.set(item.id,item)
+    render();status.textContent='Your sounds are ready.';setBusy(false)
+  }).catch(()=>{status.textContent='Local sound storage is unavailable on this device.'})
+}
 function bindComedySoundboard(){
   const pads=[...document.querySelectorAll('[data-fx]')],volume=$('#fxVolume'),status=$('#fxStatus')
   let context=null,gain=null,source=null,generation=0,laugh=null
@@ -70,7 +166,28 @@ function bindComedySoundboard(){
     status.textContent='Ready'
   }
   volume.oninput=()=>{if(gain)gain.gain.value=Number(volume.value)/100*.7}
+  async function readyContext(){
+    const AudioClass=window.AudioContext||window.webkitAudioContext
+    if(!AudioClass)throw Error('Audio unavailable')
+    if(!context){context=new AudioClass();gain=context.createGain();gain.connect(context.destination)}
+    await context.resume()
+    gain.gain.value=Number(volume.value)/100*.7
+    return context
+  }
+  async function playCustom(sound){
+    stop();const id=generation
+    status.textContent='Playing '+sound.name+'…'
+    try{
+      const ctx=await readyContext()
+      const buffer=await ctx.decodeAudioData(await sound.blob.arrayBuffer())
+      if(id!==generation)return
+      const playing=ctx.createBufferSource();source=playing;playing.buffer=buffer;playing.connect(gain)
+      playing.onended=()=>{if(source===playing){playing.disconnect();source=null;status.textContent='Ready · Custom sound'}}
+      playing.start();status.textContent=sound.name+' · Custom sound'
+    }catch{if(id===generation){stop();status.textContent='Could not play this sound.'}}
+  }
   $('#fxStop').onclick=stop
+  initCustomFxLibrary({play:playCustom,stop,decode:async file=>(await readyContext()).decodeAudioData(await file.arrayBuffer())})
   for(const pad of pads)pad.onclick=async()=>{
     stop()
     const id=generation

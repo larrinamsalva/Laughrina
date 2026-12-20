@@ -24,3 +24,32 @@ test('Rust results are used only when valid; otherwise generate locally',async()
   const fallback=await comedyEffectSamples('fart',async()=>[0])
   assert.equal(fallback.engine,'Local audio');assert.equal(fallback.data.length,n)
 })
+const {customFxName,customFxFileError,customFxDurationError}=runInNewContext(readFileSync('comedy-soundboard.js','utf8')+'\n;({customFxName,customFxFileError,customFxDurationError})')
+test('custom sound limits accept local audio and reject empty, oversized and unsupported files',()=>{
+  assert.equal(customFxFileError({name:'laugh.mp3',type:'audio/mpeg',size:32}),'')
+  assert.equal(customFxFileError({name:'fun.wav',type:'',size:32}),'')
+  assert.ok(customFxFileError({name:'not-a-sound.html',type:'text/html',size:32}))
+  assert.ok(customFxFileError({name:'empty.wav',size:0}))
+  assert.ok(customFxFileError({name:'large.wav',size:15*1024*1024+1}))
+  assert.equal(customFxDurationError(60),'')
+  for(const duration of [0,61,Infinity,NaN])assert.ok(customFxDurationError(duration))
+  assert.equal(customFxName('  My laugh  '),'My laugh')
+  assert.equal(customFxName('x'.repeat(100)).length,80)
+})
+test('custom sound storage waits for a successful IndexedDB transaction',async()=>{
+  let fail=false
+  const store = {put:value=>({result:value.id}),getAll:()=>({result:[{id:'clip'}]})}
+  const db={transaction:()=>{const tx={objectStore:()=>store};queueMicrotask(()=>fail?tx.onabort():tx.oncomplete());return tx}}
+  const indexedDB={open:()=>{const request={result:db};queueMicrotask(()=>request.onsuccess());return request}}
+  const {customFxTransaction}=runInNewContext(readFileSync('comedy-soundboard.js','utf8')+'\n;({customFxTransaction})',{indexedDB})
+  assert.equal(await customFxTransaction('readwrite',s=>s.put({id:'clip'})),'clip')
+  assert.equal((await customFxTransaction('readonly',s=>s.getAll()))[0].id,'clip')
+  fail=true
+  await assert.rejects(customFxTransaction('readwrite',s=>s.put({id:'new'})),/storage failed/)
+})
+test('custom sound controls and shared stop are present in the Studio',()=>{
+  const html=readFileSync('studio.html','utf8')
+  for(const id of ['customFxFiles','customFxAdd','customFxStatus','customFxList','fxStop','fxVolume'])assert.ok(html.includes('id="'+id+'"'))
+  assert.match(html,/id="customFxFiles"[^>]+multiple/)
+  assert.match(html,/Saved on this device only/)
+})
