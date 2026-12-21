@@ -39,7 +39,7 @@ function createPracticeRoastConsent(channel,change){
   }
 }
 function createPracticeRoastCall({update,receive,recordUpdate,fetcher=fetch,Peer=globalThis.RTCPeerConnection,Stream=globalThis.MediaStream}) {
-  let room=null, generation=0, pending=false
+  let room=null, generation=0, pending=false, micMuted=false
   const route=r=>'/api/rooms/'+encodeURIComponent(r.code)
   const note=message=>update?.({message,link:room ? practiceRoastInvite(room.code) : '',pending,active:!!room})
   const isCurrent=r=>room===r
@@ -178,6 +178,7 @@ function createPracticeRoastCall({update,receive,recordUpdate,fetcher=fetch,Peer
     let mic
     try{
       mic=await getMic()
+      for(const track of mic?.getAudioTracks()||[])track.enabled=!micMuted
       if(ticket!==generation){stopTracks(mic);return}
       if(!mic?.getAudioTracks().some(track=>track.readyState==='live'))throw Error('No live microphone.')
       const data=await request('/api/rooms',{method:'POST',data:{}})
@@ -187,6 +188,7 @@ function createPracticeRoastCall({update,receive,recordUpdate,fetcher=fetch,Peer
         void request(route(data),{method:'DELETE',key:data.hostKey}).catch(()=>{})
         return
       }
+      for(const track of mic.getAudioTracks())track.enabled=!micMuted
       room={code:data.code,hostKey:data.hostKey,camera,mic,since:0,candidates:[],peer:null}
       const created=room
       for(const track of mic.getAudioTracks())track.addEventListener?.('ended',()=>{
@@ -203,6 +205,10 @@ function createPracticeRoastCall({update,receive,recordUpdate,fetcher=fetch,Peer
     }
   }
   return {open,close,isOpen:()=>!!room||pending,
+    setMicMuted(value){
+      micMuted=Boolean(value)
+      for(const track of room?.mic.getAudioTracks()||[])track.enabled=!micMuted
+    },
     askToRecord:()=>!!recordMedia()&&!!room.consent?.ask(),
     recordInputs:()=>room?.consent?.state()==='approved'?recordMedia():null,
     recordStarted:()=>!!recordMedia()&&!!room.consent?.start(),

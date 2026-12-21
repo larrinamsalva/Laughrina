@@ -330,6 +330,17 @@
                 <button id="recordStart" class="primary-button">Start recording</button>
                 <button id="recordStop" class="secondary-button" disabled>Stop &amp; save</button>
               </div>
+              <div class="recorder-stepper" role="group" aria-labelledby="cameraZoomLabel">
+                <strong id="cameraZoomLabel">Zoom</strong>
+                <button id="cameraZoomOut" type="button" class="secondary-button" aria-label="Zoom camera out" disabled>−</button>
+                <output id="cameraZoomValue" aria-live="polite">1×</output>
+                <button id="cameraZoomIn" type="button" class="secondary-button" aria-label="Zoom camera in">+</button>
+              </div>
+              <button id="recordMicToggle" type="button" class="secondary-button" title="Mute your microphone without stopping the camera or music">Mic Off</button>
+              <div class="recorder-control-pair" role="group" aria-label="Music shortcuts">
+                <button id="musicQuickPlay" type="button" class="secondary-button">Play music</button>
+                <button id="musicQuickStop" type="button" class="secondary-button" disabled>Stop music</button>
+              </div>
               <div class="recorder-stepper" role="group" aria-labelledby="recordLimitLabel">
                 <strong id="recordLimitLabel">Auto-stop</strong>
                 <button id="recordLimitDown" type="button" class="secondary-button" aria-label="Decrease recording time">↓</button>
@@ -527,6 +538,24 @@
               </details>
               <p id="fxStatus" class="muted" role="status" aria-live="polite">Ready</p>
               <p class="muted">Effects play during practice. They are not directly mixed into saved microphone recordings.</p>
+            </div>
+          </details>
+          <details class="practice-options" id="musicPlayerPanel">
+            <summary><span class="practice-label">🎵 Music Player</span></summary>
+            <div class="soundboard-content">
+              <label for="practiceMusicFiles">Choose MP3 files</label>
+              <input type="file" id="practiceMusicFiles" accept=".mp3,audio/mpeg,audio/mp3" multiple />
+              <label for="practiceMusicChoice">Track</label>
+              <select id="practiceMusicChoice" disabled><option>No tracks selected</option></select>
+              <audio id="practiceMusicAudio" preload="metadata" controls aria-label="Music playback"></audio>
+              <label>Music volume <input id="practiceMusicVolume" type="range" min="0" max="100" value="50" /></label>
+              <div class="recorder-toolbar">
+                <button id="practiceMusicPlay" class="primary-button" type="button" disabled>Play track</button>
+                <button id="practiceMusicStop" class="secondary-button" type="button" disabled>Stop track</button>
+                <button id="practiceMusicDownload" class="secondary-button" type="button" disabled>Download MP3</button>
+              </div>
+              <p id="practiceMusicStatus" class="muted" role="status" aria-live="polite">Choose MP3 files from this device.</p>
+              <p class="muted">Tracks stay on this device. The list resets when you reload. Music plays for you and is not mixed into a recording or guest call. Use headphones if you don’t want your mic to pick up the music.</p>
             </div>
           </details>
           <details id="ratingOptions" class="practice-options">

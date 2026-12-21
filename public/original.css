@@ -535,3 +535,8 @@ body.light .roast-button {
 .soundboard-content { padding: 4px 14px 14px; display: grid; gap: 10px; }
 .soundboard-content > p { margin: 0; }
 .soundboard-content .panel-heading { justify-content: flex-end; }
+
+#musicPlayerPanel { margin: 12px 0; }
+#practiceMusicAudio { width:100%; min-width:0; }
+#recordMicToggle[data-muted="true"] { border-color:#ffb3cb; color:var(--text); }
+#recordStagePreview[data-camera-only="true"] { transform:scaleX(-1); }

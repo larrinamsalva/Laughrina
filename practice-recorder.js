@@ -70,18 +70,32 @@ const PRACTICE_ROAST_SEATS = [
 const PRACTICE_ROAST_SOLO = {x:318,y:106,width:324,height:377}
 const PRACTICE_STAGE_LABELS = {club:'Comedy Club Stage',roast:'Self Roast Battle',
   'guest-roast':'Public Roast Battle','solo-roast':'Public Roast Battle · Solo'}
-function practiceStageCameraRect(width, height, frame = PRACTICE_PORTRAIT, xOffset = 0) {
+function practiceZoom(value){
+  return Math.max(1,Math.min(2.5,Number.isFinite(value)?value:1))
+}
+function practiceSetMicrophone(stream,muted){
+  for(const track of stream?.getAudioTracks?.()||[])track.enabled=!muted
+}
+function practicePlainCameraRect(width,height,zoom=1){
+  if(!(width>0&&height>0))return null
+  const scale=Math.min(960/width,540/height),w=width*scale,h=height*scale
+  const z=practiceZoom(zoom),sw=width/z,sh=height/z
+  return [(width-sw)/2,(height-sh)/2,sw,sh,(960-w)/2,(540-h)/2,w,h]
+}
+function practiceStageCameraRect(width, height, frame = PRACTICE_PORTRAIT, xOffset = 0, zoom=1) {
   if (!(width > 0 && height > 0)) return null
   const scale = Math.max(frame.width / width, frame.height / height)
-  const w = frame.width / scale, h = frame.height / scale
+  const z=practiceZoom(zoom)
+  const w = frame.width / scale / z, h = frame.height / scale / z
   return [xOffset+(width-w)/2, (height-h)/2, w, h, frame.x, frame.y, frame.width, frame.height]
 }
-function practiceStageCameraRects(width,height,scene) {
+function practiceStageCameraRects(width,height,scene,zoom=1) {
   if (!(width > 0 && height > 0)) return []
-  if (scene === 'solo-roast') return [practiceStageCameraRect(width,height,PRACTICE_ROAST_SOLO)]
-  if (scene !== 'roast') return [practiceStageCameraRect(width,height)]
+  if (scene === 'plain') return [practicePlainCameraRect(width,height,zoom)]
+  if (scene === 'solo-roast') return [practiceStageCameraRect(width,height,PRACTICE_ROAST_SOLO,0,zoom)]
+  if (scene !== 'roast') return [practiceStageCameraRect(width,height,PRACTICE_PORTRAIT,0,zoom)]
   // One camera: each box sees only its own half, in the same left-to-right order.
-  return PRACTICE_ROAST_SEATS.map((frame,i)=>practiceStageCameraRect(width/2,height,frame,width*i/2))
+  return PRACTICE_ROAST_SEATS.map((frame,i)=>practiceStageCameraRect(width/2,height,frame,width*i/2,zoom))
 }
 function drawPracticeClub(ctx) {
   const rect = (x,y,w,h,color) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
@@ -213,6 +227,7 @@ function drawPracticeGuestMic(ctx) {
   ctx.restore()
 }
 function drawPracticeClubScene(ctx, image, scene = 'club') {
+  if(scene==='plain'){ctx.fillStyle='#17131d';ctx.fillRect(0,0,960,540);return}
   if (!image?.complete || !image.naturalWidth) drawPracticeClub(ctx)
   else ctx.drawImage(image,0,0,960,540)
   drawPracticeAudience(ctx)
@@ -277,6 +292,10 @@ function initPracticeRecorder() {
   const playback = $('#recordPlayback'), playbackValue = $('#recordPlaybackValue')
   const scene = $('#recordScene'), stageCanvas = $('#recordStagePreview'), sceneHint = $('#recordSceneHint')
   const stageArt = $('#recordStageArtwork')
+  const zoomIn=$('#cameraZoomIn'),zoomOut=$('#cameraZoomOut'),zoomValue=$('#cameraZoomValue')
+  const micToggle=$('#recordMicToggle')
+  let cameraZoom=1,hostMicMuted=false
+
   const guestPanel=$('#roastGuestPanel'), guestStatus=$('#roastCallStatus'), guestCreate=$('#roastCreate')
   const guestEnd=$('#roastEnd'), guestShare=$('#roastShare'), guestLink=$('#roastLink')
   const guestHear=$('#roastHearGuest'), guestCopy=$('#roastCopy'), guestVideo=$('#roastGuestVideo')
@@ -377,6 +396,38 @@ function initPracticeRecorder() {
   }
   const records = new Map(), urls = new Set()
   let session = null, previewStream = null, previewGeneration = 0, previewPending = false
+  function syncCameraZoom(){
+    if(zoomValue)zoomValue.textContent=cameraZoom+'×'
+    const unsupported=!stageSupported||session?.plainFallback
+    if(zoomIn)zoomIn.disabled=Boolean(unsupported||cameraZoom>=2.5)
+    if(zoomOut)zoomOut.disabled=Boolean(unsupported||cameraZoom<=1)
+  }
+  function changeCameraZoom(step){
+    if(!stageSupported||session?.plainFallback)return
+    cameraZoom=practiceZoom(cameraZoom+step)
+    if(!session&&previewStream&&activeStage()==='plain')showCamera(previewStream)
+    syncCameraZoom()
+  }
+  if(zoomIn)zoomIn.onclick=()=>changeCameraZoom(.25)
+  if(zoomOut)zoomOut.onclick=()=>changeCameraZoom(-.25)
+  function syncMic(){
+    if(!micToggle)return
+    micToggle.textContent=hostMicMuted?'Mic On':'Mic Off'
+    micToggle.setAttribute?.('data-muted',String(hostMicMuted))
+    micToggle.setAttribute?.('aria-label',hostMicMuted?'Mic On: unmute your microphone':'Mic Off: mute your microphone')
+    if(session?.recorder&&session.microphone){
+      const base=cameraStatus.textContent.replace(/ · your mic muted$/,'')
+      cameraStatus.textContent=base+(hostMicMuted?' · your mic muted':'')
+    }
+  }
+  if(micToggle)micToggle.onclick=()=>{
+    hostMicMuted=!hostMicMuted
+    practiceSetMicrophone(session?.capture,hostMicMuted)
+    guestCall?.setMicMuted?.(hostMicMuted)
+    syncMic()
+  }
+  syncMic()
+
   function timerControls() {
     if (limitValue) limitValue.textContent = limitMinutes ? limitMinutes + ' min' : 'Off'
     if (limitDown) limitDown.disabled = Boolean(session) || limitMinutes === 0
@@ -408,15 +459,19 @@ function initPracticeRecorder() {
     if (stageFrame != null) window.cancelAnimationFrame(stageFrame)
     stageFrame = null
     const layout=activeStage()
-    const selectedStage=stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,layout) ? layout : null
+    const selectedStage=stageSupported && (Object.hasOwn(PRACTICE_STAGE_LABELS,layout)
+      || (layout==='plain'&&(cameraZoom>1||session?.video))) ? layout : null
     const stageOn = Boolean(stream && !plain && selectedStage)
     if (preview.srcObject !== stream) preview.srcObject = stream
     preview.hidden = !stream || stageOn
-    if (stageCanvas) stageCanvas.hidden = !stageOn
+    if (stageCanvas) {
+      stageCanvas.hidden=!stageOn
+      stageCanvas.setAttribute?.('data-camera-only',String(selectedStage==='plain'))
+    }
     placeholder.hidden = Boolean(stream)
     if (stream) preview.play?.()?.catch?.(() => {})
     if (!stageOn) return
-    stageCanvas.setAttribute?.('aria-label',selectedStage==='roast'
+    stageCanvas.setAttribute?.('aria-label',selectedStage==='plain'?'Live webcam preview with zoom':selectedStage==='roast'
       ? 'Live Roast Battle stage: left and right sides of the same webcam in separate video boxes'
       : selectedStage==='guest-roast' ? 'Live Public Roast Battle with host and invited guest video boxes'
         : selectedStage==='solo-roast' ? 'Solo Roast Battle stage with one webcam box and an audience'
@@ -436,7 +491,7 @@ function initPracticeRecorder() {
         if(selectedStage==='guest-roast'){
           for(const [i,video] of [preview,guestVideo].entries()){
             if(video?.readyState>=2 && video.srcObject){
-              const size=practiceStageCameraRect(video.videoWidth,video.videoHeight,PRACTICE_ROAST_SEATS[i])
+              const size=practiceStageCameraRect(video.videoWidth,video.videoHeight,PRACTICE_ROAST_SEATS[i],0,i===0?cameraZoom:1)
               if(size)stageContext.drawImage(video,...size)
             } else if (i===1) {
               stageContext.fillStyle='#e1ecff';stageContext.textAlign='center';stageContext.textBaseline='middle'
@@ -444,7 +499,7 @@ function initPracticeRecorder() {
             }
           }
         } else if (preview.readyState >= 2) {
-          for (const size of practiceStageCameraRects(preview.videoWidth,preview.videoHeight,selectedStage)) {
+          for (const size of practiceStageCameraRects(preview.videoWidth,preview.videoHeight,selectedStage,cameraZoom)) {
             stageContext.drawImage(preview,...size)
           }
         }
@@ -464,6 +519,7 @@ function initPracticeRecorder() {
     cameraControls()
   }
   function cameraControls() {
+    syncCameraZoom()
     if (scene) scene.disabled = !stageSupported || Boolean(session)
     if (!session) {
       start.disabled=(guestStage()&&(!guestRecordingState.ready||guestRecordingState.state!=='approved'||!AudioEngine))
@@ -792,6 +848,7 @@ function initPracticeRecorder() {
         : await navigator.mediaDevices.getUserMedia({ audio, video:video && !reusedCamera ? cameraConstraints : false })
       if (session !== s || s.stopping) { tracksOff(capture); return }
       s.capture = capture
+      practiceSetMicrophone(capture,hostMicMuted)
       const stream = reusedCamera
         ? (capture ? new MediaStream([...reusedCamera.getVideoTracks(),...capture.getAudioTracks()]) : reusedCamera)
         : capture
@@ -829,19 +886,21 @@ function initPracticeRecorder() {
         } catch { /* Keep recording at the system level if mixing is unavailable. */ }
       }
       const layout=activeStage()
-      if (video && stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,layout)) {
+      if (video && stageSupported && (layout==='plain'||Object.hasOwn(PRACTICE_STAGE_LABELS,layout))) {
         try {
           s.stageStream = stageCanvas.captureStream(24)
           const canvasTrack = s.stageStream.getVideoTracks()[0]
           if (!canvasTrack) throw Error('No stage video track')
           input = new MediaStream([canvasTrack,...input.getAudioTracks()])
-          s.stageOn = PRACTICE_STAGE_LABELS[layout]
+          s.stageOn = PRACTICE_STAGE_LABELS[layout]||''
         } catch {
           tracksOff(s.stageStream)
           s.stageStream = null
           if(guestRecording)throw Error('Guest stage video unavailable.')
           showCamera(reusedCamera || stream, true)
-          s.stageFallback = true
+          s.plainFallback = true
+          s.stageFallback = layout!=='plain'||cameraZoom>1
+          syncCameraZoom()
         }
       }
       try { s.recorder = new MediaRecorder(input, options) } catch (error) {
@@ -864,7 +923,7 @@ function initPracticeRecorder() {
       const inputs = guestRecording ? 'both cameras and microphones on' : video ? (microphone ? 'webcam and microphone on' : 'webcam on · microphone off') : 'microphone on'
       status.textContent = '● Recording — ' + inputs + (microphone && !s.gainNode ? ' · system mic volume' : '')
         + (s.stageOn ? ' · '+s.stageOn : s.stageFallback ? ' · Stage unavailable, recording camera only' : '')
-      cameraStatus.textContent = inputs
+      cameraStatus.textContent = inputs+(hostMicMuted && microphone?' · your mic muted':'')
       const tick = () => {
         const ms = Date.now()-s.started
         elapsed.textContent = recordingTime(ms)
