@@ -337,15 +337,17 @@
                 <button id="cameraZoomIn" type="button" class="secondary-button" aria-label="Zoom camera in">+</button>
               </div>
               <button id="recordMicToggle" type="button" class="secondary-button" title="Mute your microphone without stopping the camera or music">Mic Off</button>
-              <div class="recorder-control-pair" role="group" aria-label="Music shortcuts">
-                <button id="musicQuickPlay" type="button" class="secondary-button">Play music</button>
-                <button id="musicQuickStop" type="button" class="secondary-button" disabled>Stop music</button>
-              </div>
-              <div class="recorder-stepper" role="group" aria-labelledby="musicVolumeLabel">
-                <strong id="musicVolumeLabel">Music Volume</strong>
-                <button id="musicQuickQuieter" type="button" class="secondary-button" aria-label="Decrease music volume">−</button>
-                <output id="musicQuickVolume" aria-live="polite">50%</output>
-                <button id="musicQuickLouder" type="button" class="secondary-button" aria-label="Increase music volume">+</button>
+              <div class="recorder-music-stack" role="group" aria-label="Music controls">
+                <div class="recorder-control-pair" role="group" aria-label="Music shortcuts">
+                  <button id="musicQuickPlay" type="button" class="secondary-button">Play music</button>
+                  <button id="musicQuickStop" type="button" class="secondary-button" disabled>Stop music</button>
+                </div>
+                <div class="recorder-stepper" role="group" aria-labelledby="musicVolumeLabel">
+                  <strong id="musicVolumeLabel">Music Volume</strong>
+                  <button id="musicQuickQuieter" type="button" class="secondary-button" aria-label="Decrease music volume">−</button>
+                  <output id="musicQuickVolume" aria-live="polite">50%</output>
+                  <button id="musicQuickLouder" type="button" class="secondary-button" aria-label="Increase music volume">+</button>
+                </div>
               </div>
               <div class="recorder-stepper" role="group" aria-labelledby="recordLimitLabel">
                 <strong id="recordLimitLabel">Auto-stop</strong>

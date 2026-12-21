@@ -540,3 +540,13 @@ body.light .roast-button {
 #practiceMusicAudio { width:100%; min-width:0; }
 #recordMicToggle[data-muted="true"] { border-color:#ffb3cb; color:var(--text); }
 #recordStagePreview[data-camera-only="true"] { transform:scaleX(-1); }
+
+/* Keep playback and level together even when the toolbar wraps. */
+#practice .recorder-music-stack {
+  display:inline-grid; gap:2px; min-width:0; max-width:100%;
+  border:1px solid var(--border); border-radius:9px; padding:2px 3px;
+}
+#practice .recorder-music-stack > :is(.recorder-control-pair,.recorder-stepper) {
+  justify-content:center; padding:2px; border:0;
+}
+#practice .recorder-music-stack > .recorder-stepper { border-top:1px solid var(--border); border-radius:0; }
