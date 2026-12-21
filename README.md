@@ -18,6 +18,10 @@ Laughrina is a playful, local-first comedy companion inspired by warm storytelli
 
 Try the mood buttons and save a favorite. Capture a setup and punchline in Joke Garden, use Would You Laugh? for local writing feedback, order jokes in Set Builder and rehearse from saved sets on Practice Stage. The Studio maintains its own theme, favorites, writing, sets, roast heat and latest practice rating.
 
+## Comedy Without Barriers
+
+Open **Original Laughrina → Practice Stage → Comedy Without Barriers**. Write or import a joke or rehearsal set, present manually, or play the entire routine with synchronized captions. Select a browser-reported on-device voice and adjust speed, pitch, volume and pause between lines. Silent playback works without speech or a microphone. Pause resumes the current caption from its beginning. Save up to 100 named scripts with their voice and caption preferences in My performances; reopen and replay them or download a plain-text script. Studio JSON backups include saved routines, while old backups without routines leave the existing library unchanged. Native voice availability varies by device. Speech playback is not a captured audio file; microphone recordings and custom sound effects remain separate.
+
 ## Domistika Art Work Lab
 
 The eighth world opens MichaelWave369’s independent [Domistika art studio](https://michaelwave369.github.io/Domistika/) in a separate tab and links to GiggleVerse drawing and coloring. No other repository is modified, and Domistika artwork is not part of GiggleVerse backups.

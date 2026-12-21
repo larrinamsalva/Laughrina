@@ -265,8 +265,8 @@
           </div>
           <section class="panel accessible-stage" aria-labelledby="accessStageTitle" id="accessibleStage">
             <details id="accessibleStageOptions">
-              <summary id="accessStageTitle">💬 Accessible Comedy Stage</summary>
-              <p class="muted">Perform without a microphone. Write one caption per line and reveal each line at your own pace.</p>
+              <summary id="accessStageTitle">💬 Comedy Without Barriers</summary>
+              <p class="muted">Practice comedy without a microphone. Write one caption per line, perform it silently or let an on-device voice speak your entire routine.</p>
               <label for="captionScript">Performance script</label>
               <textarea id="captionScript" rows="4" maxlength="12000" placeholder="Type your setup on one line, then your punchline on the next."></textarea>
               <div class="button-row">
@@ -297,14 +297,44 @@
                 <button data-reaction="🥁 Drum roll">🥁 Drum roll</button><button data-reaction="💨 Fart">💨 Fart</button>
                 <button data-reaction="❤️ Love">❤️ Love</button><button data-reaction="">Clear reaction</button>
               </div>
-              <h3>Optional type-to-speak</h3>
+              <h3>Voice director</h3>
+              <label for="captionMode">Playback mode</label>
+              <select id="captionMode"><option value="spoken">Voice + captions</option><option value="silent">Silent captions only</option></select>
               <label for="captionVoice">On-device voice</label>
               <select id="captionVoice" disabled><option>No local voice available</option></select>
+              <div class="voice-sliders">
+                <label for="captionRate">Speed <output id="captionRateValue" for="captionRate">0.94×</output><input id="captionRate" type="range" min="0.5" max="1.5" step="0.02" value="0.94" /></label>
+                <label for="captionPitch">Pitch <output id="captionPitchValue" for="captionPitch">1.00</output><input id="captionPitch" type="range" min="0.5" max="1.5" step="0.05" value="1" /></label>
+                <label for="captionVolume">Voice volume <output id="captionVolumeValue" for="captionVolume">100%</output><input id="captionVolume" type="range" min="0" max="100" step="5" value="100" /></label>
+                <label for="captionGap">Pause between lines <output id="captionGapValue" for="captionGap">1.5 s</output><input id="captionGap" type="range" min="0" max="5" step="0.5" value="1.5" /></label>
+              </div>
+              <div class="caption-transport" role="group" aria-label="Routine playback">
+                <button id="captionPlayRoutine" class="primary-button">▶ Play routine</button>
+                <button id="captionPauseRoutine" class="secondary-button" disabled>Pause</button>
+                <button id="captionStopVoice" class="secondary-button" disabled>Stop playback</button>
+                <button id="captionReplayRoutine" class="secondary-button" disabled>Replay from start</button>
+              </div>
               <div class="button-row">
                 <button id="captionSpeak" class="secondary-button" disabled>Speak current caption</button>
-                <button id="captionStopVoice" class="secondary-button" disabled>Stop voice</button>
               </div>
               <p id="captionVoiceStatus" class="muted" role="status">Caption-only mode is ready.</p>
+              <p class="muted">Playback uses your device’s installed voices. Pause resumes from the current line. Voice playback is separate from microphone recording.</p>
+              <div class="routine-library">
+                <h3>My performances</h3>
+                <label for="captionRoutineName">Routine name</label>
+                <input id="captionRoutineName" maxlength="80" placeholder="My comedy routine" />
+                <div class="button-row">
+                  <button id="captionSaveRoutine" class="primary-button">Save routine</button>
+                  <button id="captionDownloadRoutine" class="secondary-button">Download script</button>
+                </div>
+                <label for="captionSavedRoutine">Saved routines</label>
+                <select id="captionSavedRoutine"><option value="">No saved routines yet</option></select>
+                <div class="button-row">
+                  <button id="captionOpenRoutine" class="secondary-button" disabled>Open routine</button>
+                  <button id="captionDeleteRoutine" class="secondary-button" disabled>Delete routine</button>
+                </div>
+                <p id="captionRoutineStatus" class="muted" role="status">Saved on this device with voice settings. Studio JSON backups include routines, not speech audio.</p>
+              </div>
             </details>
           </section>
           <section class="practice-recorder comedy-soundboard" aria-labelledby="fxTitle">

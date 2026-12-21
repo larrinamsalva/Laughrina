@@ -156,6 +156,7 @@ function studioData() {
     theme: document.body.classList.contains('light') ? 'light' : 'dark',
     rating: $('#lastRating').textContent,
     performer,
+    captionRoutines: load('laughrina-caption-routines', []),
     heat: Number($('#roastSlider').value),
   }
 }
@@ -184,6 +185,7 @@ function validateStudio(raw) {
     !list(raw.sets, (s) => s && str(s.name) && num(s.target) && list(s.items, joke)) ||
     !str(raw.rating) ||
     (raw.performer !== undefined && !validPerformer(raw.performer)) ||
+    (raw.captionRoutines !== undefined && !validCaptionRoutines(raw.captionRoutines)) ||
     !['light', 'dark'].includes(raw.theme) ||
     ![1, 2, 3].includes(raw.heat)
   )
@@ -193,10 +195,11 @@ function validateStudio(raw) {
 function restoreStudio(data) {
   const keys = ['ideas', 'favorites', 'sets', 'theme', 'heat', 'rating']
   if (data.performer !== undefined) keys.push('performer')
+  if (data.captionRoutines !== undefined) keys.push('captionRoutines')
   const before = []
   try {
     for (const k of keys) {
-      const name = 'laughrina-' + k
+      const name = k === 'captionRoutines' ? 'laughrina-caption-routines' : 'laughrina-' + k
       before.push([name, localStorage.getItem(name)])
       localStorage.setItem(name, k === 'theme' ? data[k] : JSON.stringify(data[k]))
     }
@@ -220,7 +223,7 @@ async function importStudio(e) {
     $('#transfer').close()
     confirmAction(
       'Restore this Studio backup?',
-      `Replace this browser’s Studio data with ${data.ideas.length} ideas, ${data.sets.length} sets and ${data.favorites.length} saved laughs? Export first to keep your current copy.`,
+      `Replace this browser’s Studio data with ${data.ideas.length} ideas, ${data.sets.length} sets and ${data.favorites.length} saved laughs${data.captionRoutines === undefined ? '' : ' and ' + data.captionRoutines.length + ' routines'}? Export first to keep your current copy.`,
       () => restoreStudio(data),
       'Restore',
     )
