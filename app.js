@@ -67,6 +67,7 @@ const roasts = {
   2: ["You're not avoiding the task. You're giving it time to think about what it did."],
   3: ['That plan had confidence, glitter, and absolutely no adult supervision.'],
 }
+let lastRoast = null
 let currentMode = 'Porch Talk',
   currentJoke = { text: modes[currentMode].jokes[0][0], tag: modes[currentMode].jokes[0][1], mode: currentMode }
 let favorites = load('laughrina-favorites', []),
@@ -102,6 +103,9 @@ function renderControls() {
 function updateFavorite() {
   const yes = favorites.some((x) => x.text === currentJoke.text)
   $('#favoriteButton').textContent = yes ? '♥ Saved' : '♡ Save'
+  $('#roastSave').disabled = !lastRoast
+  const roastSaved = lastRoast && favorites.some((x) => x.text === lastRoast.text)
+  $('#roastSave').textContent = roastSaved ? '♥ Roast saved' : '♡ Save roast'
 }
 function renderFavorites() {
   $('#favoriteCount').textContent = `${favorites.length} saved`
@@ -344,14 +348,18 @@ function initTimer() {
   selectTimer(60)
 }
 $('#nextButton').onclick = () => (currentJoke.mode === 'Gentle Fire' ? $('#roastButton').click() : showJoke())
-$('#favoriteButton').onclick = () => {
-  favorites = favorites.some((x) => x.text === currentJoke.text)
-    ? favorites.filter((x) => x.text !== currentJoke.text)
-    : [currentJoke, ...favorites]
-  store('laughrina-favorites', favorites)
+function toggleJokeFavorite(joke) {
+  if (!joke) return
+  const next = favorites.some((x) => x.text === joke.text)
+    ? favorites.filter((x) => x.text !== joke.text)
+    : [joke, ...favorites]
+  if (!store('laughrina-favorites', next)) return
+  favorites = next
   renderFavorites()
   updateFavorite()
 }
+$('#favoriteButton').onclick = () => toggleJokeFavorite(currentJoke)
+$('#roastSave').onclick = () => toggleJokeFavorite(lastRoast)
 $('#clearFavorites').onclick = () => {
   if (!favorites.length) return notifyStudio('There are no saved laughs to clear.')
   confirmAction(
@@ -366,16 +374,22 @@ $('#clearFavorites').onclick = () => {
     'Clear all',
   )
 }
-$('#roastButton').onclick = () => {
-  currentJoke = {
-    text: rand(roasts[$('#roastSlider').value].filter((t) => currentJoke.text !== t)),
-    tag: 'gentle fire',
-    mode: 'Gentle Fire',
-  }
-  $('#jokeText').textContent = currentJoke.text
+function pickRoast(pool, previous) {
+  const choices = pool.filter(text => text !== previous)
+  return rand(choices.length ? choices : pool)
+}
+function showRoast(text, heat) {
+  lastRoast = currentJoke = { text, tag: 'gentle fire', mode: 'Gentle Fire' }
+  $('#roastHeatLabel').textContent = ['Warm tease', 'Crispy', 'Truth glitter'][Number(heat) - 1]
+  $('#roastText').textContent = text
+  $('#jokeText').textContent = text
   $('#jokeTag').textContent = '— gentle fire'
   $('#modeLabel').textContent = 'GENTLE FIRE'
   updateFavorite()
+}
+$('#roastButton').onclick = () => {
+  const heat = $('#roastSlider').value
+  showRoast(pickRoast(roasts[heat], lastRoast?.text), heat)
 }
 $('#saveIdea').onclick = saveJoke
 $('#clearIdeaForm').onclick = clearIdeaForm

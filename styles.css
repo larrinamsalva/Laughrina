@@ -13,3 +13,10 @@
 
 /* Routine playback controls stay readable and independent of microphone controls. */
 .voice-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;padding:12px 0}.voice-sliders label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}.voice-sliders input{grid-column:1/-1;margin:6px 0 2px;padding:0;min-height:34px}.voice-sliders output{color:var(--text);font-variant-numeric:tabular-nums}.caption-transport{display:flex;flex-wrap:wrap;gap:10px}.caption-transport button{flex:1 1 135px}.routine-library{display:grid;gap:10px;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--surface2)}.routine-library .button-row{margin-top:0}.routine-library p{margin:0;overflow-wrap:anywhere}.routine-library label{margin-top:4px}body.light .caption-display{color:#fff}@media(max-width:520px){.voice-sliders{grid-template-columns:1fr}.routine-library{padding:12px}.caption-transport button{flex:1 1 120px}}
+
+/* The roast dial has its own readable output, without a scroll back to the stage. */
+.roast-result{margin-top:14px;padding:16px;border:1px solid var(--border);border-left:4px solid #f28c4b;border-radius:16px;background:var(--surface2);overflow-wrap:anywhere}
+.roast-heat-label{margin:0;color:var(--muted);font-size:.875rem;font-weight:800}
+.roast-result blockquote{font-size:clamp(1.125rem,2.6vw,1.4rem);line-height:1.4;margin:10px 0 14px;min-height:4.2em;text-align:left}
+.roast-result button{width:100%}
+.roast-result button:disabled{cursor:default;opacity:.65}

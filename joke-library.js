@@ -60,7 +60,11 @@ function initJokeLibrary() {
       btn.textContent = 'Show on stage'
       btn.addEventListener('click', () => {
         if (modes[joke.mode]) currentMode = joke.mode
-        if (joke.heat) document.getElementById('roastSlider').value = joke.heat
+        if (joke.heat) {
+          document.getElementById('roastSlider').value = joke.heat
+          store('laughrina-heat', Number(joke.heat))
+          showRoast(joke.text, joke.heat)
+        }
         currentJoke = { mode: joke.mode, text: joke.text, tag: joke.tag }
         document.getElementById('jokeText').textContent = joke.text
         document.getElementById('jokeTag').textContent = '— ' + joke.tag

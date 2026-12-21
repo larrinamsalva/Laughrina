@@ -120,3 +120,47 @@ roasts[3].push(
   "You are not late to the lesson. You are entering dramatically during the final exam.",
   "Your logic took a smoke break and never clocked back in."
 );
+
+// Original punchy stand-up burns. Three levels; the target is always behavior.
+roasts[1].push(
+  "You said you'd be spontaneous. Then you scheduled it for Thursday.",
+  "You bought a planner to get organized. It's in the drawer with the other planners.",
+  "You call it multitasking. I call it ruining two breakfasts at once.",
+  "You said 'quick question' and brought a trilogy.",
+  "Your cooking has a smoke alarm for a sous-chef.",
+  "You pack for a weekend like you're being exiled.",
+  "You spent twenty minutes picking a password and made it Password21.",
+  "You don't need a smart fridge. You need a fridge that locks after the third visit.",
+  "You joined a group chat for the silence. Incredible research.",
+  "You said you were five minutes away. From what, a decision?",
+  "You bought a label maker. Now even your junk drawer has a job title.",
+  "You ordered a salad, then asked for enough ranch to float a boat."
+);
+roasts[2].push(
+  "You give advice like a GPS that hasn't been updated since the invention of roads.",
+  "You have a comeback for everything except the shopping cart you left in the parking lot.",
+  "You called it a business meeting. It was four people watching you reset your password.",
+  "You talk a big game about efficiency for somebody who reheats the same coffee six times.",
+  "You said you know a shortcut. Even the GPS started praying.",
+  "You make a mountain out of a molehill, then charge admission.",
+  "You don't hold grudges. You keep a spreadsheet with conditional formatting.",
+  "You said 'let's circle back.' Buddy, this meeting is a roundabout.",
+  "You ordered a toolbox and immediately became the reason they print instructions.",
+  "You describe yourself as brutally honest. So far we've mostly seen the brutal part.",
+  "You said no drama, then brought a folding chair and a microphone.",
+  "You treat the mute button like it's a personal attack on your TED Talk."
+);
+roasts[3].push(
+  "You walked into that argument with a full tank of confidence and the wrong address.",
+  "You offered to fix the Wi-Fi. Now the toaster needs a password.",
+  "Your apology had an opening statement, three witnesses, and no apology.",
+  "You told us to think outside the box. You couldn't get the damn box open.",
+  "You call yourself the voice of reason. Reason just requested a different spokesperson.",
+  "You had one job. Now there's a meeting about why we need two.",
+  "Your excuse came with a director's cut and deleted scenes. Still nobody bought a ticket.",
+  "You showed up to a conversation with receipts. Unfortunately, they were all for the wrong store.",
+  "You said you'd take accountability. Apparently it's on back order.",
+  "You brought a PowerPoint to a disagreement about pizza toppings. Even the projector wanted to leave.",
+  "You spent so long explaining how right you were that the facts filed a noise complaint.",
+  "You called it constructive criticism. Where's the construction? All I see is a demolition permit."
+);

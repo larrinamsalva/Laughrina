@@ -21,11 +21,13 @@ test('new jokes join the rotation without changing the original Laughrina librar
     'What do you call it when a dog watches a cat trying to poop in the litter box?', 'Prairie dogging!',
   ]])
   assert.equal(
-    createHash('sha256').update(JSON.stringify({ modes, moods, roasts })).digest('hex'),
+    createHash('sha256').update(JSON.stringify({ modes, moods, roasts: Object.fromEntries(Object.entries(roasts).map(([level, texts]) => [level, texts.slice(0, 7)])) })).digest('hex'),
     'be20e17f5c927f466fefe8d79eb45db08600321c52043cf08603b9502d0cd5ff',
   )
   assert.equal(Object.values(modes).flatMap((m) => m.jokes).length, 85)
-  assert.equal(Object.values(roasts).flat().length, 21)
+  assert.equal(Object.values(roasts).flat().length, 57)
+  assert.deepEqual(Object.values(roasts).map(pool => pool.length), [19, 19, 19])
+  assert.equal(new Set(Object.values(roasts).flat()).size, 57)
   assert.equal(moods.length, 5)
 })
 test('old family settings default to silent guidance without changing rewards', () => {

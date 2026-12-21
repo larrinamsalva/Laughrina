@@ -124,7 +124,14 @@ run.onclick = async () => {
       set('#roastSlider', n)
       click('#roastButton')
       expect('#modeLabel', 'GENTLE FIRE')
-      click('#favoriteButton')
+      expect('#roastText', q('#jokeText').textContent)
+      const previousRoast = q('#roastText').textContent
+      click('#roastButton')
+      test(q('#roastText').textContent !== previousRoast, 'new roast does not repeat')
+      expect('#roastText', q('#jokeText').textContent)
+      click('#roastSave')
+      expect('#roastSave', '♥ Roast saved')
+      expect('#favoriteButton', '♥ Saved')
     }
     test(get('favorites')?.length === 9, '9 keepers')
     click('#themeButton')
