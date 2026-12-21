@@ -273,13 +273,24 @@ function initPracticeRecorder() {
   const guestEnd=$('#roastEnd'), guestShare=$('#roastShare'), guestLink=$('#roastLink')
   const guestHear=$('#roastHearGuest'), guestCopy=$('#roastCopy'), guestVideo=$('#roastGuestVideo')
   const guestStage=()=>scene?.value==='guest-roast'
-  let guestState={pending:false,active:false}
+  const guestAsk=$('#roastAskRecording'),guestPermission=$('#roastRecordPermission')
+  let guestState={pending:false,active:false},guestRecordingState={ready:false,state:'idle'}
   const guestCall=guestPanel && typeof createPracticeRoastCall==='function' ? createPracticeRoastCall({
     update(state){
       guestState=state
       guestStatus.textContent=state.message
       guestShare.hidden=!state.link
       guestLink.value=state.link
+      cameraControls()
+    },
+    recordUpdate(state){
+      guestRecordingState=state
+      const labels={idle:'Recording off. Ask your guest before starting.',pending:'Waiting for your guest’s answer.',
+        approved:'Guest agreed to one take. Start recording when you’re ready.',recording:'● Your guest has been notified that recording is on.'}
+      if(guestPermission)guestPermission.textContent=state.message||labels[state.state]
+      if(session?.guestRecording && !['recording','approved'].includes(state.state)){
+        stopRecording(state.message||'Guest recording permission ended')
+      }
       cameraControls()
     },
     receive(stream){
@@ -290,6 +301,9 @@ function initPracticeRecorder() {
     },
   }) : null
   if(guestCall){
+    if(guestAsk)guestAsk.onclick=()=>{
+      if(!guestCall.askToRecord()&&guestPermission)guestPermission.textContent='Wait for both cameras and microphones to connect.'
+    }
     guestCreate.onclick=()=>guestCall.open(previewStream,()=>navigator.mediaDevices.getUserMedia({
       video:false,audio:{echoCancellation:true,noiseSuppression:true,
         ...(micChoice?.value?{deviceId:{exact:micChoice.value}}:{})},
@@ -418,7 +432,7 @@ function initPracticeRecorder() {
   }
   if (scene) scene.onchange = () => {
     if(!guestStage()&&guestCall?.isOpen())void guestCall.close()
-    if (stageSupported && sceneHint) sceneHint.textContent=guestStage()? 'Public Roast Battle is a live guest call. To record a local take, choose Self Roast Battle or Comedy Club Stage.' : scene.value==='roast'
+    if (stageSupported && sceneHint) sceneHint.textContent=guestStage()? 'Ask your guest before each take. When they agree, Start recording saves both cameras and voices to your device.' : scene.value==='roast'
       ? 'Share one webcam and microphone. Stand side by side, one person on each half of the camera view.'
       : scene.value==='club' ? 'The stage’s tall video box keeps the middle of your camera picture. Step back to fit more of yourself in view.'
         : 'Camera only uses the whole webcam view without a stage.'
@@ -427,11 +441,18 @@ function initPracticeRecorder() {
   }
   function cameraControls() {
     if (scene) scene.disabled = !stageSupported || Boolean(session)
-    if (!session) start.disabled=guestStage()||!devicesAvailable()||typeof MediaRecorder==='undefined'
+    if (!session) {
+      start.disabled=(guestStage()&&(!guestRecordingState.ready||guestRecordingState.state!=='approved'||!AudioEngine))
+        ||!devicesAvailable()||typeof MediaRecorder==='undefined'
+      mode.disabled=guestStage()
+      if(guestStage())mode.value='video'
+    }
     if(guestCall) {
       guestPanel.hidden=!guestStage()
       guestCreate.disabled=!guestStage()||!previewStream||guestState.pending||guestState.active
       guestEnd.disabled=!guestState.active&&!guestState.pending
+      if(guestAsk)guestAsk.disabled=!guestStage()||!guestRecordingState.ready||guestRecordingState.state!=='idle'
+        ||Boolean(session)||!AudioEngine||typeof MediaRecorder==='undefined'
       if(micChoice&&!session)micChoice.disabled=guestState.pending||guestState.active
     }
     cameraStart.disabled = !devicesAvailable() || Boolean(session || previewStream || previewPending)
@@ -626,6 +647,14 @@ function initPracticeRecorder() {
   }
   function release(s, restorePreview = false) {
     clearInterval(s.timer)
+    if(s.guestRecording){
+      guestCall?.recordStopped()
+      tracksOff(s.stageStream);tracksOff(s.processedAudio)
+      try{s.context?.close()?.catch?.(()=>{})}catch{ /* Already closed. */ }
+      s.context=null
+      cameraStatus.textContent=guestCall?.isOpen()?'Guest room open · not recording':'Guest room ended'
+      return
+    }
     const previous = s.reusedCamera
     const keep = restorePreview && previous?.getVideoTracks?.().some(track => track.readyState !== 'ended')
     const retained = new Set(keep ? previous.getTracks() : [])
@@ -652,7 +681,10 @@ function initPracticeRecorder() {
     stop.disabled = true
     status.textContent = 'Stopping recording…'
     if (s.recorder && s.recorder.state !== 'inactive') {
-      try { s.recorder.stop() } catch {
+      try {
+        s.recorder.stop()
+        if(s.guestRecording)guestCall?.recordStopped()
+      } catch {
         release(s); session = null; resetControls('Unable to finish the recording.')
       }
     } else if (!s.recorder) {
@@ -681,12 +713,18 @@ function initPracticeRecorder() {
       : 'Download did not start. Use Download again before closing.'))
   }
   start.onclick = async () => {
-    if (session || guestStage() || !devicesAvailable() || typeof MediaRecorder === 'undefined') return
+    if (session || !devicesAvailable() || typeof MediaRecorder === 'undefined') return
+    const guestRecording=guestStage()
+    const pair=guestRecording ? guestCall?.recordInputs() : null
+    if(guestRecording&&(!pair||!AudioEngine||!previewStream||guestVideo?.readyState<2)){
+      status.textContent='Wait until you can see your guest and they have approved this take.'
+      return
+    }
     if (activeExport) {status.textContent = 'Finish or cancel the MP4 export before recording.';return}
     if (latestTake && !latestTake.downloadRequested) {status.textContent = 'Download your last take before recording another.';return}
     for (const audio of players()) audio.pause()
-    const video = mode.value === 'video' || mode.value === 'silent'
-    const microphone = mode.value !== 'silent'
+    const video = guestRecording || mode.value === 'video' || mode.value === 'silent'
+    const microphone = guestRecording || mode.value !== 'silent'
     if ((video && blocked('camera')) || (microphone && blocked('microphone'))) {
       showStandalone()
       status.textContent = embedded ? 'This preview blocks a recording input. Open Studio in its own tab.' : 'This page blocks a recording input. Check camera and microphone permissions.'
@@ -695,9 +733,8 @@ function initPracticeRecorder() {
     // If preview already owns the webcam, request just the mic without reopening the camera.
     const reusedCamera = video && globalThis.MediaStream
       && previewStream?.getVideoTracks?.().some(track => track.readyState !== 'ended') ? previewStream : null
-    if (reusedCamera) previewStream = null
-    else stopPreview()
-    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false, video, microphone,reusedCamera,
+    if (!guestRecording) { if(reusedCamera)previewStream=null;else stopPreview() }
+    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false, video, microphone,reusedCamera,guestRecording,
       autoStopMs:limitMinutes * 60000 }
     session = s
     timerControls()
@@ -705,18 +742,19 @@ function initPracticeRecorder() {
     if (micChoice) micChoice.disabled = true
     cameraControls()
     elapsed.textContent = '0:00'
-    status.textContent = reusedCamera && !microphone ? 'Starting video recording…'
+    status.textContent = guestRecording ? 'Mixing both microphones…' : reusedCamera && !microphone ? 'Starting video recording…'
       : 'Waiting for ' + (reusedCamera ? 'microphone' : video ? (microphone ? 'camera and microphone' : 'camera') : 'microphone') + ' permission…'
     try {
       // Wake Web Audio within the recording click. Never route the mic to the speakers.
       if (microphone && AudioEngine && gain) {
         try {
           s.context = new AudioEngine()
-          s.context.resume()?.catch?.(() => {})
-        } catch { /* Continue with the system microphone level. */ }
+          if(guestRecording)await s.context.resume()
+          else s.context.resume()?.catch?.(() => {})
+        } catch (error) { if(guestRecording)throw error /* Solo can use the system microphone level. */ }
       }
       const audio = microphone && micChoice?.value ? {deviceId:{exact:micChoice.value}} : microphone
-      const capture = reusedCamera && !microphone ? null
+      const capture = guestRecording || (reusedCamera && !microphone) ? null
         : await navigator.mediaDevices.getUserMedia({ audio, video:video && !reusedCamera ? cameraConstraints : false })
       if (session !== s || s.stopping) { tracksOff(capture); return }
       s.capture = capture
@@ -726,11 +764,25 @@ function initPracticeRecorder() {
       s.stream = stream
       if (video && stream.getVideoTracks && !stream.getVideoTracks().some(track => track.readyState !== 'ended'))
         throw new DOMException('The webcam stopped before recording started.','NotReadableError')
-      if (video) showCamera(reusedCamera || stream)
+      if (video && !guestRecording) showCamera(reusedCamera || stream)
       const mimeType = recordingMime(MediaRecorder, video, microphone)
       const options = {...(mimeType ? {mimeType} : {}), ...(video ? {videoBitsPerSecond:1500000} : {})}
       let input = stream
-      if (microphone && s.context?.state === 'running' && stream.getAudioTracks?.().length && globalThis.MediaStream) {
+      if(guestRecording){
+        // Mix the two existing call microphones; don't reopen devices, and never feed back into the speakers.
+        if(s.context?.state!=='running'||guestCall.recordInputs()?.remote!==pair.remote)throw Error('Guest permission or audio changed.')
+        const output=s.context.createMediaStreamDestination()
+        s.processedAudio=output.stream
+        const hostAudio=s.context.createMediaStreamSource(new MediaStream([pair.local]))
+        const guestAudio=s.context.createMediaStreamSource(new MediaStream([pair.remote]))
+        const hostGain=s.context.createGain(), guestGain=s.context.createGain()
+        hostGain.gain.value=practiceVolume(gain?.value,150)*.70
+        guestGain.gain.value=.70
+        hostAudio.connect(hostGain);guestAudio.connect(guestGain)
+        hostGain.connect(output);guestGain.connect(output)
+        s.gainNode={gain:{set value(value){hostGain.gain.value=value*.70}}}
+        input=new MediaStream([...stream.getVideoTracks(),...output.stream.getAudioTracks()])
+      } else if (microphone && s.context?.state === 'running' && stream.getAudioTracks?.().length && globalThis.MediaStream) {
         try {
           const output = s.context.createMediaStreamDestination()
           s.processedAudio = output.stream
@@ -752,6 +804,7 @@ function initPracticeRecorder() {
         } catch {
           tracksOff(s.stageStream)
           s.stageStream = null
+          if(guestRecording)throw Error('Guest stage video unavailable.')
           showCamera(reusedCamera || stream, true)
           s.stageFallback = true
         }
@@ -771,8 +824,9 @@ function initPracticeRecorder() {
       s.recorder.onstop = () => finish(s)
       s.recorder.onerror = () => stopRecording('Recorder stopped after an error')
       s.started = Date.now()
+      if(guestRecording&&(!s.stageStream||!guestCall.recordStarted()))throw Error('The guest did not approve this take.')
       s.recorder.start(1000)
-      const inputs = video ? (microphone ? 'webcam and microphone on' : 'webcam on · microphone off') : 'microphone on'
+      const inputs = guestRecording ? 'both cameras and microphones on' : video ? (microphone ? 'webcam and microphone on' : 'webcam on · microphone off') : 'microphone on'
       status.textContent = '● Recording — ' + inputs + (microphone && !s.gainNode ? ' · system mic volume' : '')
         + (s.stageOn ? ' · '+s.stageOn : s.stageFallback ? ' · Stage unavailable, recording camera only' : '')
       cameraStatus.textContent = inputs
@@ -793,6 +847,7 @@ function initPracticeRecorder() {
       if (session === s) {
         release(s,true)
         session = null
+        if(guestRecording){resetControls('Public Roast Battle could not record both people. Check your call, then ask again.');return}
         showStandalone()
         resetControls(practiceMediaFailure(error, reusedCamera && !s.capture && microphone ? 'Microphone'
           : video ? (microphone ? 'Camera or microphone' : 'Camera') : 'Microphone'))
@@ -801,8 +856,11 @@ function initPracticeRecorder() {
   }
   stop.onclick = () => stopRecording()
   function leave(reason) {
-    if (session) stopRecording(reason)
-    else stopPreview()
+    if (session) {
+      const wasGuest=session.guestRecording
+      stopRecording(reason)
+      if(wasGuest)stopPreview()
+    }else stopPreview()
     for (const media of players()) media.pause()
   }
   window.addEventListener('practice-away', () => leave('Left Practice Stage'))
@@ -812,9 +870,11 @@ function initPracticeRecorder() {
     hiddenTimer = undefined
     // Browser or Windows permission prompts can briefly hide the tab.
     // The host must be able to switch to Messenger without ending the invite.
-    if (!document.hidden || guestCall?.isOpen() || previewPending || (session && !session.recorder)) return
+    if (!document.hidden || (guestCall?.isOpen()&&!session?.guestRecording) || previewPending || (session && !session.recorder)) return
     hiddenTimer = setTimeout(() => {
-      if (document.hidden && !guestCall?.isOpen() && !previewPending && (!session || session.recorder)) leave('Page hidden')
+      if(!document.hidden||previewPending)return
+      if(session?.guestRecording)stopRecording('Studio tab hidden')
+      else if(!guestCall?.isOpen()&&(!session||session.recorder))leave('Page hidden')
     },1800)
   }
   document.addEventListener?.('visibilitychange', onRecorderVisibility)

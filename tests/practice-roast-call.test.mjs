@@ -83,8 +83,8 @@ test('both stage choices remain, Messenger is manual, and a background tab stays
   assert.match(html,/<option value="roast">Self Roast Battle/)
   assert.match(html,/<option value="guest-roast">Public Roast Battle/)
   assert.match(html,/https:\/\/www\.messenger\.com\//)
-  assert.match(recorder,/!document\.hidden \|\| guestCall\?\.isOpen\(\)/)
-  assert.match(recorder,/if \(session \|\| guestStage\(\)/)
+  assert.match(recorder,/guestCall\?\.isOpen\(\)&&!session\?\.guestRecording/)
+  assert.match(recorder,/guestCall\.recordStarted\(\)/)
 })
 
 
@@ -101,4 +101,29 @@ test('both battle scenes draw a second mic outside the guest box without changin
     assert.equal(mic.length,scene==='club'?0:2)
   }
   assert.ok(PRACTICE_ROAST_SEATS[1].x+PRACTICE_ROAST_SEATS[1].width<776)
+})
+
+test('consent is fail-closed, single-use, paired by take, and can be revoked',()=>{
+  const {createPracticeRoastConsent}=runInNewContext(js+'\n;({createPracticeRoastConsent})')
+  const messages=[],states=[]
+  const channel={readyState:'open',send:data=>messages.push(JSON.parse(data))}
+  const gate=createPracticeRoastConsent(channel,(state)=>states.push(state))
+  const guest=(type,take)=>channel.onmessage({data:JSON.stringify({type,take})})
+  assert.equal(gate.start(),false)
+  assert.equal(gate.ask(),true)
+  guest('allow',0)
+  assert.equal(gate.start(),false)
+  guest('decline',1)
+  assert.equal(gate.start(),false)
+  gate.ask();guest('allow',2)
+  assert.equal(gate.start(),true)
+  assert.equal(gate.start(),false)
+  gate.finish()
+  assert.equal(gate.start(),false)
+  gate.ask();guest('allow',3);gate.start()
+  guest('revoke',3);assert.equal(gate.state(),'idle')
+  gate.ask();guest('allow',4);channel.onclose()
+  assert.equal(gate.start(),false)
+  assert.deepEqual(messages.filter(m=>m.type==='started').map(m=>m.take),[2,3])
+  assert.ok(states.includes('recording'))
 })

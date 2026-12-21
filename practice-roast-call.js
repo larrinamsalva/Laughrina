@@ -6,11 +6,54 @@ function practiceRoastInvite(code) {
   url.searchParams.set('show','roast')
   return url.href
 }
-function createPracticeRoastCall({update,receive,fetcher=fetch,Peer=globalThis.RTCPeerConnection,Stream=globalThis.MediaStream}) {
+// One consent token is valid for one take on one connected guest link.
+function createPracticeRoastConsent(channel,change){
+  let state='idle',take=0,reason=''
+  const update=(next,message='')=>{state=next;reason=message;change?.(state,reason)}
+  function send(type){
+    if(channel.readyState!=='open')return false
+    try{channel.send(JSON.stringify({type,take}));return true}catch{return false}
+  }
+  channel.onopen=()=>change?.(state,reason)
+  channel.onmessage=event=>{
+    if(typeof event.data!=='string'||event.data.length>256)return
+    let msg;try{msg=JSON.parse(event.data)}catch{return}
+    if(!msg||msg.take!==take)return
+    if(msg.type==='allow'&&state==='pending')update('approved')
+    else if(msg.type==='decline'&&state==='pending')update('idle','Guest declined. You can keep talking without recording.')
+    else if(msg.type==='revoke'&&['approved','recording'].includes(state))update('idle','Guest withdrew permission.')
+  }
+  function clear(message='Recording permission ended.'){
+    if(state==='idle')return
+    send('stopped');update('idle',message)
+  }
+  channel.onclose=()=>clear('Guest recording connection closed.')
+  channel.onerror=()=>clear('Guest recording connection interrupted.')
+  return {
+    ready:()=>channel.readyState==='open',
+    state:()=>state,
+    ask(){if(state!=='idle'||channel.readyState!=='open')return false;take++;if(!send('ask'))return false;update('pending');return true},
+    start(){if(state!=='approved'||!send('started'))return false;update('recording');return true},
+    finish:()=>clear('Recording ended. Ask again for another take.'),
+    clear,
+  }
+}
+function createPracticeRoastCall({update,receive,recordUpdate,fetcher=fetch,Peer=globalThis.RTCPeerConnection,Stream=globalThis.MediaStream}) {
   let room=null, generation=0, pending=false
   const route=r=>'/api/rooms/'+encodeURIComponent(r.code)
   const note=message=>update?.({message,link:room ? practiceRoastInvite(room.code) : '',pending,active:!!room})
   const isCurrent=r=>room===r
+  const usable=track=>track?.readyState==='live'
+  function recordMedia(){
+    if(room?.peer?.connectionState!=='connected'||!room.consent?.ready())return null
+    const local=room.mic.getAudioTracks().find(usable)
+    const remote=room.incoming?.getAudioTracks().find(usable)
+    const picture=room.incoming?.getVideoTracks().find(usable)
+    return local&&remote&&picture ? {local,remote,picture} : null
+  }
+  function recordNote(message=''){
+    recordUpdate?.({ready:!!recordMedia(),state:room?.consent?.state()||'idle',message})
+  }
   async function request(path,{method='GET',data,key,keepalive=false}={}) {
     const response=await fetcher(PRACTICE_ROAST_SERVICE+path,{method,credentials:'omit',cache:'no-store',keepalive,
       headers:{...(data?{'Content-Type':'application/json'}:{}),...(key?{'x-rtrn-room-key':key}:{})},
@@ -22,7 +65,9 @@ function createPracticeRoastCall({update,receive,fetcher=fetch,Peer=globalThis.R
   function releasePeer(r) {
     clearTimeout(r.connectTimer)
     const peer=r.peer
+    r.consent?.clear('Guest disconnected. Recording stopped.');r.consent=null;r.incoming=null
     r.peer=null;r.candidates=[]
+    recordNote()
     peer?.close()
     receive?.(null)
   }
@@ -47,7 +92,12 @@ function createPracticeRoastCall({update,receive,fetcher=fetch,Peer=globalThis.R
     const peer=new Peer({iceServers:[{urls:'stun:stun.l.google.com:19302'}]})
     r.peer=peer
     const local=new Stream([camera,microphone]),incoming=new Stream()
+    r.incoming=incoming
     const live=()=>isCurrent(r)&&r.peer===peer
+    if(typeof peer.createDataChannel==='function'){
+      const channel=peer.createDataChannel('laughrina-recording-v1')
+      r.consent=createPracticeRoastConsent(channel,(_state,message)=>{if(live())recordNote(message)})
+    }
     const send=(type,data)=>request(route(r)+'/signals',{method:'POST',data:{type,data},key:r.hostKey})
     let posted=false
     const queued=[]
@@ -59,13 +109,18 @@ function createPracticeRoastCall({update,receive,fetcher=fetch,Peer=globalThis.R
       else send('ice',data).catch(()=>{if(live())note('Connection interrupted. Ask your guest to rejoin.')})
     }
     const show=()=>{if(live()&&peer.connectionState==='connected'&&incoming.getTracks().length)receive?.(incoming)}
-    peer.ontrack=e=>{if(live()){incoming.addTrack(e.track);show()}}
+    peer.ontrack=e=>{
+      if(live()){
+        incoming.addTrack(e.track);show();recordNote()
+        e.track.addEventListener?.('ended',()=>{if(live()){r.consent?.clear('Guest media stopped.');recordNote()}})
+      }
+    }
     peer.onconnectionstatechange=()=>{
       if(!live())return
       if(peer.connectionState==='connected'){
-        clearTimeout(r.connectTimer);show();note('Guest connected. Headphones help prevent echo.')
+        clearTimeout(r.connectTimer);show();recordNote();note('Guest connected. Headphones help prevent echo.')
       } else if(['failed','disconnected'].includes(peer.connectionState)) {
-        receive?.(null);note('Guest media disconnected. Ask them to leave and rejoin.')
+        r.consent?.clear('Guest media disconnected.');recordNote();receive?.(null);note('Guest media disconnected. Ask them to leave and rejoin.')
       }
     }
     try {
@@ -147,5 +202,10 @@ function createPracticeRoastCall({update,receive,fetcher=fetch,Peer=globalThis.R
       note(error?.name==='NotAllowedError'?'Allow microphone access to start the call.':'Could not open the guest room. Check your microphone and connection, then try again.')
     }
   }
-  return {open,close,isOpen:()=>!!room||pending}
+  return {open,close,isOpen:()=>!!room||pending,
+    askToRecord:()=>!!recordMedia()&&!!room.consent?.ask(),
+    recordInputs:()=>room?.consent?.state()==='approved'?recordMedia():null,
+    recordStarted:()=>!!recordMedia()&&!!room.consent?.start(),
+    recordStopped:()=>room?.consent?.finish(),
+  }
 }
