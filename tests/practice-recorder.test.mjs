@@ -217,6 +217,32 @@ test('comedy club centers portrait and wide cameras in a tall stage box', () => 
   assert.match(html,/id="recordStagePreview"/)
 })
 
+test('roast battle shows different halves of one camera side by side', () => {
+  const {practiceStageCameraRects,drawPracticeClubScene}=runInNewContext(
+    readFileSync('practice-recorder.js','utf8')+'\n;({practiceStageCameraRects,drawPracticeClubScene})')
+  for (const [width,height] of [[1280,720],[640,480],[720,1280],[854,480],[853,480]]) {
+    const [left,right]=practiceStageCameraRects(width,height,'roast')
+    assert.ok(left[0]>=0 && left[0]+left[2]<=width/2+1e-8)
+    assert.ok(right[0]>=width/2-1e-8 && right[0]+right[2]<=width+1e-8)
+    assert.ok(left[4]+left[6]<right[4])
+    for (const [x,y,w,h,dx,dy,dw,dh] of [left,right]) {
+      assert.ok(y>=0 && y+h<=height+1e-8)
+      assert.ok(Math.abs(w/h-dw/dh)<1e-8)
+      assert.ok(dy+dh<494)
+    }
+  }
+  assert.equal(practiceStageCameraRects(1280,720,'club').length,1)
+  assert.equal(practiceStageCameraRects(1280,0,'roast').length,0)
+  assert.match(readFileSync('studio.html','utf8'),/<option value="roast">/)
+  const labels=[]
+  const ctx=new Proxy({}, { get:(_,name)=> (...args)=>{
+    if(name==='fillText') labels.push(args[0])
+    return {addColorStop(){}}
+  } })
+  drawPracticeClubScene(ctx,{complete:true,naturalWidth:1280},'roast')
+  assert.deepEqual(labels,['LAUGHRINA  •  ROAST BATTLE','LEFT PERFORMER','RIGHT PERFORMER','VS'])
+})
+
 test('club audience faces the stage from below the video box', () => {
   const js=readFileSync('practice-recorder.js','utf8')
   const {PRACTICE_AUDIENCE_TOP,PRACTICE_PORTRAIT,drawPracticeClubScene}=runInNewContext(

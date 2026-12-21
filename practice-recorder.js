@@ -63,12 +63,22 @@ function practiceVolume(value, max) {
 }
 // Canvas coordinates are identical in live preview and in the recorded video.
 const PRACTICE_PORTRAIT = { x:248, y:99, width:216, height:384 }
-function practiceStageCameraRect(width, height) {
+const PRACTICE_ROAST_SEATS = [
+  {x:224,y:106,width:216,height:377},
+  {x:553,y:106,width:216,height:377},
+]
+const PRACTICE_STAGE_LABELS = {club:'Comedy Club Stage',roast:'Roast Battle Stage'}
+function practiceStageCameraRect(width, height, frame = PRACTICE_PORTRAIT, xOffset = 0) {
   if (!(width > 0 && height > 0)) return null
-  const frame = PRACTICE_PORTRAIT
   const scale = Math.max(frame.width / width, frame.height / height)
   const w = frame.width / scale, h = frame.height / scale
-  return [(width-w)/2, (height-h)/2, w, h, frame.x, frame.y, frame.width, frame.height]
+  return [xOffset+(width-w)/2, (height-h)/2, w, h, frame.x, frame.y, frame.width, frame.height]
+}
+function practiceStageCameraRects(width,height,scene) {
+  if (!(width > 0 && height > 0)) return []
+  if (scene !== 'roast') return [practiceStageCameraRect(width,height)]
+  // One camera: each box sees only its own half, in the same left-to-right order.
+  return PRACTICE_ROAST_SEATS.map((frame,i)=>practiceStageCameraRect(width/2,height,frame,width*i/2))
 }
 function drawPracticeClub(ctx) {
   const rect = (x,y,w,h,color) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
@@ -162,23 +172,47 @@ function drawPracticeAudience(ctx) {
   }
   ctx.restore()
 }
-function drawPracticeClubScene(ctx, image) {
-  if (!image?.complete || !image.naturalWidth) drawPracticeClub(ctx)
-  else ctx.drawImage(image,0,0,960,540)
-  drawPracticeAudience(ctx)
-  const {x,y,width,height}=PRACTICE_PORTRAIT
+function drawPracticeFrame(ctx,frame,colors) {
+  const {x,y,width,height}=frame
   ctx.save()
   ctx.shadowColor='#130b14db';ctx.shadowBlur=17;ctx.shadowOffsetY=8
   ctx.fillStyle='#1a121f';ctx.fillRect(x-7,y-7,width+14,height+14)
   ctx.restore()
   const trim=ctx.createLinearGradient(x,y,x+width,y+height)
-  trim.addColorStop(0,'#f0c990');trim.addColorStop(.45,'#9b6848');trim.addColorStop(1,'#e7ad71')
+  trim.addColorStop(0,colors[0]);trim.addColorStop(.45,colors[1]);trim.addColorStop(1,colors[2])
   ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.strokeRect(x-3,y-3,width+6,height+6)
   ctx.fillStyle='#161021';ctx.fillRect(x,y,width,height)
-  ctx.fillStyle='#1b121de5';ctx.fillRect(x-42,43,width+84,36)
-  ctx.strokeStyle='#b5855f';ctx.lineWidth=1;ctx.strokeRect(x-41,44,width+82,34)
+}
+function drawPracticeMarquee(ctx,label,x,y,width) {
+  ctx.fillStyle='#1b121de5';ctx.fillRect(x,y,width,36)
+  ctx.strokeStyle='#b5855f';ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,width-2,34)
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 19px sans-serif'
-  ctx.fillStyle='#ffdeb1';ctx.fillText('LAUGHRINA  •  OPEN MIC',x+width/2,62,width+64)
+  ctx.fillStyle='#ffdeb1';ctx.fillText(label,x+width/2,y+19,width-20)
+}
+function drawPracticeClubScene(ctx, image, scene = 'club') {
+  if (!image?.complete || !image.naturalWidth) drawPracticeClub(ctx)
+  else ctx.drawImage(image,0,0,960,540)
+  drawPracticeAudience(ctx)
+  if (scene !== 'roast') {
+    drawPracticeFrame(ctx,PRACTICE_PORTRAIT,['#f0c990','#9b6848','#e7ad71'])
+    drawPracticeMarquee(ctx,'LAUGHRINA  •  OPEN MIC',206,43,300)
+    return
+  }
+  drawPracticeMarquee(ctx,'LAUGHRINA  •  ROAST BATTLE',300,31,393)
+  PRACTICE_ROAST_SEATS.forEach((frame,i)=>{
+    drawPracticeFrame(ctx,frame,i===0 ? ['#ffd7b1','#ad5b46','#efa477'] : ['#d6eeff','#626eaa','#a8c6fa'])
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 12px sans-serif'
+    ctx.fillStyle=i===0?'#ffe0bf':'#e1ecff'
+    ctx.fillText(i===0?'LEFT PERFORMER':'RIGHT PERFORMER',frame.x+frame.width/2,87)
+  })
+  ctx.save()
+  ctx.translate(496,278)
+  ctx.rotate(Math.PI/4)
+  ctx.fillStyle='#2a161eea';ctx.fillRect(-23,-23,46,46)
+  ctx.strokeStyle='#bf794e';ctx.strokeRect(-22,-22,44,44)
+  ctx.restore()
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 21px sans-serif'
+  ctx.fillStyle='#ffddb9';ctx.fillText('VS',496,279)
 }
 function bindPracticeVolume({input,output,down,up,max,apply,enabled=true}) {
   if (!input || !output) return
@@ -216,7 +250,7 @@ function initPracticeRecorder() {
   const stageArt = $('#recordStageArtwork')
   const stageContext = stageCanvas?.getContext?.('2d',{alpha:false})
   const stageSupported = Boolean(stageContext && stageCanvas.captureStream && globalThis.MediaStream && window.requestAnimationFrame)
-  let stageFrame, stageBackdrop
+  let stageFrame, stageBackdrop, backdropScene
   if (scene && !stageSupported) {
     scene.disabled = true
     if (sceneHint) sceneHint.textContent = 'Stage video is unavailable here. Camera-only video is still available.'
@@ -277,33 +311,46 @@ function initPracticeRecorder() {
   function showCamera(stream, plain = false) {
     if (stageFrame != null) window.cancelAnimationFrame(stageFrame)
     stageFrame = null
-    const stageOn = Boolean(stream && !plain && stageSupported && scene.value === 'club')
+    const selectedStage=stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,scene?.value) ? scene.value : null
+    const stageOn = Boolean(stream && !plain && selectedStage)
     if (preview.srcObject !== stream) preview.srcObject = stream
     preview.hidden = !stream || stageOn
     if (stageCanvas) stageCanvas.hidden = !stageOn
     placeholder.hidden = Boolean(stream)
     if (stream) preview.play?.()?.catch?.(() => {})
     if (!stageOn) return
-    const redrawBackdrop = () => drawPracticeClubScene(stageBackdrop.getContext('2d'), stageArt)
+    stageCanvas.setAttribute?.('aria-label',selectedStage==='roast'
+      ? 'Live Roast Battle stage: left and right sides of the same webcam in separate video boxes'
+      : 'Live comedy stage with your webcam picture and a microphone stand')
+    const redrawBackdrop = () => drawPracticeClubScene(stageBackdrop.getContext('2d'), stageArt, backdropScene)
     if (!stageBackdrop) {
       stageBackdrop = document.createElement('canvas')
       stageBackdrop.width = stageCanvas.width; stageBackdrop.height = stageCanvas.height
-      redrawBackdrop()
       stageArt?.addEventListener?.('load', redrawBackdrop, {once:true})
     }
+    if (backdropScene!==selectedStage) { backdropScene=selectedStage;redrawBackdrop() }
     let lastFrame = -Infinity
     const draw = (now) => {
       if (now-lastFrame >= 40) {
         lastFrame = now
         stageContext.drawImage(stageBackdrop,0,0)
-        const size = practiceStageCameraRect(preview.videoWidth,preview.videoHeight)
-        if (size && preview.readyState >= 2) stageContext.drawImage(preview,...size)
+        if (preview.readyState >= 2) {
+          for (const size of practiceStageCameraRects(preview.videoWidth,preview.videoHeight,selectedStage)) {
+            stageContext.drawImage(preview,...size)
+          }
+        }
       }
       stageFrame = window.requestAnimationFrame(draw)
     }
     draw(0)
   }
-  if (scene) scene.onchange = () => { if (previewStream && !session) showCamera(previewStream) }
+  if (scene) scene.onchange = () => {
+    if (stageSupported && sceneHint) sceneHint.textContent=scene.value==='roast'
+      ? 'Share one webcam and microphone. Stand side by side, one person on each half of the camera view.'
+      : scene.value==='club' ? 'The stage’s tall video box keeps the middle of your camera picture. Step back to fit more of yourself in view.'
+        : 'Camera only uses the whole webcam view without a stage.'
+    if (previewStream && !session) showCamera(previewStream)
+  }
   function cameraControls() {
     if (scene) scene.disabled = !stageSupported || Boolean(session)
     cameraStart.disabled = !devicesAvailable() || Boolean(session || previewStream || previewPending)
@@ -613,13 +660,13 @@ function initPracticeRecorder() {
           s.gainNode = level
         } catch { /* Keep recording at the system level if mixing is unavailable. */ }
       }
-      if (video && stageSupported && scene.value === 'club') {
+      if (video && stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,scene?.value)) {
         try {
           s.stageStream = stageCanvas.captureStream(24)
           const canvasTrack = s.stageStream.getVideoTracks()[0]
           if (!canvasTrack) throw Error('No stage video track')
           input = new MediaStream([canvasTrack,...input.getAudioTracks()])
-          s.stageOn = true
+          s.stageOn = PRACTICE_STAGE_LABELS[scene.value]
         } catch {
           tracksOff(s.stageStream)
           s.stageStream = null
@@ -645,7 +692,7 @@ function initPracticeRecorder() {
       s.recorder.start(1000)
       const inputs = video ? (microphone ? 'webcam and microphone on' : 'webcam on · microphone off') : 'microphone on'
       status.textContent = '● Recording — ' + inputs + (microphone && !s.gainNode ? ' · system mic volume' : '')
-        + (s.stageOn ? ' · Comedy Club Stage' : s.stageFallback ? ' · Stage unavailable, recording camera only' : '')
+        + (s.stageOn ? ' · '+s.stageOn : s.stageFallback ? ' · Stage unavailable, recording camera only' : '')
       cameraStatus.textContent = inputs
       const tick = () => {
         const ms = Date.now()-s.started
