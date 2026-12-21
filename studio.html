@@ -336,7 +336,19 @@
                 <output id="cameraZoomValue" aria-live="polite">1×</output>
                 <button id="cameraZoomIn" type="button" class="secondary-button" aria-label="Zoom camera in">+</button>
               </div>
-              <button id="recordMicToggle" type="button" class="secondary-button" title="Mute your microphone without stopping the camera or music">Mic Off</button>
+              <div class="recorder-mic-stack" role="group" aria-label="Microphone controls">
+                <div class="recorder-control-pair" role="group" aria-label="Microphone on or off">
+                  <button id="recordMicStart" type="button" class="secondary-button" aria-pressed="true" title="Enable your microphone in recordings and guest calls">Start Mic</button>
+                  <button id="recordMicStop" type="button" class="secondary-button" aria-pressed="false" title="Mute your microphone without stopping the camera or music">Stop Mic</button>
+                </div>
+                <div class="recorder-stepper" role="group" aria-labelledby="recordGainLabel">
+                  <strong id="recordGainLabel">Mic Volume</strong>
+                  <button id="recordGainDown" type="button" class="secondary-button" aria-label="Decrease mic recording volume">−</button>
+                  <output id="recordGainValue" aria-label="Mic recording volume" aria-live="polite">100%</output>
+                  <button id="recordGainUp" type="button" class="secondary-button" aria-label="Increase mic recording volume">+</button>
+                  <input id="recordGain" type="hidden" value="100" />
+                </div>
+              </div>
               <div class="recorder-music-stack" role="group" aria-label="Music controls">
                 <div class="recorder-control-pair" role="group" aria-label="Music shortcuts">
                   <button id="musicQuickPlay" type="button" class="secondary-button">Play music</button>
@@ -355,13 +367,6 @@
                 <output id="recordLimitValue" aria-live="polite">Off</output>
                 <button id="recordLimitUp" type="button" class="secondary-button" aria-label="Increase recording time">↑</button>
                 <span id="recordRemaining" class="counter" aria-label="Recording time remaining" hidden></span>
-              </div>
-              <div class="recorder-stepper" role="group" aria-labelledby="recordGainLabel">
-                <strong id="recordGainLabel">Mic</strong>
-                <button id="recordGainDown" type="button" class="secondary-button" aria-label="Decrease mic recording volume">−</button>
-                <output id="recordGainValue" aria-label="Mic recording volume" aria-live="polite">100%</output>
-                <button id="recordGainUp" type="button" class="secondary-button" aria-label="Increase mic recording volume">+</button>
-                <input id="recordGain" type="hidden" value="100" />
               </div>
               <div class="recorder-stepper" role="group" aria-labelledby="recordPlaybackLabel">
                 <strong id="recordPlaybackLabel">Playback</strong>

@@ -293,7 +293,7 @@ function initPracticeRecorder() {
   const scene = $('#recordScene'), stageCanvas = $('#recordStagePreview'), sceneHint = $('#recordSceneHint')
   const stageArt = $('#recordStageArtwork')
   const zoomIn=$('#cameraZoomIn'),zoomOut=$('#cameraZoomOut'),zoomValue=$('#cameraZoomValue')
-  const micToggle=$('#recordMicToggle')
+  const micStart=$('#recordMicStart'),micStop=$('#recordMicStop')
   let cameraZoom=1,hostMicMuted=false
 
   const guestPanel=$('#roastGuestPanel'), guestStatus=$('#roastCallStatus'), guestCreate=$('#roastCreate')
@@ -411,21 +411,21 @@ function initPracticeRecorder() {
   if(zoomIn)zoomIn.onclick=()=>changeCameraZoom(.25)
   if(zoomOut)zoomOut.onclick=()=>changeCameraZoom(-.25)
   function syncMic(){
-    if(!micToggle)return
-    micToggle.textContent=hostMicMuted?'Mic On':'Mic Off'
-    micToggle.setAttribute?.('data-muted',String(hostMicMuted))
-    micToggle.setAttribute?.('aria-label',hostMicMuted?'Mic On: unmute your microphone':'Mic Off: mute your microphone')
+    micStart?.setAttribute?.('aria-pressed',String(!hostMicMuted))
+    micStop?.setAttribute?.('aria-pressed',String(hostMicMuted))
     if(session?.recorder&&session.microphone){
       const base=cameraStatus.textContent.replace(/ · your mic muted$/,'')
       cameraStatus.textContent=base+(hostMicMuted?' · your mic muted':'')
     }
   }
-  if(micToggle)micToggle.onclick=()=>{
-    hostMicMuted=!hostMicMuted
+  function setMicMuted(muted){
+    hostMicMuted=muted
     practiceSetMicrophone(session?.capture,hostMicMuted)
     guestCall?.setMicMuted?.(hostMicMuted)
     syncMic()
   }
+  if(micStart)micStart.onclick=()=>setMicMuted(false)
+  if(micStop)micStop.onclick=()=>setMicMuted(true)
   syncMic()
 
   function timerControls() {

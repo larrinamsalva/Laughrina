@@ -57,3 +57,15 @@ test('top Music Volume controls and the Music Player slider stay in sync',()=>{
   audio.volume=1;listeners.volumechange()
   assert.equal(output.textContent,'100%');assert.equal(louder.disabled,true)
 })
+
+test('Start Mic and Stop Mic share a compact group with their independent volume',()=>{
+  const markup=readFileSync('studio.html','utf8')
+  const part=markup.split('class="recorder-mic-stack"')[1]?.split('class="recorder-music-stack"')[0]
+  assert.ok(part)
+  const ids=['recordMicStart','recordMicStop','recordGainLabel','recordGainDown','recordGainUp']
+  const indexes=ids.map(id=>part.indexOf('id="'+id+'"'))
+  assert.ok(indexes.every((index,i)=>index>=0&&(i===0||index>indexes[i-1])))
+  const recorder=readFileSync('practice-recorder.js','utf8')
+  assert.match(recorder,/micStart.onclick=\(\)=>setMicMuted\(false\)/)
+  assert.match(recorder,/micStop.onclick=\(\)=>setMicMuted\(true\)/)
+})
