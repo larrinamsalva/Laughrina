@@ -143,8 +143,16 @@ summary:focus-visible {
   max-width: 100%;
 }
 #changeAvatar {
-  border-radius: 25px;
-  padding: 9px 15px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  min-height: 36px;
+  line-height: 1.25;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+#changeAvatar svg {
+  max-width: 15px;
+  max-height: 15px;
 }
 #changeAvatar svg,
 #studioLooks a svg {

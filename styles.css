@@ -43,9 +43,12 @@
 #generator .toolbox-preview #jokeText{font-size:clamp(1.15rem,2.5vw,1.5rem);margin:8px 0;line-height:1.35}
 #generator .toolbox-preview #modeLabel{color:var(--muted);font-size:.875rem}
 #generator .toolbox-preview #jokeTag{margin:6px 0 0}
-.practice-artist-slot{display:grid;justify-items:center;margin:14px 0}
-.practice-artist-slot .studio-artist{width:min(180px,100%)}
-.practice-artist-slot .mascot{width:100%;min-height:140px}
+.practice-artist-slot{display:flex;justify-content:center;margin:8px 0 12px}
+.practice-artist-slot .studio-artist{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;max-width:100%}
+.practice-artist-slot #hostSocket.mascot{width:52px;height:52px;min-height:0;flex:0 0 52px}
+.practice-artist-slot #hostSocket canvas{max-width:52px;max-height:52px}
+.practice-artist-slot #hostSocket>span{font-size:1.7rem}
+.practice-artist-slot #studioArtist{font-size:1rem;min-width:0;max-width:min(100%,140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .writing-nav{margin:20px 0 12px;flex-wrap:wrap}
 #writing .quick-actions{display:block}
 @media(max-width:420px){.workspace-tab{font-size:.86rem;padding:8px 4px}.workspace-nav{gap:5px} .writing-nav .studio-tab{padding:9px 10px;font-size:.9rem}}
