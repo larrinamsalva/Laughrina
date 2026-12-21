@@ -1,5 +1,5 @@
 import { btn, icon, db, ui, save, toast, $, esc, dialog, closeDialog, redraw } from './ui.js'
-import { playLaugh, stopLaugh, laughLevel } from './audio.js'
+import { playLaugh, stopLaugh, laughLevel, danceCue } from './audio.js'
 import { djBadge } from './dj.js'
 import { openAvatar } from './avatar.js'
 import { avatarTracks, isAvatarTrack, lines, worldTrack } from './lines.js'
@@ -30,18 +30,20 @@ function stop() {
   playing = suspended = false
   actor?.speaking(false)
 }
-function unavailable(audio) {
+function unavailable(audio, manual = false) {
   if (clip !== audio) return
   stop()
-  db.settings.voice = false
-  save()
-  voiceLabel()
-  toast('Voice is unavailable. You can keep playing with the sound off.')
+  if (!manual) {
+    db.settings.voice = false
+    save()
+    voiceLabel()
+  }
+  feedback('The voice didn’t play. Check your browser or device sound and try again.')
 }
-function play() {
+function play(manual = false) {
   stopLaugh()
   stop()
-  if (current === -1 || !db.settings.voice) return
+  if (current === -1 || (!manual && !db.settings.voice)) return
   // Refresh only the two replaced clips in returning visitors' browser caches.
   const version = isAvatarTrack(current) ? '?v=2' : ''
   const audio = (clip = new Audio('./voice/' + current + '.mp3' + version))
@@ -52,15 +54,18 @@ function play() {
   audio.onended = () => {
     if (audio === clip) stop()
   }
-  audio.onerror = () => unavailable(audio)
+  audio.onerror = () => unavailable(audio, manual)
   playing = true
   audio
     .play()
     .then(() => {
-      if (audio === clip && playing) actor?.speaking(true)
+      if (audio === clip && playing) {
+        actor?.speaking(true)
+        if (manual) feedback((homeHost()?.name || 'Laughrina') + ' is saying hello.')
+      }
     })
     .catch(() => {
-      if (playing && !suspended) unavailable(audio)
+      if (playing && !suspended) unavailable(audio, manual)
     })
 }
 function toggle() {
@@ -145,21 +150,38 @@ function stageAction(action, level) {
     if (slot?.isConnected) actor?.act(action, level)
   })
 }
+function feedback(message) {
+  const status = $('#hostAction')
+  if (status) status.textContent = message
+  else toast(message)
+}
+function hello() {
+  // Play a greeting on request without changing the automatic voice preference.
+  stageAction('welcome')
+  feedback('Playing the greeting…')
+  play(true)
+}
 let nextGiggle = 0
 function laugh() {
+  if (playing) stop()
   if (!db.settings.effects || !db.settings.sv) {
     stageAction('laugh')
-    toast('To hear the laugh, turn up Sound effects in the speaker menu.')
+    feedback('Laughing silently. Turn up Sound effects in the speaker menu to hear it.')
     return
   }
-  if (playing) stop()
   const name = homeHost() ? ['giggle', 'chuckle'][nextGiggle++ % 2] : 'laughrina'
-  playLaugh(name, () => toast('The laugh didn’t play. Tap Make me laugh to try again.'))
+  feedback('Laughing!')
+  playLaugh(name, () => feedback('The laugh didn’t play. Check your device sound and tap again.'))
   stageAction('laugh', laughLevel)
 }
 function dance() {
+  if (playing) stop()
   stopLaugh()
   stageAction('dance')
+  danceCue()
+  feedback(!db.settings.effects || !db.settings.sv
+    ? 'Dancing silently. Sound effects are off or turned down.'
+    : 'Dancing!')
 }
 export function welcome() {
   const guest = homeHost()
@@ -170,7 +192,8 @@ export function welcome() {
  <div class="billing"><p class="greet">${guest ? `It’s your show, <bdi>${name}</bdi>!` : 'Hi, I’m Laughrina!'}</p>${djBadge()}</div>
  <h1>Choose your <em>world!</em></h1>
  <p class="motto">Less fighting. More laughing. One giggle at a time.</p>
- <div class="show-controls">${speakButton()}${btn('Dance!', dance, 'Music', 'compact dance')}${btn('Make me laugh', laugh, 'Smile', 'compact laugh', 'data-own-sound')}${btn('Change host', chooseHost, 'ArrowLeftRight', 'compact host-switch', 'aria-haspopup="dialog"')}</div>
+ <div class="show-controls">${btn('Say hello', hello, 'Volume2', 'compact voice', 'data-own-sound')}${btn('Dance!', dance, 'Music', 'compact dance', 'data-own-sound')}${btn('Make me laugh', laugh, 'Smile', 'compact laugh', 'data-own-sound')}${btn('Change host', chooseHost, 'ArrowLeftRight', 'compact host-switch', 'aria-haspopup="dialog"')}</div>
+ <p class="muted" id="hostAction" role="status" aria-live="polite"></p>
  </div>
  <a id="original" href="./studio.html"><span class="micicon">${icon('MicVocal', 24)}</span><span><strong>Original Laughrina</strong></span></a>
  </div>`

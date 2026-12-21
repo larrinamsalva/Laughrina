@@ -42,7 +42,7 @@ export function syncAudio(s, pause = false) {
   settings = s
   paused = pause
   if (pause || !s.effects || !s.sv) stopLaugh()
-  if (laughter && !laughter.source) laughter.clip.volume = s.sv / 100
+  if (laughter) laughter.clip.volume = s.sv / 100
   if (!audio) return
   musicGain.gain.setTargetAtTime(!pause && s.music ? s.mv / 100 : 0, audio.currentTime, 0.025)
   fxGain.gain.setTargetAtTime(!pause && s.effects ? s.sv / 100 : 0, audio.currentTime, 0.025)
@@ -82,13 +82,11 @@ export function syncAudio(s, pause = false) {
 // One home-stage laugh at a time, independent of spoken guidance.
 export function stopLaugh() {
   if (!laughter) return
-  const { clip, source, meter } = laughter
+  const { clip } = laughter
   laughter = null
   clip.onended = clip.onerror = null
   clip.pause()
   clip.remove()
-  source?.disconnect()
-  meter?.disconnect()
 }
 export function playLaugh(name, onError) {
   stopLaugh()
@@ -98,21 +96,9 @@ export function playLaugh(name, onError) {
   clip.id = 'laugh-track'
   clip.hidden = true
   document.body.append(clip)
-  // Sample only the laugh, before the effects slider. Music and button sounds never move the mouth.
-  if (unlock() && audio.createMediaElementSource) {
-    try {
-      const meter = audio.createAnalyser()
-      meter.fftSize = 2048
-      active.samples = new Float32Array(meter.fftSize)
-      active.source = audio.createMediaElementSource(clip)
-      active.source.connect(meter).connect(fxGain)
-      active.meter = meter
-    } catch {
-      // Older browsers may play media but lack a working analyser.
-      active.source?.connect(fxGain)
-    }
-  }
-  if (!active.source) clip.volume = settings.sv / 100
+  // Keep media playback on the browser's native output. Rerouting an element
+  // through a suspended Web Audio context can be silent even if play resolves.
+  clip.volume = settings.sv / 100
   clip.onended = () => {
     if (laughter === active) stopLaugh()
   }
@@ -124,14 +110,23 @@ export function playLaugh(name, onError) {
   clip.onerror = fail
   clip.play().catch(fail)
 }
+// Follow the actual clip's playback time, without making audio depend on
+// a Web Audio analyser. Returning undefined lets the rig return to idle.
 export function laughLevel() {
-  if (!laughter?.meter || !laughter.clip.currentTime) return
-  const { meter, samples } = laughter
-  meter.getFloatTimeDomainData(samples)
-  let power = 0
-  for (const v of samples) power += v * v
-  return Math.min(1, 4.5 * Math.sqrt(power / samples.length))
+  const clip = laughter?.clip
+  if (!clip || clip.paused || !clip.currentTime) return
+  const t = clip.currentTime
+  return 0.16 + 0.74 * Math.pow(Math.abs(Math.sin(t * 11.5)), 1.6) * Math.max(0.18, 1 - t / 4)
 }
+
+export function danceCue() {
+  if (!settings?.effects || !settings.sv || paused || !unlock()) return
+  ;[392, 494, 587, 494, 440, 523, 659, 784].forEach((tone, i) => {
+    note(tone, 0.22, i * 0.15, fxGain, 'triangle', tone, 0.26)
+    if (i % 2 === 0) note(tone / 2, 0.18, i * 0.15, fxGain, 'sine', tone / 2, 0.24)
+  })
+}
+
 export function sound(n = 0) {
   if (!settings?.effects || paused || !unlock()) return
   if (n === 0) note(410, 0.11, 0, fxGain, 'sine', 635)
