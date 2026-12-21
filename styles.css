@@ -51,6 +51,7 @@
 @media(max-width:420px){.workspace-tab{font-size:.86rem;padding:8px 4px}.workspace-nav{gap:5px} .writing-nav .studio-tab{padding:9px 10px;font-size:.9rem}}
 
 .camera-preview{position:relative;width:100%;aspect-ratio:16/9;max-height:380px;background:#17131d;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.camera-preview:has(#recordStagePreview:not([hidden])){max-height:none}
 .camera-preview video{width:100%;height:100%;object-fit:contain;background:#17131d;transform:scaleX(-1)}
 .camera-placeholder{color:#fff;font-weight:800;padding:18px;text-align:center}
 .camera-controls{display:flex;flex-wrap:wrap;gap:8px}
