@@ -123,3 +123,17 @@ test('webcam preview, camera plus mic, silent video and cancellation release the
   assert.ok(file.endsWith('.mp4'))
   assert.equal(recordingMime({isTypeSupported:t=>t==='video/mp4'},true),'video/mp4')
 })
+
+test('practice permission messages distinguish blocked, missing and busy hardware', () => {
+  const {practiceMediaFailure,practiceVolume} = runInNewContext(
+    readFileSync('practice-recorder.js','utf8') + '\n;({practiceMediaFailure,practiceVolume})')
+  assert.match(practiceMediaFailure({name:'NotAllowedError'}, 'Camera'), /access is blocked/)
+  assert.match(practiceMediaFailure({name:'NotFoundError'}, 'Microphone'), /not found/)
+  assert.match(practiceMediaFailure({name:'NotReadableError'}, 'Camera'), /Close other apps/)
+  assert.equal(practiceVolume('150', 150), 1.5)
+  assert.equal(practiceVolume('150', 100), 1)
+  assert.equal(practiceVolume('-10', 150), 0)
+  assert.equal(practiceVolume('bad', 150), 1)
+  const html = readFileSync('studio.html','utf8')
+  for (const id of ['recordMic','recordGain','recordPlayback','cameraStandaloneLink']) assert.ok(html.includes('id="' + id + '"'))
+})

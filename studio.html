@@ -331,6 +331,16 @@
               <button id="cameraStop" class="secondary-button" disabled>Stop webcam</button>
             </div>
             <p id="cameraStatus" class="muted" role="status" aria-live="polite">Camera off. Microphone off.</p>
+            <p id="cameraStandalone" hidden><a id="cameraStandaloneLink" href="studio.html" target="_blank" rel="noopener">Open Studio in its own tab</a> to allow the camera or microphone.</p>
+            <label>Microphone
+              <select id="recordMic"><option value="">System default</option></select>
+            </label>
+            <label for="recordGain">Mic recording volume <output id="recordGainValue" for="recordGain">100%</output>
+              <input id="recordGain" type="range" min="0" max="150" step="5" value="100" />
+            </label>
+            <label for="recordPlayback">Saved take playback volume <output id="recordPlaybackValue" for="recordPlayback">100%</output>
+              <input id="recordPlayback" type="range" min="0" max="100" step="5" value="100" />
+            </label>
             <label>Recording mode
               <select id="recordMode">
                 <option value="audio">Microphone only (audio)</option>
