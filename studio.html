@@ -318,10 +318,26 @@
           </div>
           <section class="practice-recorder" aria-labelledby="recordTitle">
             <div class="panel-heading">
-              <h3 id="recordTitle">🎙️ Comedy Recording Studio</h3>
+              <h3 id="recordTitle">🎥 Camera &amp; Microphone Studio</h3>
               <span id="recordElapsed" class="counter">0:00</span>
             </div>
-            <p class="muted">Record your practice on this device. Stop before closing the app. Download important takes separately from your Studio writing backup.</p>
+            <p class="muted">Preview your webcam or record your performance. Nothing is broadcast or uploaded. Download important takes separately from your writing backup. Recording stops when you leave Practice Stage and after 10 minutes or 50 MB.</p>
+            <div class="camera-preview">
+              <video id="recordPreview" aria-label="Live webcam preview" autoplay muted playsinline hidden></video>
+              <div id="cameraPlaceholder" class="camera-placeholder">📷 Webcam off</div>
+            </div>
+            <div class="camera-controls">
+              <button id="cameraStart" class="secondary-button">Start webcam</button>
+              <button id="cameraStop" class="secondary-button" disabled>Stop webcam</button>
+            </div>
+            <p id="cameraStatus" class="muted" role="status" aria-live="polite">Camera off. Microphone off.</p>
+            <label>Recording mode
+              <select id="recordMode">
+                <option value="audio">Microphone only (audio)</option>
+                <option value="video">Webcam + microphone (video)</option>
+                <option value="silent">Webcam only (silent video)</option>
+              </select>
+            </label>
             <label>Take name<input id="recordName" maxlength="80" placeholder="My comedy take" /></label>
             <div class="button-row">
               <button id="recordStart" class="primary-button">Start recording</button>

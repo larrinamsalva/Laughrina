@@ -1,14 +1,16 @@
-// Microphone recordings stay local. The existing JSON writing backup is unchanged.
+// Camera and microphone recordings stay local. The existing JSON writing backup is unchanged.
 const RECORDING_MAX_MS = 10 * 60 * 1000
 const RECORDING_MAX_BYTES = 50 * 1024 * 1024
-function recordingMime(Recorder) {
-  return ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']
+function recordingMime(Recorder, video = false) {
+  return (video
+    ? ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/mp4', 'video/webm']
+    : ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'])
     .find(type => Recorder.isTypeSupported?.(type)) || ''
 }
 function recordingFilename(record) {
   const clean = String(record.name || 'Comedy take').replace(/[^\p{L}\p{N} _-]/gu,' ').trim().slice(0,70) || 'Comedy take'
-  const ext = record.blob.type.includes('mp4') ? 'm4a' : record.blob.type.includes('ogg') ? 'ogg'
-    : record.blob.type.includes('wav') ? 'wav' : record.blob.type.includes('webm') ? 'webm' : 'audio'
+  const ext = record.blob.type.includes('mp4') ? (record.kind === 'video' || record.blob.type.startsWith('video/') ? 'mp4' : 'm4a') : record.blob.type.includes('ogg') ? 'ogg'
+    : record.blob.type.includes('wav') ? 'wav' : record.blob.type.includes('webm') ? 'webm' : (record.kind === 'video' ? 'video' : 'audio')
   return 'Laughrina-' + clean + '-' + new Date(record.created).toISOString().replace(/[:.]/g,'-') + '.' + ext
 }
 function recordingTime(ms) {
@@ -39,8 +41,54 @@ async function recordingTransaction(mode, operation) {
 function initPracticeRecorder() {
   const start = $('#recordStart'), stop = $('#recordStop'), name = $('#recordName')
   const status = $('#recordStatus'), elapsed = $('#recordElapsed'), list = $('#recordingsList')
+  const mode = $('#recordMode'), preview = $('#recordPreview'), placeholder = $('#cameraPlaceholder')
+  const cameraStart = $('#cameraStart'), cameraStop = $('#cameraStop'), cameraStatus = $('#cameraStatus')
   const records = new Map(), urls = new Set()
-  let session = null
+  let session = null, previewStream = null, previewGeneration = 0, previewPending = false
+  const devicesAvailable = () => Boolean(navigator.mediaDevices?.getUserMedia)
+  const cameraConstraints = { width:{ideal:1280}, height:{ideal:720}, facingMode:'user' }
+  function tracksOff(stream) { stream?.getTracks().forEach(track => track.stop()) }
+  function showCamera(stream) {
+    preview.srcObject = stream
+    preview.hidden = !stream
+    placeholder.hidden = Boolean(stream)
+    if (stream) preview.play?.()?.catch?.(() => {})
+  }
+  function cameraControls() {
+    cameraStart.disabled = !devicesAvailable() || Boolean(session || previewStream || previewPending)
+    cameraStop.disabled = Boolean(session) || !(previewStream || previewPending)
+  }
+  function stopPreview(message = 'Camera off. Microphone off.') {
+    previewGeneration++
+    previewPending = false
+    tracksOff(previewStream)
+    previewStream = null
+    showCamera(null)
+    cameraStatus.textContent = message
+    cameraControls()
+  }
+  cameraStart.onclick = async () => {
+    if (session || previewStream || previewPending || !devicesAvailable()) return
+    const generation = ++previewGeneration
+    previewPending = true
+    cameraControls()
+    cameraStatus.textContent = 'Waiting for webcam permission…'
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:false, video:cameraConstraints})
+      if (generation !== previewGeneration || session) { tracksOff(stream); return }
+      previewPending = false
+      previewStream = stream
+      showCamera(stream)
+      cameraStatus.textContent = 'Webcam on · microphone off · not recording'
+      for (const track of stream.getTracks()) track.addEventListener?.('ended', () => {
+        if (previewStream === stream) stopPreview('Webcam disconnected.')
+      })
+      cameraControls()
+    } catch {
+      if (generation === previewGeneration) stopPreview('Could not start webcam. Check camera permission and device.')
+    }
+  }
+  cameraStop.onclick = () => stopPreview()
   function render() {
     for (const url of urls) URL.revokeObjectURL(url)
     urls.clear()
@@ -59,19 +107,21 @@ function initPracticeRecorder() {
       const info = document.createElement('p')
       info.textContent = new Date(record.created).toLocaleString() + ' · ' + recordingTime(record.duration)
         + (record.temporary ? ' · Not saved — download now' : ' · Saved locally')
-      const audio = document.createElement('audio')
+      const isVideo = record.kind === 'video' || record.blob.type.startsWith('video/')
+      const audio = document.createElement(isVideo ? 'video' : 'audio')
+      if (isVideo) audio.playsInline = true
       const url = URL.createObjectURL(record.blob)
       urls.add(url)
       audio.controls = true
       audio.preload = 'none'
       audio.src = url
       audio.addEventListener('play', () => {
-        for (const other of list.querySelectorAll('audio')) if (other !== audio) other.pause()
+        for (const other of list.querySelectorAll('audio,video')) if (other !== audio) other.pause()
       })
       const actions = document.createElement('div')
       actions.className = 'mini-actions'
       const download = document.createElement('button')
-      download.textContent = 'Download audio'
+      download.textContent = isVideo ? 'Download video' : 'Download audio'
       download.onclick = () => {
         const a = document.createElement('a')
         a.href = url
@@ -97,11 +147,15 @@ function initPracticeRecorder() {
     start.disabled = !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined'
     stop.disabled = true
     name.disabled = false
+    mode.disabled = false
     status.textContent = message
+    cameraControls()
   }
   function release(s) {
     clearInterval(s.timer)
-    s.stream?.getTracks().forEach(track => track.stop())
+    tracksOff(s.stream)
+    if (preview.srcObject === s.stream) showCamera(null)
+    cameraStatus.textContent = 'Camera off. Microphone off.'
   }
   function stopRecording(reason = '') {
     const s = session
@@ -109,13 +163,13 @@ function initPracticeRecorder() {
     s.stopping = true
     s.reason = reason
     stop.disabled = true
-    status.textContent = 'Stopping microphone…'
+    status.textContent = 'Stopping recording…'
     if (s.recorder && s.recorder.state !== 'inactive') {
       try { s.recorder.stop() } catch {
         release(s); session = null; resetControls('Unable to finish the recording.')
       }
     } else if (!s.recorder) {
-      release(s); session = null; resetControls('Microphone request canceled.')
+      release(s); session = null; resetControls('Recording permission request canceled.')
     }
   }
   async function finish(s) {
@@ -125,11 +179,11 @@ function initPracticeRecorder() {
     elapsed.textContent = recordingTime(duration)
     const blob = new Blob(s.chunks, { type:s.recorder.mimeType || s.chunks[0]?.type || '' })
     if (!blob.size) {
-      session = null; resetControls('No audio was captured. Try again.'); return
+      session = null; resetControls('No media was captured. Try again.'); return
     }
     const record = { id:crypto.randomUUID?.() || Date.now()+'-'+Math.random(), name:s.name,
-      created:s.started, duration, blob }
-    status.textContent = 'Saving audio on this device…'
+      created:s.started, duration, blob, kind:s.video ? 'video' : 'audio' }
+    status.textContent = 'Saving recording on this device…'
     try {
       await recordingTransaction('readwrite', store => store.put(record))
     } catch {
@@ -139,22 +193,32 @@ function initPracticeRecorder() {
     session = null
     render()
     resetControls(record.temporary ? 'Storage unavailable. Download this take before closing.'
-      : (s.reason ? s.reason + ' · ' : '') + 'Saved locally. Microphone off.')
+      : (s.reason ? s.reason + ' · ' : '') + 'Saved locally. Camera and microphone off.')
   }
   start.onclick = async () => {
-    if (session) return
-    for (const audio of list.querySelectorAll('audio')) audio.pause()
-    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false }
+    if (session || !devicesAvailable() || typeof MediaRecorder === 'undefined') return
+    for (const audio of list.querySelectorAll('audio,video')) audio.pause()
+    const video = mode.value === 'video' || mode.value === 'silent'
+    const microphone = mode.value !== 'silent'
+    // Release preview before requesting the selected recording inputs; never open a second camera.
+    stopPreview()
+    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false, video, microphone }
     session = s
-    start.disabled = true; stop.disabled = false; name.disabled = true
+    start.disabled = true; stop.disabled = false; name.disabled = true; mode.disabled = true
+    cameraControls()
     elapsed.textContent = '0:00'
-    status.textContent = 'Waiting for microphone permission…'
+    status.textContent = 'Waiting for ' + (video ? (microphone ? 'camera and microphone' : 'camera') : 'microphone') + ' permission…'
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio:true, video:false })
+      const stream = await navigator.mediaDevices.getUserMedia({ audio:microphone, video:video ? cameraConstraints : false })
       if (session !== s || s.stopping) { stream.getTracks().forEach(t => t.stop()); return }
       s.stream = stream
-      const mimeType = recordingMime(MediaRecorder)
-      s.recorder = mimeType ? new MediaRecorder(stream,{mimeType}) : new MediaRecorder(stream)
+      if (video) showCamera(stream)
+      const mimeType = recordingMime(MediaRecorder, video)
+      const options = {...(mimeType ? {mimeType} : {}), ...(video ? {videoBitsPerSecond:1500000} : {})}
+      s.recorder = new MediaRecorder(stream, options)
+      for (const track of stream.getTracks()) track.addEventListener?.('ended', () => {
+        if (session === s) stopRecording('Input disconnected')
+      })
       s.recorder.ondataavailable = e => {
         if (e.data.size) { s.chunks.push(e.data); s.bytes += e.data.size }
         if (s.bytes >= RECORDING_MAX_BYTES) stopRecording('Size limit reached')
@@ -163,7 +227,9 @@ function initPracticeRecorder() {
       s.recorder.onerror = () => stopRecording('Recorder stopped after an error')
       s.started = Date.now()
       s.recorder.start(1000)
-      status.textContent = '● Recording — microphone on'
+      const inputs = video ? (microphone ? 'webcam and microphone on' : 'webcam on · microphone off') : 'microphone on'
+      status.textContent = '● Recording — ' + inputs
+      cameraStatus.textContent = inputs
       s.timer = setInterval(() => {
         const ms = Date.now()-s.started
         elapsed.textContent = recordingTime(ms)
@@ -171,18 +237,24 @@ function initPracticeRecorder() {
       },250)
     } catch {
       release(s)
-      if (session === s) { session = null; resetControls('Could not start microphone. Check device and permission.') }
+      if (session === s) { session = null; resetControls('Could not start recording. Check camera/microphone permissions and device.') }
     }
   }
   stop.onclick = () => stopRecording()
-  window.addEventListener('practice-away', () => stopRecording('Left Practice Stage'))
-  window.addEventListener('studio-away', () => stopRecording('Left studio'))
+  function leave(reason) {
+    if (session) stopRecording(reason)
+    else stopPreview()
+    for (const media of list.querySelectorAll('audio,video')) media.pause()
+  }
+  window.addEventListener('practice-away', () => leave('Left Practice Stage'))
+  window.addEventListener('studio-away', () => leave('Left studio'))
+  document.addEventListener?.('visibilitychange', () => { if (document.hidden) leave('Page hidden') })
   window.addEventListener('beforeunload', e => {
     if (session || [...records.values()].some(r=>r.temporary)) { e.preventDefault(); e.returnValue = '' }
   })
-  window.addEventListener('pagehide', () => { if (session) release(session) })
+  window.addEventListener('pagehide', () => { if (session) release(session); stopPreview() })
   resetControls(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined'
-    ? 'Microphone recording is unavailable on this device.' : 'Microphone off')
+    ? 'Media recording is unavailable on this device.' : 'Camera and microphone off')
   render()
   recordingTransaction('readonly', store=>store.getAll()).then(saved => {
     for (const record of saved) if (record.blob instanceof Blob && !records.has(record.id)) records.set(record.id,record)

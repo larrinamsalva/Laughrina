@@ -16,7 +16,7 @@ Laughrina is a playful, local-first comedy companion inspired by warm storytelli
 - **Wildflower Wit** — nature, plants, boundaries, and soft-hearted mischief
 - **Gentle Fire** — three levels of playful roasts
 
-Use the three Studio workspaces: Joke Generator (moods, categories, Gentle Fire, search and favorites), Writing Studio (Joke Garden, sets and coaching), and Practice Stage (timer, microphone recorder, accessible speech and captions, soundboard and ratings). Capture a setup and punchline in Joke Garden, use Would You Laugh? for local writing feedback, order jokes in Set Builder and rehearse from saved sets on Practice Stage. The Studio maintains its own theme, favorites, writing, sets, roast heat and latest practice rating.
+Use the three Studio workspaces: Joke Generator (moods, categories, Gentle Fire, search and favorites), Writing Studio (Joke Garden, sets and coaching), and Practice Stage (timer, webcam preview, audio/video recorder, accessible speech and captions, soundboard and ratings). Capture a setup and punchline in Joke Garden, use Would You Laugh? for local writing feedback, order jokes in Set Builder and rehearse from saved sets on Practice Stage. The Studio maintains its own theme, favorites, writing, sets, roast heat and latest practice rating.
 
 ## Comedy Without Barriers
 

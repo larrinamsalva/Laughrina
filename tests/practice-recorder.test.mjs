@@ -57,3 +57,69 @@ test('recording starts only after a click, stops tracks and retains a take when 
   assert.equal($('#recordingsList').children[0].children[0].textContent,'My first set')
   assert.equal($('#recordStop').disabled,true)
 })
+
+test('webcam preview, camera plus mic, silent video and cancellation release their streams', async () => {
+  const elements = new Map()
+  function element(tag = '') { return {tag,children:[],value:'',textContent:'',disabled:false,hidden:false,srcObject:null,
+    append(...children){this.children.push(...children)},replaceChildren(){this.children=[]},
+    querySelectorAll(){return []},addEventListener(){},play(){return Promise.resolve()},click(){this.onclick?.()},remove(){}} }
+  const $ = id => {if (!elements.has(id))elements.set(id,element());return elements.get(id)}
+  const requests=[], streams=[], listeners={}
+  let pending
+  function streamFor(opts) {
+    const tracks = [opts.audio,opts.video].filter(Boolean).map(()=>({stopped:0,stop(){this.stopped++},addEventListener(){}}))
+    const stream={getTracks:()=>tracks}
+    streams.push(tracks)
+    return stream
+  }
+  class Recorder {
+    static isTypeSupported(){return true}
+    constructor(s,options){this.stream=s;this.mimeType=options.mimeType;this.state='inactive'}
+    start(){this.state='recording'}
+    stop(){this.state='inactive';this.ondataavailable({data:new Blob(['video'],{type:this.mimeType})});this.onstop()}
+  }
+  const ctx = { $,document:{createElement:element,body:element()}, navigator:{mediaDevices:{getUserMedia:opts=>{
+    requests.push(opts)
+    if(pending) return new Promise(resolve=>{pending.resolve=()=>resolve(streamFor(opts))})
+    return Promise.resolve(streamFor(opts))
+  }}}, window:{addEventListener:(type,cb)=>listeners[type]=cb}, MediaRecorder:Recorder,Blob,
+    URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},crypto:{randomUUID:()=> 'take-'+requests.length},
+    indexedDB:{open(){throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},notifyStudio(){},confirmAction(){} }
+  runInNewContext(readFileSync('practice-recorder.js','utf8'),ctx)
+  assert.equal(requests.length,0)
+  await $('#cameraStart').onclick()
+  assert.equal(requests[0].audio,false); assert.ok(requests[0].video)
+  assert.equal($('#recordPreview').hidden,false)
+  assert.match($('#cameraStatus').textContent,/microphone off.*not recording/)
+  $('#cameraStop').onclick()
+  assert.equal(streams[0][0].stopped,1)
+  assert.equal($('#recordPreview').hidden,true)
+  $('#recordMode').value='video'
+  await $('#recordStart').onclick()
+  assert.equal(requests[1].audio,true);assert.ok(requests[1].video)
+  assert.equal($('#cameraStart').disabled,true)
+  assert.equal($('#recordMode').disabled,true)
+  $('#recordStop').onclick()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.ok(streams[1].every(track=>track.stopped===1))
+  assert.equal($('#recordingsList').children[0].children[2].tag,'video')
+  assert.equal($('#recordingsList').children[0].children[3].children[0].textContent,'Download video')
+  $('#recordMode').value='silent'
+  await $('#recordStart').onclick()
+  assert.equal(requests[2].audio,false);assert.ok(requests[2].video)
+  listeners['practice-away']()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(streams[2][0].stopped,1)
+  assert.equal($('#recordPreview').hidden,true)
+  pending={}
+  const request=$('#cameraStart').onclick()
+  listeners['practice-away']()
+  pending.resolve()
+  await request
+  assert.equal(streams[3][0].stopped,1)
+  assert.equal($('#recordPreview').hidden,true)
+  assert.equal($('#cameraStart').disabled,false)
+  const file=recordingFilename({name:'Video',created:0,kind:'video',blob:{type:'video/mp4'}})
+  assert.ok(file.endsWith('.mp4'))
+  assert.equal(recordingMime({isTypeSupported:t=>t==='video/mp4'},true),'video/mp4')
+})
