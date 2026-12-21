@@ -525,114 +525,193 @@ function styleHair(h, style, c, hat) {
       shape('cone', sp, i === -2 ? accent : c, 0, 0, 0, 0.25, 0.422, 0.35)
     }
 }
-function headwear(h, k, c, hair) {
-  if (!k) return
-  const p = group(h, 0, [2, 6].includes(hair) ? 0.056 : 0, 0)
-  const trim = tint(c, -0.33)
-  if (k === 1 || k === 2) {
-    oval(p, c, 0, 0.632, -0.057, 1.18, 0.694, 1.128)
-    if (k === 1) {
-      oval(p, trim, 0, 0.595, 0.787, 1.042, 0.092, 0.705)
-      oval(p, c, 0, 0.627, 0.795, 1.038, 0.084, 0.701)
-      ball(p, trim, 0, 1.328, 0, 0.114, 0.065, 0.114)
-      star(p, W, 0, 0.921, 1.014, 0.181)
-    } else {
-      tube(p, trim, 0, 0.612, -0.036, 1.18, 0.116, 1.154)
-      ball(p, W, 0, 1.344, 0, 0.198)
-      box(p, W, 0, 0.604, 1.114, 0.131, 0.104, 0.028)
+// Continuous fabric shells with shaped crowns and brims. A shared mesh cache
+// keeps geometry reusable when the avatar changes color or animation pose.
+function hatShell(p, c, id, rings, sculpt = (x,y,z) => [x,y,z], from = 0, sweep = Math.PI*2) {
+  return mesh(p,c,'hat-shell-'+id,()=>{
+    const v=[],indices=[],segments=48
+    for (const [rx,ry,rz] of rings) {
+      for(let i=0;i<=segments;i++){
+        const t=from+sweep*i/segments
+        v.push(...sculpt(rx*Math.sin(t),ry,rz*Math.cos(t),t))
+      }
     }
-  }
-  if (k === 3 || k === 5 || k === 6) {
-    const b = group(p, 0, 0.683, -0.04)
-    oval(b, c, 0, 0, 0, k === 5 ? 1.48 : 1.326, 0.092, 1.262)
-    if (k === 3) {
-      flare(b, c, 0, 0.291, 0, 0.881, 1.077, 0.329)
-      for (const d of side) ball(b, c, d * 0.391, 0.593, 0, 0.468, 0.115, 0.822)
-    } else if (k === 5) oval(b, c, 0, 0.062, 0, 1.058, 0.607, 1.027)
-    else {
-      flare(b, c, 0, 0.392, 0, 0.993, 0.919, 0.425)
-      tube(b, c, 0, 0.828, 0, 0.995, 0.042, 0.995)
+    for(let row=0;row<rings.length-1;row++)for(let i=0;i<segments;i++){
+      const a=row*(segments+1)+i,b=a+segments+1
+      indices.push(a,a+1,b,b,a+1,b+1)
     }
-    tube(b, k === 3 ? '#603721' : trim, 0, 0.141, 0, k === 6 ? 0.973 : 1.077, 0.09, k === 6 ? 0.973 : 1.051)
-    if (k === 5) {
-      shape('heart', b, ruby, 0.418, 0.184, 0.999, 0.146)
-      shape('heart', b, ruby, 0.601, 0.174, 0.882, 0.144)
-    } else star(b, gold, 0, 0.157, k === 6 ? 0.984 : 1.055, 0.124)
+    const g=new BufferGeometry()
+    g.setAttribute('position',new Float32BufferAttribute(v,3))
+    g.setIndex(indices);g.computeVertexNormals()
+    return g
+  })
+}
+function hatBand(p,c,id,y,rx,rz,h,sculpt){
+  return hatShell(p,c,id,[[rx-.015,y-h,rz-.015],[rx,y-h*.87,rz],[rx,y+h*.87,rz],[rx-.015,y+h,rz-.015]],sculpt)
+}
+function hatBrim(p,c,id,y,rx,rz,sculpt,inner=1){
+  const rim=tint(c,-.19)
+  // A rounded, double-sided brim, with a contrasting narrow bound edge.
+  hatShell(p,c,id+'-brim',[[inner,y-.045,inner*.97],[rx-.025,y-.045,rz-.025],
+    [rx,y-.018,rz],[rx,y+.018,rz],[rx-.025,y+.045,rz-.025],[inner,y+.045,inner*.97]],sculpt)
+  hatBand(p,rim,id+'-edge',y,rx+.004,rz+.004,.025,sculpt)
+}
+function billedHat(p,c,id,y){
+  // Rounded curved peak: narrow near the temples, projecting farther at center.
+  const shape = (x,h,z,t) => [x,h-.085*Math.pow(Math.sin(t),2)-.24*Math.max(0,z-1),z]
+  const sector=[-1.36,2.72]
+  hatShell(p,c,id+'-peak',[[1.04,y-.035,.98],[1.10,y-.035,1.56],[1.13,y-.015,1.68],
+    [1.13,y+.014,1.68],[1.10,y+.035,1.56],[1.04,y+.035,.98]],shape,...sector)
+  hatShell(p,tint(c,-.25),id+'-binding',[[1.13,y-.022,1.68],[1.145,y-.012,1.69],
+    [1.145,y+.012,1.69],[1.13,y+.022,1.68]],shape,...sector)
+  for(const [i,r] of [1.48,1.59].entries()){
+    const pts=Array.from({length:9},(_,j)=>{
+      const t=-1.30+2.60*j/8
+      return shape((1.045+i*.04)*Math.sin(t),y+.044,r*Math.cos(t),t)
+    })
+    arc(p,tint(c,-.13),.009,...pts)
   }
-  if (k === 4) {
-    const crown = group(p, 0, 0.661, -0.026)
-    tube(crown, c, 0, 0.072, 0, 0.854, 0.118, 0.85)
-    for (let i = 0; i < 9; i++) {
-      const t = (i * 2 * Math.PI) / 9,
-        s = group(crown, 0.72 * Math.sin(t), 0.21, 0.72 * Math.cos(t))
-      shape('cone', s, c, 0, 0, 0, 0.283, 0.252, 0.283)
-      ball(s, gold, 0, 0.238, 0, 0.061)
-    }
-    ball(crown, ruby, 0, 0.106, 0.863, 0.105, 0.137, 0.084)
-  }
-  if (k === 7) {
-    if (hair === 6) p.scale.set(1.135, 1.175, 1)
-    loop(p, c, 0, 0.136, 0, 1.044, 1.034, 0.068)
-    for (const d of side) {
-      const ear = group(p, d * 0.68, 1.053, 0)
-      ear.rotation.z = -0.33 * d
-      shape('cone', ear, c, 0, 0, 0, 0.391, 0.409, 0.273)
-      shape('cone', ear, '#ff94b3', 0, -0.052, 0.099, 0.245, 0.255, 0.202)
-    }
-  }
-  if (k === 8) {
-    const bow = group(p, 0.617, 0.791, hair === 6 ? 0.985 : 0.697)
-    bow.rotation.z = -0.498
-    for (const d of side) ball(bow, c, 0.257 * d, 0, 0, 0.218, 0.266, 0.153).rotation.z = -d * 0.264
-    ball(bow, trim, 0, 0, 0.121, 0.147)
-  }
-  if(k===9){
-    oval(p,c,0,.92,-.075,1.16,.37,1.07).rotation.z=-.13
-    tube(p,trim,0,.71,-.075,1.04,.083,1.03)
-    ball(p,trim,-.11,1.29,-.06,.08,.12,.08)
-  }
-  if(k===10 || k===15){
-    const b=group(p,0,.64,-.07)
-    oval(b,c,0,0,0,1.31,.09,1.25)
-    flare(b,c,0,.31,0,k===10?.92:.87,1.02,.34)
-    tube(b,trim,0,.15,0,1.025,.075,1.04)
-    if(k===15)oval(b,trim,0,.65,-.02,.76,.12,.63)
-    else box(b,W,.42,.17,.95,.15,.08,.026).rotation.z=-.16
-  }
-  if(k===11){
-    tube(p,c,0,.78,0,.94,.27,.93)
-    tube(p,trim,0,.59,0,.97,.095,.95)
+}
+function headwear(h,k,c,hair){
+  if(!k)return
+  const p=group(h,0,[2,6].includes(hair)?.056:0,0), trim=tint(c,-.28), light=tint(c,.18)
+  const flat=(x,y,z)=>[x,y,z]
+  if(k===1){
+    // Six-panel baseball cap, embroidered eyelets, top button and curved peak.
+    const dome=[[1.11,.55,1.06],[1.14,.69,1.08],[1.10,.91,1.04],
+      [.94,1.11,.9],[.65,1.29,.63],[.32,1.37,.32],[.01,1.39,.01]]
+    hatShell(p,c,'baseball',dome)
     for(let i=0;i<6;i++){
-      const t=i*Math.PI/3
-      ball(p,c,.61*Math.sin(t),1.15,.59*Math.cos(t),.44,.39,.44)
+      const t=(i+.5)*Math.PI/3
+      arc(p,trim,.012,...dome.slice(1).map(([rx,y,rz])=>[(rx+.007)*Math.sin(t),y+.008,(rz+.007)*Math.cos(t)]))
+      oval(p,trim,.99*Math.sin(t),.99,.93*Math.cos(t),.035,.036,.035)
     }
-    oval(p,c,0,1.36,0,.77,.27,.75)
-  }
-  if(k===12){
-    loop(p,'#4c9e72',0,.47,.01,1.02,.68,.095)
-    for(let j=0;j<8;j++){
-      const t=j*Math.PI*2/8
-      const f=group(p,1.025*Math.sin(t),.63+.15*Math.cos(t*2),.97*Math.cos(t))
-      f.rotation.y=t
-      for(let i=0;i<5;i++)ball(f,j%2?c:tint(c,.45),.105*Math.sin(i*1.257),.105*Math.cos(i*1.257),0,.095)
-      ball(f,gold,0,0,.08,.07)
+    hatBand(p,trim,'baseball-band',.59,1.12,1.07,.047)
+    billedHat(p,c,'baseball',.59)
+    oval(p,trim,0,1.395,0,.095,.045,.095)
+    star(p,W,0,.92,1.055,.13)
+  }else if(k===2){
+    // Ribbed knit beanie, a thick folded cuff, and a fluffy pom-pom.
+    const knit=(x,y,z,t)=>{const r=1+.013*Math.cos(t*24);return [x*r,y,z*r]}
+    hatShell(p,c,'beanie',[[1.10,.53,1.06],[1.13,.76,1.09],[1.07,.98,1.04],[.87,1.19,.83],
+      [.51,1.36,.50],[.12,1.43,.12],[.01,1.44,.01]],knit)
+    hatBand(p,trim,'beanie-fold',.66,1.16,1.12,.14,knit)
+    for(let i=0;i<32;i++){
+      const t=i*Math.PI/16
+      arc(p,light,.014,[1.158*Math.sin(t),.56,1.121*Math.cos(t)],
+        [1.172*Math.sin(t),.66,1.137*Math.cos(t)],[1.158*Math.sin(t),.76,1.122*Math.cos(t)])
     }
-  }
-  if(k===13){
-    loop(p,c,0,.14,0,1.05,1.01,.065)
+    ball(p,c,0,1.45,0,.15)
+    for(let j=0;j<9;j++){const t=j*Math.PI*2/9;ball(p,light,.115*Math.sin(t),1.45,.115*Math.cos(t),.06)}
+    box(p,W,.36,.63,1.055,.12,.074,.027).rotation.y=.32
+  }else if(k===3){
+    // Western felt hat with side-upturned brim and a pinched, creased crown.
+    const curl=(x,y,z)=>[x,y+.28*Math.pow(Math.abs(x)/1.47,4)-.10*Math.pow(Math.abs(z)/1.38,4),z]
+    hatBrim(p,c,'western',.63,1.47,1.38,curl,.96)
+    const crease=(x,y,z)=>[x,y-.15*Math.exp(-x*x*12)*Math.max(0,y-1.02)*3,z]
+    hatShell(p,c,'western-crown',[[1.02,.61,1.01],[1.03,.75,1.02],[.93,1.10,.94],[.85,1.30,.87],[.55,1.33,.61],[.02,1.31,.02]],crease)
+    hatBand(p,'#63391e','western-leather',.77,1.045,1.03,.067)
+    box(p,gold,.56,.77,.899,.105,.083,.028).rotation.y=.5
+    box(p,'#63391e',.56,.77,.92,.06,.042,.025).rotation.y=.5
+  }else if(k===4){
+    // Polished costume crown, rolled rim, raised jewels and sculpted points.
+    const a=group(p,0,.64,0)
+    hatBand(a,trim,'crown-rim',.06,1.00,.98,.065)
+    hatShell(a,c,'crown-body',[[1,.07,.98],[1.02,.23,1.0],[1.03,.30,1.01]])
+    for(let i=0;i<8;i++){
+      const t=i*Math.PI/4,b=group(a,Math.sin(t),.27,Math.cos(t)*.98)
+      b.rotation.y=t
+      shape('cone',b,c,0,.1,0,.20,.25,.135)
+      ball(b,light,0,.31,0,.054)
+      oval(b,i%2?ruby:'#27c4ce',0,-.11,.08,.073,.09,.04)
+    }
+  }else if(k===5){
+    // Broad fabric sunhat: soft waves in the brim and a wrapped ribbon.
+    const wave=(x,y,z,t)=>[x,y+.09*Math.sin(t*4)*Math.pow(Math.hypot(x,z)/1.55,3)-.07*Math.max(0,z-1),z]
+    hatBrim(p,c,'sunhat',.66,1.54,1.43,wave)
+    hatShell(p,c,'sunhat-crown',[[1.06,.62,1.03],[1.07,.81,1.04],[.97,1.01,.95],[.69,1.22,.68],[.30,1.29,.3],[.01,1.30,.01]])
+    hatBand(p,trim,'sunhat-ribbon',.76,1.08,1.05,.09)
+    const bow=group(p,.98,.76,.47);bow.rotation.y=1.12
+    for(const d of side)oval(bow,trim,d*.15,0,0,.18,.105,.06).rotation.z=d*.25
+    ball(bow,light,0,0,.06,.07)
+  }else if(k===6){
+    hatBrim(p,c,'top-hat',.63,1.29,1.20,flat,.89)
+    hatShell(p,c,'top-hat-crown',[[.96,.62,.94],[.96,.78,.94],[.93,1.1,.91],[.99,1.34,.96],[1.01,1.38,.98],
+      [.99,1.42,.96],[.01,1.42,.01]])
+    hatBand(p,trim,'top-hat-satin',.78,.985,.965,.10)
+    box(p,light,.48,.78,.846,.13,.10,.028).rotation.y=.5
+  }else if(k===7 || k===13){
+    // Padded headband and layered plush fabric ears with an inset lining.
+    if(hair===6)p.scale.set(1.075,1.06,1)
+    loop(p,trim,0,.13,0,1.045,1.005,.053)
     for(const d of side){
-      const ear=group(p,d*.44,1.10,-.01)
-      ear.rotation.z=-d*.22
-      oval(ear,c,0,.25,0,.23,.49,.19)
-      oval(ear,'#ffa5c7',0,.25,.13,.125,.34,.07)
+      const ear=group(p,d*(k===7?.69:.46),k===7?1.04:1.07,-.03)
+      ear.rotation.z=-d*(k===7?.32:.19)
+      if(k===7){
+        shape('cone',ear,c,0,0,0,.34,.43,.25)
+        shape('cone',ear,'#ff9cbc',0,-.043,.12,.21,.28,.11)
+      }else{
+        oval(ear,c,0,.23,0,.22,.45,.16)
+        oval(ear,'#ffa5c7',0,.23,.125,.123,.335,.047)
+        arc(ear,tint(c,-.13),.012,[-.12,.05,.11],[-.18,.26,.10],[-.10,.52,.10],[0,.59,.09])
+      }
     }
+  }else if(k===8){
+    const bow=group(p,.65,.83,hair===6?.985:.76);bow.rotation.z=-.42
+    for(const d of side){
+      oval(bow,c,d*.23,0,0,.24,.175,.11).rotation.z=d*.20
+      arc(bow,trim,.015,[d*.06,0,.10],[d*.22,.055,.105],[d*.36,.09,.07])
+      oval(bow,c,d*.11,-.15,0,.095,.23,.065).rotation.z=d*.28
+    }
+    oval(bow,trim,0,0,.11,.097,.124,.078)
+  }else if(k===9){
+    // Soft slouched beret, tucked lower edge and a small fabric tab.
+    const drape=(x,y,z,t)=>[x-.16*Math.max(0,y-.75),y-.12*x+.045*Math.cos(t*3)*Math.hypot(x,z),z]
+    hatShell(p,c,'beret',[[1.03,.67,1.01],[1.15,.79,1.10],[1.24,.92,1.12],
+      [1.22,1.05,1.09],[.91,1.19,.93],[.50,1.27,.48],[.01,1.29,.01]],drape)
+    hatBand(p,trim,'beret-band',.70,1.055,1.035,.065,drape)
+    oval(p,trim,-.10,1.31,0,.055,.10,.055).rotation.z=.25
+  }else if(k===10){
+    // Bucket hat with a downward fabric brim, two rows of stitched binding.
+    const droop=(x,y,z)=>[x,y-.24*Math.max(0,Math.hypot(x,z)-.96),z]
+    hatBrim(p,c,'bucket',.68,1.34,1.30,droop)
+    hatShell(p,c,'bucket-crown',[[1.055,.65,1.035],[1.03,.81,1.01],[.95,1.21,.94],[.93,1.28,.92],[.84,1.31,.83],[.01,1.31,.01]])
+    hatBand(p,trim,'bucket-seam',.72,1.06,1.04,.035)
+    hatBand(p,tint(c,-.16),'bucket-stitch',.715,1.24,1.21,.012,droop)
+    box(p,W,.36,.80,.98,.12,.065,.02).rotation.y=.3
+  }else if(k===11){
+    // Chef's toque: clean lower band and vertical pleats in the puffed crown.
+    hatBand(p,c,'chef-band',.79,1.01,.99,.22)
+    hatBand(p,trim,'chef-edge',.59,1.02,1.0,.026)
+    const pleat=(x,y,z,t)=>{const s=1+.032*Math.cos(t*14);return [x*s,y,z*s]}
+    hatShell(p,c,'chef-crown',[[.98,.96,.96],[1.08,1.13,1.06],[1.04,1.40,1.02],
+      [.82,1.57,.80],[.44,1.63,.43],[.01,1.65,.01]],pleat)
+  }else if(k===12){
+    const band=group(p,0,.64,0);hatBand(band,'#437d49','flower-base',0,1.04,1.01,.045)
+    for(let j=0;j<10;j++){
+      const t=j*Math.PI/5, f=group(band,1.04*Math.sin(t),.035,1.01*Math.cos(t));f.rotation.y=t
+      oval(f,'#71ac58',-.15,0,0,.15,.055,.042).rotation.z=.5
+      oval(f,'#568f4c',.15,0,0,.15,.055,.042).rotation.z=-.5
+      for(let i=0;i<6;i++)oval(f,j%2?c:light,.10*Math.sin(i*Math.PI/3),.10*Math.cos(i*Math.PI/3),.04,.088,.082,.044)
+      ball(f,gold,0,0,.093,.055)
+    }
+  }else if(k===14){
+    // Open-top sport visor with adjustable fabric band and curved peak.
+    hatBand(p,c,'visor-band',.66,1.17,1.13,.102)
+    hatBand(p,trim,'visor-upper',.76,1.17,1.13,.018)
+    billedHat(p,c,'visor',.58)
+    box(p,light,0,.67,1.13,.18,.064,.024)
+  }else if(k===15){
+    // Pinched fedora crown, center dent, satin ribbon and snap brim.
+    const snap=(x,y,z)=>[x,y+.12*Math.pow(x/1.35,2)-.15*Math.max(0,z-0.8),z]
+    hatBrim(p,c,'fedora',.65,1.32,1.27,snap,.98)
+    const dent=(x,y,z)=>[x*(1-.10*Math.max(0,z)*Math.max(0,y-.95)*3),
+      y-.15*Math.exp(-x*x*14)*Math.max(0,y-1.03)*4,z]
+    hatShell(p,c,'fedora-crown',[[1.01,.63,1.00],[1.04,.75,1.02],[.96,1.03,.95],[.87,1.26,.84],[.57,1.31,.61],[.01,1.31,.01]],dent)
+    hatBand(p,trim,'fedora-ribbon',.77,1.05,1.035,.085)
+    const ribbon=group(p,.86,.77,.59);ribbon.rotation.y=.95
+    box(ribbon,trim,0,0,.03,.23,.14,.045);box(ribbon,light,0,0,.06,.07,.15,.032)
   }
-  if(k===14){
-    tube(p,c,0,.59,0,1.145,.10,1.075)
-    oval(p,c,0,.54,.745,1.05,.065,.67)
-    box(p,W,0,.59,.99,.20,.074,.028)
-  }
-
 }
 
 function clothes(root, a, c, skin, shoeColor) {

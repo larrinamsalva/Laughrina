@@ -14,7 +14,7 @@ const frames = {
   build: [0, 2.498, 0, 0],
   outfit: [-0.903, 1.147, -0.173, 0],
   shoe: [-1.7, 0.668, -0.49, 0.161],
-  hat: [1.14, 1.43, -0.16, 0],
+  hat: [1.12, 1.64, -0.62, 0],
   glasses: [0.65, 1.056, 0, 0],
   earring: [0.53, 1.25, -0.16, 0],
   bow: [1.02, 1.30, -0.05, 0],
@@ -63,6 +63,7 @@ if (resize) {
     photo({ ...standard(), ...attrs }, 'full', i, '/tmp/gg-' + i + '.png')
 } else
   for (const [key, options] of Object.entries(looks)) {
+    if (process.argv.includes('--hats') && key !== 'hat') continue
     options.forEach((_, n) => {
       const path = 'public/looks/' + key + n + '.webp'
       if (process.argv.includes('--missing') && existsSync(path)) return
