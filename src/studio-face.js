@@ -95,6 +95,10 @@ function mount() {
 byId('changeAvatar').onclick = choose
 byId('cancelAvatar').onclick = () => chooser.close()
 window.addEventListener('studio-ready', mount)
+window.addEventListener('studio-workspace', event => {
+  if (event.detail === 'writing') host?.pause(true)
+  else if (host && family) showPerformer()
+})
 window.addEventListener('studio-away', () => {
   chooser.close()
   host?.pause(true)
@@ -113,7 +117,7 @@ window.addEventListener('storage', (event) => {
 document.addEventListener('click', (event) => {
   const target = event.target.closest('button')
   if (!target) return
-  if (target.matches('#nextButton,#roastButton,#toolboxNext,#modePrevious,#modeNext,.mood-chip')) host?.act('laugh')
+  if (target.matches('#nextButton,#roastButton,#modePrevious,#modeNext,.mood-chip')) host?.act('laugh')
   if (target.matches('#favoriteButton,#saveIdea,#saveSet')) host?.act('cheer')
 })
 mount()

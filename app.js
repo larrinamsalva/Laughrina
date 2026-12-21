@@ -161,7 +161,7 @@ let favorites = load('laughrina-favorites', []),
 function showJoke(mode = currentMode) {
   currentMode = mode === 'random' ? rand(Object.keys(modes)) : mode
   const pool = modes[currentMode].jokes
-  const [text, tag] = rand(pool.length > 1 ? pool.filter((j) => j[0] !== currentJoke.text) : pool)
+  const [text, tag] = rand(pool.length > 1 ? pool.filter((j) => j[0] !== toolboxJoke?.text) : pool)
   currentJoke = { text, tag, mode: currentMode }
   $('#jokeText').textContent = text
   $('#jokeTag').textContent = `— ${tag}`
@@ -192,22 +192,17 @@ function renderControls() {
   }
   $('#modePrevious').onclick = () => move(-1)
   $('#modeNext').onclick = () => move(1)
-  $('#toolboxNext').onclick = () => showJoke(select.value)
-  $('#toolboxSave').onclick = () => toggleJokeFavorite(toolboxJoke)
 }
 function syncToolboxJoke(joke) {
   if (!modes[joke.mode]) return
   toolboxJoke = joke
   $('#modeSelect').value = joke.mode
   $('#modeNote').textContent = modes[joke.mode].note
-  $('#toolboxText').textContent = joke.text
-  $('#toolboxTag').textContent = '— ' + joke.tag
 }
 function updateFavorite() {
-  const yes = favorites.some((x) => x.text === currentJoke.text)
-  $('#favoriteButton').textContent = yes ? '♥ Saved' : '♡ Save'
-  $('#toolboxSave').disabled = !toolboxJoke
-  $('#toolboxSave').textContent = toolboxJoke && favorites.some(x => x.text === toolboxJoke.text) ? '♥ Saved' : '♡ Save joke'
+  const yes = toolboxJoke && favorites.some((x) => x.text === toolboxJoke.text)
+  $('#favoriteButton').disabled = !toolboxJoke
+  $('#favoriteButton').textContent = yes ? '♥ Saved' : '♡ Save joke'
   $('#roastSave').disabled = !lastRoast
   const roastSaved = lastRoast && favorites.some((x) => x.text === lastRoast.text)
   $('#roastSave').textContent = roastSaved ? '♥ Roast saved' : '♡ Save roast'
@@ -364,15 +359,35 @@ function renderSets() {
       }),
   )
 }
+let activeWorkspace = 'generator', writingTab = 'garden'
 function switchTab(id) {
-  if (id !== 'practice') {
+  const writingTools = ['garden', 'sets', 'coach']
+  if (writingTools.includes(id)) writingTab = id
+  const workspace = writingTools.includes(id) || id === 'writing' ? 'writing' : id
+  if (!['generator', 'writing', 'practice'].includes(workspace)) return
+  if (activeWorkspace === 'practice' && workspace !== 'practice') {
     if (running) pauseTimer()
     window.dispatchEvent(new Event('practice-away'))
   }
-  document.querySelectorAll('.studio-panel').forEach((x) => x.classList.toggle('active', x.id === id))
-  document.querySelectorAll('.studio-tab').forEach((x) => x.classList.toggle('active', x.dataset.tab === id))
-  if (id === 'practice') window.dispatchEvent(new Event('practice-enter'))
-  $('#' + id).scrollIntoView({
+  activeWorkspace = workspace
+  document.querySelectorAll('.studio-workspace').forEach(page => {
+    const active = page.id === workspace
+    page.hidden = !active
+    page.classList.toggle('active', active)
+  })
+  for (const panel of document.querySelectorAll('#writing .studio-panel')) {
+    panel.classList.toggle('active', panel.id === writingTab)
+  }
+  for (const button of document.querySelectorAll('.workspace-tab, .studio-tab')) {
+    const active = button.dataset.workspace ? button.dataset.workspace === workspace : button.dataset.tab === writingTab
+    button.classList.toggle('active', active)
+    button.setAttribute('aria-pressed', String(active))
+  }
+  const artistSlot = workspace === 'practice' ? $('#practiceArtist') : $('#generatorArtist')
+  if ($('#studioPerformer').parentElement !== artistSlot) artistSlot.append($('#studioPerformer'))
+  if (workspace === 'practice') window.dispatchEvent(new Event('practice-enter'))
+  window.dispatchEvent(new CustomEvent('studio-workspace', { detail: workspace }))
+  document.querySelector('.workspace-nav').scrollIntoView({
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     block: 'start',
   })
@@ -452,7 +467,7 @@ function initTimer() {
   })
   selectTimer(60)
 }
-$('#nextButton').onclick = () => (currentJoke.mode === 'Gentle Fire' ? $('#roastButton').click() : showJoke())
+$('#nextButton').onclick = () => showJoke($('#modeSelect').value)
 function toggleJokeFavorite(joke) {
   if (!joke) return
   const next = favorites.some((x) => x.text === joke.text)
@@ -463,7 +478,7 @@ function toggleJokeFavorite(joke) {
   renderFavorites()
   updateFavorite()
 }
-$('#favoriteButton').onclick = () => toggleJokeFavorite(currentJoke)
+$('#favoriteButton').onclick = () => toggleJokeFavorite(toolboxJoke)
 $('#roastSave').onclick = () => toggleJokeFavorite(lastRoast)
 $('#clearFavorites').onclick = () => {
   if (!favorites.length) return notifyStudio('There are no saved laughs to clear.')
@@ -487,9 +502,6 @@ function showRoast(text, heat) {
   lastRoast = currentJoke = { text, tag: 'gentle fire', mode: 'Gentle Fire' }
   $('#roastHeatLabel').textContent = ['Warm tease', 'Crispy', 'Truth glitter'][Number(heat) - 1]
   $('#roastText').textContent = text
-  $('#jokeText').textContent = text
-  $('#jokeTag').textContent = '— gentle fire'
-  $('#modeLabel').textContent = 'GENTLE FIRE'
   updateFavorite()
 }
 $('#roastButton').onclick = () => {
@@ -511,7 +523,7 @@ $('#saveSet').onclick = () => {
 $('#startTimer').onclick = startTimer
 $('#pauseTimer').onclick = pauseTimer
 $('#resetTimer').onclick = resetTimer
-document.querySelectorAll('.studio-tab').forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)))
+document.querySelectorAll('.workspace-tab, .studio-tab').forEach((b) => (b.onclick = () => switchTab(b.dataset.workspace || b.dataset.tab)))
 document.querySelectorAll('#ratingButtons button').forEach(
   (b) =>
     (b.onclick = () => {

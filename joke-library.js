@@ -59,20 +59,23 @@ function initJokeLibrary() {
       btn.className = 'secondary-button'
       btn.textContent = 'Show on stage'
       btn.addEventListener('click', () => {
-        if (modes[joke.mode]) currentMode = joke.mode
         if (joke.heat) {
           document.getElementById('roastSlider').value = joke.heat
           store('laughrina-heat', Number(joke.heat))
           showRoast(joke.text, joke.heat)
+          document.getElementById('roastPanel').scrollIntoView({ block: 'center' })
+          document.getElementById('roastSave').focus({ preventScroll: true })
+        } else {
+          currentMode = joke.mode
+          currentJoke = { mode: joke.mode, text: joke.text, tag: joke.tag }
+          document.getElementById('jokeText').textContent = joke.text
+          document.getElementById('jokeTag').textContent = '— ' + joke.tag
+          document.getElementById('modeLabel').textContent = joke.mode.toUpperCase()
+          syncToolboxJoke(currentJoke)
+          updateFavorite()
+          document.querySelector('.stage-card').scrollIntoView({ block: 'center' })
+          document.getElementById('favoriteButton').focus({ preventScroll: true })
         }
-        currentJoke = { mode: joke.mode, text: joke.text, tag: joke.tag }
-        document.getElementById('jokeText').textContent = joke.text
-        document.getElementById('jokeTag').textContent = '— ' + joke.tag
-        document.getElementById('modeLabel').textContent = joke.mode.toUpperCase()
-        syncToolboxJoke(currentJoke)
-        updateFavorite()
-        document.querySelector('.stage-card').scrollIntoView({ block: 'center' })
-        document.getElementById('favoriteButton').focus({ preventScroll: true })
       })
       const save = document.createElement('button')
       save.className = 'secondary-button'

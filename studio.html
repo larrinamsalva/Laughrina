@@ -51,62 +51,24 @@
           </div>
           <button id="themeButton" class="icon-button" aria-label="Toggle theme">☾</button>
         </header>
-        <section class="welcome-card panel">
-          <div>
-            <p class="eyebrow">WELCOME TO YOUR COMEDY STUDIO</p>
-            <h2 id="welcomeLine">Every great comedian started with one small observation.</h2>
-            <p id="todaySmile" class="muted">Write the joke only you could write.</p>
-          </div>
-          <div class="quick-actions">
-            <button data-jump="garden">✍️ Write</button><button data-jump="practice">🎤 Practice</button
-            ><button data-jump="sets">🧩 Build a Set</button><button data-jump="coach">🌟 Coach My Joke</button>
-          </div>
-        </section>
-        <section class="dashboard-grid">
-          <article class="stat-card">
-            <span>🌱</span><strong id="dashIdeas">0</strong><small>Ideas planted</small>
-          </article>
-          <article class="stat-card">
-            <span>🌻</span><strong id="dashReady">0</strong><small>Stage ready</small>
-          </article>
-          <article class="stat-card">
-            <span>🧩</span><strong id="dashSets">0</strong><small>Saved sets</small>
-          </article>
-          <article class="stat-card">
-            <span>⭐</span><strong id="dashKeepers">0</strong><small>Saved laughs</small>
-          </article>
-        </section>
-        <section class="daily-card panel">
-          <div>
-            <p class="eyebrow">TODAY'S COMEDY SEED</p>
-            <h2 id="dailySeed">What ordinary thing secretly makes no sense?</h2>
-          </div>
-          <button id="useDailySeed" class="primary-button">Plant this seed 🌱</button>
-        </section>
+        <nav class="workspace-nav" aria-label="Studio workspace">
+          <button class="workspace-tab active" data-workspace="generator" aria-pressed="true">😂 Joke Generator</button>
+          <button class="workspace-tab" data-workspace="writing" aria-pressed="false">✍️ Writing Studio</button>
+          <button class="workspace-tab" data-workspace="practice" aria-pressed="false">🎤 Practice Stage</button>
+        </nav>
+        <section id="generator" class="studio-workspace active" aria-label="Joke Generator">
         <section class="hero-card">
-          <div class="studio-artist">
+          <div id="generatorArtist"><div class="studio-artist" id="studioPerformer">
             <div class="mascot" id="hostSocket"><span aria-hidden="true">🌻</span></div>
             <bdi id="studioArtist" aria-live="polite">Laughrina</bdi>
             <button class="secondary-button" id="changeAvatar" aria-haspopup="dialog" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4" /></svg>
               Change avatar
             </button>
-          </div>
+          </div></div>
           <div>
             <p class="intro-line">Need a spark before you write?</p>
             <div id="moodGrid" class="mood-grid"></div>
-          </div>
-        </section>
-        <section class="stage-card">
-          <div class="stage-lights"><span></span><span></span><span></span></div>
-          <p id="modeLabel" class="mode-label">PORCH TALK</p>
-          <blockquote id="jokeText">
-            I cleaned one corner of the room and immediately started acting like I had my life together.
-          </blockquote>
-          <p id="jokeTag" class="joke-tag">— suspiciously productive</p>
-          <div class="stage-actions">
-            <button id="favoriteButton" class="secondary-button">♡ Save</button
-            ><button id="nextButton" class="primary-button">Hit me again 😂</button>
           </div>
         </section>
         <section class="control-grid">
@@ -126,16 +88,16 @@
                 <button class="category-step secondary-button" id="modeNext" aria-label="Next joke category" title="Next category">▼</button>
               </div>
               <p class="muted" id="modeNote"></p>
-              <div class="toolbox-preview" role="status" aria-live="polite" aria-atomic="true">
-                <p id="toolboxText"></p><p class="joke-tag" id="toolboxTag"></p>
+              <div class="toolbox-preview stage-card" role="status" aria-live="polite" aria-atomic="true">
+                <p id="modeLabel" class="mode-label">PORCH TALK</p><blockquote id="jokeText"></blockquote><p class="joke-tag" id="jokeTag"></p>
               </div>
               <div class="mini-actions toolbox-actions">
-                <button id="toolboxNext" class="primary-button">Another joke 😂</button>
-                <button id="toolboxSave" class="secondary-button" disabled>♡ Save joke</button>
+                <button id="nextButton" class="primary-button">Another joke 😂</button>
+                <button id="favoriteButton" class="secondary-button" disabled>♡ Save joke</button>
               </div>
             </div>
           </article>
-          <article class="panel">
+          <article class="panel" id="roastPanel">
             <p class="eyebrow">GENTLE FIRE</p>
             <h2>Roast dial</h2>
             <p class="muted">Playful only. Roast nonsense—not wounds.</p>
@@ -160,12 +122,54 @@
             <div id="jokeResults" class="library-results"></div>
           </details>
         </section>
-        <nav class="studio-tabs">
-          <button class="studio-tab active" data-tab="garden">🌱 Joke Garden</button
-          ><button class="studio-tab" data-tab="sets">🧩 Set Builder</button
-          ><button class="studio-tab" data-tab="practice">🎤 Practice Stage</button
-          ><button class="studio-tab" data-tab="coach">🌟 Would You Laugh?</button>
-        </nav>
+        <section class="panel favorites-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">KEEPERS</p>
+              <h2>Saved laughs</h2>
+            </div>
+            <button id="clearFavorites" class="text-button">Clear all</button>
+          </div>
+          <div id="favoritesList" class="favorites-list"></div>
+        </section>
+        </section>
+        <section id="writing" class="studio-workspace" aria-label="Writing Studio" hidden>
+        <section class="welcome-card panel">
+          <div>
+            <p class="eyebrow">WELCOME TO YOUR COMEDY STUDIO</p>
+            <h2 id="welcomeLine">Every great comedian started with one small observation.</h2>
+            <p id="todaySmile" class="muted">Write the joke only you could write.</p>
+          </div>
+          <div class="quick-actions">
+            <button data-jump="practice">🎤 Rehearse my jokes</button>
+          </div>
+        </section>
+        <section class="dashboard-grid">
+          <article class="stat-card">
+            <span>🌱</span><strong id="dashIdeas">0</strong><small>Ideas planted</small>
+          </article>
+          <article class="stat-card">
+            <span>🌻</span><strong id="dashReady">0</strong><small>Stage ready</small>
+          </article>
+          <article class="stat-card">
+            <span>🧩</span><strong id="dashSets">0</strong><small>Saved sets</small>
+          </article>
+          <article class="stat-card">
+            <span>⭐</span><strong id="dashKeepers">0</strong><small>Saved laughs</small>
+          </article>
+        </section>
+        <section class="daily-card panel">
+          <div>
+            <p class="eyebrow">TODAY'S COMEDY SEED</p>
+            <h2 id="dailySeed">What ordinary thing secretly makes no sense?</h2>
+          </div>
+          <button id="useDailySeed" class="primary-button">Plant this seed 🌱</button>
+        </section>
+          <nav class="studio-tabs writing-nav" aria-label="Writing tools">
+            <button class="studio-tab active" data-tab="garden" aria-pressed="true">🌱 Joke Garden</button>
+            <button class="studio-tab" data-tab="sets" aria-pressed="false">🧩 Set Builder</button>
+            <button class="studio-tab" data-tab="coach" aria-pressed="false">🌟 Would You Laugh?</button>
+          </nav>
         <section id="garden" class="panel studio-panel active">
           <div class="panel-heading">
             <div>
@@ -256,7 +260,35 @@
           <h3>Saved sets</h3>
           <div id="savedSets" class="card-list"></div>
         </section>
-        <section id="practice" class="panel studio-panel">
+        <section id="coach" class="panel studio-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">SUPPORTIVE COMEDY COACH</p>
+              <h2>Would You Laugh?</h2>
+            </div>
+            <span class="counter">No cruelty</span>
+          </div>
+          <p class="muted">
+            Paste a joke or choose one from your garden. Laughrina checks structure and gives practical
+            coaching—not a verdict on whether you are funny.
+          </p>
+          <label
+            >Your joke<textarea
+              id="coachJoke"
+              rows="7"
+              placeholder="Paste the setup and punchline here..."
+            ></textarea>
+          </label>
+          <div class="button-row">
+            <button id="coachAnalyze" class="primary-button">Coach this joke 🌟</button
+            ><button id="coachFromGarden" class="secondary-button">Use newest garden joke</button>
+          </div>
+          <div id="coachResults" class="coach-results">
+            <p class="empty-state">Your feedback will appear here.</p>
+          </div>
+        </section>
+        </section>
+        <section id="practice" class="panel studio-workspace studio-panel" hidden>
           <div class="panel-heading">
             <div>
               <p class="eyebrow">THE LIGHT</p>
@@ -264,6 +296,7 @@
             </div>
             <span id="practiceState" class="counter">Ready</span>
           </div>
+          <div id="practiceArtist" class="practice-artist-slot"></div>
           <details id="runSheet" hidden>
             <summary>My rehearsal notes</summary>
             <ol id="rehearse"></ol>
@@ -283,6 +316,21 @@
             ><button id="pauseTimer" class="secondary-button">Pause</button
             ><button id="resetTimer" class="secondary-button">Reset</button>
           </div>
+          <section class="practice-recorder" aria-labelledby="recordTitle">
+            <div class="panel-heading">
+              <h3 id="recordTitle">🎙️ Comedy Recording Studio</h3>
+              <span id="recordElapsed" class="counter">0:00</span>
+            </div>
+            <p class="muted">Record your practice on this device. Stop before closing the app. Download important takes separately from your Studio writing backup.</p>
+            <label>Take name<input id="recordName" maxlength="80" placeholder="My comedy take" /></label>
+            <div class="button-row">
+              <button id="recordStart" class="primary-button">Start recording</button>
+              <button id="recordStop" class="secondary-button" disabled>Stop &amp; save</button>
+            </div>
+            <p id="recordStatus" class="muted" role="status" aria-live="polite">Microphone off</p>
+            <h3>My recordings</h3>
+            <div id="recordingsList" class="card-list"></div>
+          </section>
           <section class="panel accessible-stage" aria-labelledby="accessStageTitle" id="accessibleStage">
             <details id="accessibleStageOptions">
               <summary id="accessStageTitle">💬 Comedy Without Barriers</summary>
@@ -379,21 +427,6 @@
             <p id="fxStatus" class="muted" role="status" aria-live="polite">Ready</p>
             <p class="muted">Effects play during practice. They are not directly mixed into saved microphone recordings.</p>
           </section>
-          <section class="practice-recorder" aria-labelledby="recordTitle">
-            <div class="panel-heading">
-              <h3 id="recordTitle">🎙️ Comedy Recording Studio</h3>
-              <span id="recordElapsed" class="counter">0:00</span>
-            </div>
-            <p class="muted">Record your practice on this device. Stop before closing the app. Download important takes separately from your Studio writing backup.</p>
-            <label>Take name<input id="recordName" maxlength="80" placeholder="My comedy take" /></label>
-            <div class="button-row">
-              <button id="recordStart" class="primary-button">Start recording</button>
-              <button id="recordStop" class="secondary-button" disabled>Stop &amp; save</button>
-            </div>
-            <p id="recordStatus" class="muted" role="status" aria-live="polite">Microphone off</p>
-            <h3>My recordings</h3>
-            <div id="recordingsList" class="card-list"></div>
-          </section>
           <details id="ratingOptions" class="practice-options">
             <summary>
               <span class="practice-label">How did it feel?<span id="lastRating" class="practice-value"></span></span>
@@ -403,43 +436,6 @@
               ><button>😐 Needs work</button><button>💀 Bombed</button>
             </div>
           </details>
-        </section>
-        <section id="coach" class="panel studio-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">SUPPORTIVE COMEDY COACH</p>
-              <h2>Would You Laugh?</h2>
-            </div>
-            <span class="counter">No cruelty</span>
-          </div>
-          <p class="muted">
-            Paste a joke or choose one from your garden. Laughrina checks structure and gives practical
-            coaching—not a verdict on whether you are funny.
-          </p>
-          <label
-            >Your joke<textarea
-              id="coachJoke"
-              rows="7"
-              placeholder="Paste the setup and punchline here..."
-            ></textarea>
-          </label>
-          <div class="button-row">
-            <button id="coachAnalyze" class="primary-button">Coach this joke 🌟</button
-            ><button id="coachFromGarden" class="secondary-button">Use newest garden joke</button>
-          </div>
-          <div id="coachResults" class="coach-results">
-            <p class="empty-state">Your feedback will appear here.</p>
-          </div>
-        </section>
-        <section class="panel favorites-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">KEEPERS</p>
-              <h2>Saved laughs</h2>
-            </div>
-            <button id="clearFavorites" class="text-button">Clear all</button>
-          </div>
-          <div id="favoritesList" class="favorites-list"></div>
         </section>
         <footer>
           <p>Every laugh you create becomes someone else's better day.</p>
