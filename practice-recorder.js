@@ -1,9 +1,10 @@
 // Camera and microphone recordings stay local. The existing JSON writing backup is unchanged.
 const RECORDING_MAX_MS = 10 * 60 * 1000
 const RECORDING_MAX_BYTES = 50 * 1024 * 1024
-function recordingMime(Recorder, video = false) {
+function recordingMime(Recorder, video = false, withAudio = true) {
   return (video
-    ? ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/mp4', 'video/webm']
+    ? (withAudio ? ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/mp4', 'video/webm']
+      : ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/mp4', 'video/webm'])
     : ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'])
     .find(type => Recorder.isTypeSupported?.(type)) || ''
 }
@@ -206,6 +207,8 @@ function initPracticeRecorder() {
   }
   if (limitDown) limitDown.onclick = () => changeRecordingLimit(-1)
   if (limitUp) limitUp.onclick = () => changeRecordingLimit(1)
+  let choseRecordingMode = false, hiddenTimer
+  mode.onchange = () => { choseRecordingMode = true }
   const devicesAvailable = () => Boolean(navigator.mediaDevices?.getUserMedia)
   const cameraConstraints = { width:{ideal:1280}, height:{ideal:720}, facingMode:{ideal:'user'} }
   bindPracticeVolume({input:gain,output:gainValue,down:$('#recordGainDown'),up:$('#recordGainUp'),
@@ -279,6 +282,7 @@ function initPracticeRecorder() {
       if (generation !== previewGeneration || session) { tracksOff(stream); return }
       previewPending = false
       previewStream = stream
+      if (!choseRecordingMode && mode.value === 'audio') mode.value = 'video'
       showCamera(stream)
       cameraStatus.textContent = 'Webcam on · microphone off · not recording'
       for (const track of stream.getTracks()) track.addEventListener?.('ended', () => {
@@ -415,15 +419,25 @@ function initPracticeRecorder() {
     timerControls()
     cameraControls()
   }
-  function release(s) {
+  function release(s, restorePreview = false) {
     clearInterval(s.timer)
-    tracksOff(s.stream)
-    tracksOff(s.processedAudio)
-    tracksOff(s.stageStream)
+    const previous = s.reusedCamera
+    const keep = restorePreview && previous?.getVideoTracks?.().some(track => track.readyState !== 'ended')
+    const retained = new Set(keep ? previous.getTracks() : [])
+    const media = [...new Set([s.stream,s.capture,previous,s.processedAudio,s.stageStream])]
+    for (const track of new Set(media.flatMap(source => source?.getTracks() || []))) {
+      if (!retained.has(track)) track.stop()
+    }
     try { s.context?.close()?.catch?.(() => {}) } catch { /* Already closed. */ }
     s.context = null
-    if (preview.srcObject === s.stream) showCamera(null)
-    cameraStatus.textContent = 'Camera off. Microphone off.'
+    if (keep) {
+      previewStream = previous
+      showCamera(previous)
+      cameraStatus.textContent = 'Webcam on · microphone off · not recording'
+    } else {
+      if (preview.srcObject === s.stream || preview.srcObject === previous) showCamera(null)
+      cameraStatus.textContent = 'Camera off. Microphone off.'
+    }
   }
   function stopRecording(reason = '') {
     const s = session
@@ -441,13 +455,15 @@ function initPracticeRecorder() {
     }
   }
   async function finish(s) {
+    if (s.finished || session !== s) return
+    s.finished = true
     release(s)
     if (session !== s) return
     const duration = Date.now()-s.started
     elapsed.textContent = recordingTime(duration)
     const blob = new Blob(s.chunks, { type:s.recorder.mimeType || s.chunks[0]?.type || '' })
     if (!blob.size) {
-      session = null; resetControls('No media was captured. Try again.'); return
+      session = null; resetControls((s.reason ? s.reason + ' · ' : '') + 'No media was captured. Try a short new take.'); return
     }
     const record = { id:crypto.randomUUID?.() || Date.now()+'-'+Math.random(), name:s.name,
       created:s.started, duration, blob, kind:s.video ? 'video' : 'audio' }
@@ -474,9 +490,12 @@ function initPracticeRecorder() {
       status.textContent = embedded ? 'This preview blocks a recording input. Open Studio in its own tab.' : 'This page blocks a recording input. Check camera and microphone permissions.'
       return
     }
-    // Release preview before requesting the selected recording inputs; never open a second camera.
-    stopPreview()
-    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false, video, microphone,
+    // If preview already owns the webcam, request just the mic without reopening the camera.
+    const reusedCamera = video && globalThis.MediaStream
+      && previewStream?.getVideoTracks?.().some(track => track.readyState !== 'ended') ? previewStream : null
+    if (reusedCamera) previewStream = null
+    else stopPreview()
+    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false, video, microphone,reusedCamera,
       autoStopMs:limitMinutes * 60000 }
     session = s
     timerControls()
@@ -484,7 +503,8 @@ function initPracticeRecorder() {
     if (micChoice) micChoice.disabled = true
     cameraControls()
     elapsed.textContent = '0:00'
-    status.textContent = 'Waiting for ' + (video ? (microphone ? 'camera and microphone' : 'camera') : 'microphone') + ' permission…'
+    status.textContent = reusedCamera && !microphone ? 'Starting video recording…'
+      : 'Waiting for ' + (reusedCamera ? 'microphone' : video ? (microphone ? 'camera and microphone' : 'camera') : 'microphone') + ' permission…'
     try {
       // Wake Web Audio within the recording click. Never route the mic to the speakers.
       if (microphone && AudioEngine && gain) {
@@ -494,11 +514,18 @@ function initPracticeRecorder() {
         } catch { /* Continue with the system microphone level. */ }
       }
       const audio = microphone && micChoice?.value ? {deviceId:{exact:micChoice.value}} : microphone
-      const stream = await navigator.mediaDevices.getUserMedia({ audio, video:video ? cameraConstraints : false })
-      if (session !== s || s.stopping) { stream.getTracks().forEach(t => t.stop()); return }
+      const capture = reusedCamera && !microphone ? null
+        : await navigator.mediaDevices.getUserMedia({ audio, video:video && !reusedCamera ? cameraConstraints : false })
+      if (session !== s || s.stopping) { tracksOff(capture); return }
+      s.capture = capture
+      const stream = reusedCamera
+        ? (capture ? new MediaStream([...reusedCamera.getVideoTracks(),...capture.getAudioTracks()]) : reusedCamera)
+        : capture
       s.stream = stream
-      if (video) showCamera(stream)
-      const mimeType = recordingMime(MediaRecorder, video)
+      if (video && stream.getVideoTracks && !stream.getVideoTracks().some(track => track.readyState !== 'ended'))
+        throw new DOMException('The webcam stopped before recording started.','NotReadableError')
+      if (video) showCamera(reusedCamera || stream)
+      const mimeType = recordingMime(MediaRecorder, video, microphone)
       const options = {...(mimeType ? {mimeType} : {}), ...(video ? {videoBitsPerSecond:1500000} : {})}
       let input = stream
       if (microphone && s.context?.state === 'running' && stream.getAudioTracks?.().length && globalThis.MediaStream) {
@@ -523,11 +550,14 @@ function initPracticeRecorder() {
         } catch {
           tracksOff(s.stageStream)
           s.stageStream = null
-          showCamera(stream, true)
+          showCamera(reusedCamera || stream, true)
           s.stageFallback = true
         }
       }
-      s.recorder = new MediaRecorder(input, options)
+      try { s.recorder = new MediaRecorder(input, options) } catch (error) {
+        if (error?.name !== 'NotSupportedError' || !Object.keys(options).length) throw error
+        s.recorder = new MediaRecorder(input)
+      }
       if (microphone) void refreshMicrophones()
       for (const track of stream.getTracks()) track.addEventListener?.('ended', () => {
         if (session === s) stopRecording('Input disconnected')
@@ -556,12 +586,14 @@ function initPracticeRecorder() {
       }
       tick()
       s.timer = setInterval(tick,250)
+      if (document.hidden) onRecorderVisibility()
     } catch (error) {
       if (session === s) {
-        release(s)
+        release(s,true)
         session = null
         showStandalone()
-        resetControls(practiceMediaFailure(error, video ? (microphone ? 'Camera or microphone' : 'Camera') : 'Microphone'))
+        resetControls(practiceMediaFailure(error, reusedCamera && !s.capture && microphone ? 'Microphone'
+          : video ? (microphone ? 'Camera or microphone' : 'Camera') : 'Microphone'))
       }
     }
   }
@@ -573,7 +605,16 @@ function initPracticeRecorder() {
   }
   window.addEventListener('practice-away', () => leave('Left Practice Stage'))
   window.addEventListener('studio-away', () => leave('Left studio'))
-  document.addEventListener?.('visibilitychange', () => { if (document.hidden) leave('Page hidden') })
+  function onRecorderVisibility() {
+    clearTimeout(hiddenTimer)
+    hiddenTimer = undefined
+    // Browser or Windows permission prompts can briefly hide the tab.
+    if (!document.hidden || previewPending || (session && !session.recorder)) return
+    hiddenTimer = setTimeout(() => {
+      if (document.hidden && !previewPending && (!session || session.recorder)) leave('Page hidden')
+    },1800)
+  }
+  document.addEventListener?.('visibilitychange', onRecorderVisibility)
   window.addEventListener('beforeunload', e => {
     if (activeExport || session || [...records.values()].some(r=>r.temporary)) { e.preventDefault(); e.returnValue = '' }
   })

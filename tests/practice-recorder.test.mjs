@@ -249,3 +249,61 @@ test('compact volume buttons adjust the intended volume and clamp at the limits'
   assert.equal(down.disabled,true)
   assert.equal(up.disabled,true)
 })
+
+test('record from a running webcam without asking Windows to reopen its camera', async () => {
+  const elements=new Map(), handlers={}, requests=[]
+  const node=()=>({value:'',children:[],append(...items){this.children.push(...items)},replaceChildren(){this.children=[]},
+    querySelectorAll(){return []},addEventListener(){},play(){return Promise.resolve()}})
+  const $=id=>{if(!elements.has(id))elements.set(id,node());return elements.get(id)}
+  const doc={hidden:false,createElement:node,body:node(),addEventListener:(e,cb)=>handlers[e]=cb}
+  const video={kind:'video',readyState:'live',stopped:0,stop(){this.stopped++;this.readyState='ended'}}
+  const mic={kind:'audio',readyState:'live',stopped:0,stop(){this.stopped++;this.readyState='ended'}}
+  class Stream {
+    constructor(tracks){this.tracks=tracks}
+    getTracks(){return this.tracks}
+    getVideoTracks(){return this.tracks.filter(t=>t.kind==='video')}
+    getAudioTracks(){return this.tracks.filter(t=>t.kind==='audio')}
+  }
+  let permit, denyMic=true
+  class Recorder {
+    static isTypeSupported(){return true}
+    constructor(input){assert.equal(input.getVideoTracks()[0],video);this.state='inactive'}
+    start(){this.state='recording'}
+    stop(){this.state='inactive';this.ondataavailable({data:new Blob(['test'])});this.onstop()}
+  }
+  const ctx={ $,document:doc,navigator:{mediaDevices:{getUserMedia:async opts=>{
+    requests.push(opts)
+    if (opts.video) {
+      assert.equal(requests.length,1,'camera may only be opened once')
+      return new Stream([video])
+    }
+    if (denyMic) throw Object.assign(new Error(),{name:'NotAllowedError'})
+    return new Promise(resolve=>{permit=()=>resolve(new Stream([mic]))})
+  }}},window:{addEventListener(){}},MediaStream:Stream,MediaRecorder:Recorder,Blob,
+    URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},crypto:{randomUUID:()=> 'test-reused-camera'},
+    indexedDB:{open(){throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},setTimeout,clearTimeout,
+    notifyStudio(){},confirmAction(){}}
+  runInNewContext(readFileSync('practice-recorder.js','utf8'),ctx)
+  $('#recordMode').value='audio'
+  await $('#cameraStart').onclick()
+  assert.equal($('#recordMode').value,'video')
+  await $('#recordStart').onclick()
+  assert.match($('#recordStatus').textContent,/Microphone access is blocked/)
+  assert.equal(video.stopped,0)
+  assert.equal($('#recordPreview').hidden,false)
+  denyMic=false
+  const pending=$('#recordStart').onclick()
+  doc.hidden=true;handlers.visibilitychange()
+  assert.equal(video.stopped,0)
+  assert.equal(requests[2].audio,true)
+  assert.equal(requests[2].video,false)
+  doc.hidden=false;handlers.visibilitychange()
+  permit()
+  await pending
+  assert.match($('#recordStatus').textContent,/Recording/)
+  $('#recordStop').onclick()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(video.stopped,1)
+  assert.equal(mic.stopped,1)
+  assert.equal($('#recordingsList').children[0].children[2].controls,true)
+})
