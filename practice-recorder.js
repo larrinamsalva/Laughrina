@@ -114,9 +114,58 @@ function drawPracticeClub(ctx) {
   for(let x=15;x<26;x+=3) path([[x,-5],[x,5]],null,'#876976',1)
   ctx.restore()
 }
+// Foreground silhouettes are part of the shared backdrop, below the mic and portrait.
+const PRACTICE_AUDIENCE_TOP = 494
+function drawPracticeAudience(ctx) {
+  ctx.save()
+  ctx.beginPath();ctx.rect(0,PRACTICE_AUDIENCE_TOP,960,540-PRACTICE_AUDIENCE_TOP);ctx.clip()
+  const floorShadow=ctx.createLinearGradient(0,510,0,540)
+  floorShadow.addColorStop(0,'#150b1700');floorShadow.addColorStop(1,'#140a17c9')
+  ctx.fillStyle=floorShadow;ctx.fillRect(0,510,960,30)
+  const row=[
+    [18,533,1.13,'curls','#302338','#462d31'], [126,537,.89,'bob','#2b1c28','#532e2b'],
+    [247,530,.99,'crop','#39222d','#3e292c'], [377,536,.82,'curls','#312436','#38252c'],
+    [500,530,.91,'bob','#352131','#4b302d'], [622,537,1.05,'crop','#30252b','#3c292a'],
+    [750,531,1.05,'bun','#392436','#502e30'], [890,534,1.12,'curls','#2d2237','#472729'],
+    [73,550,1.16,'crop','#271d34','#50302d'], [312,553,1.31,'bob','#32202c','#492c2b'],
+    [562,550,1.26,'curls','#2f1e30','#3f262a'], [830,551,1.28,'crop','#281b2d','#4b2c30'],
+  ]
+  const ellipse=(x,y,w,h)=>{ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()}
+  for (const [x,y,scale,style,coat,hair] of row) {
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale)
+    const cloth=ctx.createLinearGradient(0,0,0,25)
+    cloth.addColorStop(0,coat);cloth.addColorStop(1,'#100b13')
+    ctx.beginPath();ctx.moveTo(-51,39)
+    ctx.bezierCurveTo(-48,23,-37,10,-18,8)
+    ctx.quadraticCurveTo(-11,5,-10,0);ctx.lineTo(10,0)
+    ctx.quadraticCurveTo(11,5,18,8)
+    ctx.bezierCurveTo(37,10,48,23,51,39)
+    ctx.closePath();ctx.fillStyle=cloth;ctx.fill()
+    ctx.fillStyle='#37242b';ctx.fillRect(-9,-7,18,16)
+    if (style==='crop') {ellipse(-18,-10,3.4,6);ellipse(18,-10,3.4,6)}
+    const litHair=ctx.createLinearGradient(-16,-33,13,2)
+    litHair.addColorStop(0,hair);litHair.addColorStop(.37,'#2b1922');litHair.addColorStop(1,'#150e17')
+    ctx.fillStyle=litHair
+    if (style==='bob') {
+      ctx.beginPath();ctx.moveTo(-21,-2)
+      ctx.bezierCurveTo(-26,-34,-14,-36,-1,-35)
+      ctx.bezierCurveTo(19,-37,24,-22,21,0)
+      ctx.quadraticCurveTo(0,11,-21,-2);ctx.closePath();ctx.fill()
+    } else if (style==='curls') {
+      ellipse(0,-14,19,18)
+      for (const [cx,cy,r] of [[-13,-25,8],[-5,-30,8],[5,-29,9],[13,-24,8],[16,-15,6],[-17,-16,5]]) ellipse(cx,cy,r,r)
+    } else {
+      ellipse(0,-16,18,18)
+      if (style==='bun') ellipse(8,-32,8,8)
+    }
+    ctx.restore()
+  }
+  ctx.restore()
+}
 function drawPracticeClubScene(ctx, image) {
   if (!image?.complete || !image.naturalWidth) drawPracticeClub(ctx)
   else ctx.drawImage(image,0,0,960,540)
+  drawPracticeAudience(ctx)
   const {x,y,width,height}=PRACTICE_PORTRAIT
   ctx.save()
   ctx.shadowColor='#130b14db';ctx.shadowBlur=17;ctx.shadowOffsetY=8

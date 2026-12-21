@@ -217,6 +217,24 @@ test('comedy club centers portrait and wide cameras in a tall stage box', () => 
   assert.match(html,/id="recordStagePreview"/)
 })
 
+test('club audience faces the stage from below the video box', () => {
+  const js=readFileSync('practice-recorder.js','utf8')
+  const {PRACTICE_AUDIENCE_TOP,PRACTICE_PORTRAIT,drawPracticeClubScene}=runInNewContext(
+    js+'\n;({PRACTICE_AUDIENCE_TOP,PRACTICE_PORTRAIT,drawPracticeClubScene})')
+  assert.ok(PRACTICE_AUDIENCE_TOP > PRACTICE_PORTRAIT.y+PRACTICE_PORTRAIT.height)
+  const calls=[]
+  const ctx=new Proxy({}, { get:(_,name)=> (...args)=>{
+    calls.push([name,...args])
+    return {addColorStop(){}}
+  } })
+  drawPracticeClubScene(ctx,{complete:true,naturalWidth:1280})
+  const clip=calls.findIndex(([name])=>name==='clip')
+  assert.ok(clip>0)
+  assert.deepEqual(calls[clip-1],['rect',0,PRACTICE_AUDIENCE_TOP,960,540-PRACTICE_AUDIENCE_TOP])
+  assert.ok(calls.filter(([name])=>name==='ellipse').length>12)
+  assert.ok(calls.findIndex(([name])=>name==='drawImage')<clip)
+})
+
 test('realistic clubhouse artwork is bundled locally with a drawn fallback', () => {
   const html = readFileSync('studio.html','utf8')
   const js = readFileSync('practice-recorder.js','utf8')
