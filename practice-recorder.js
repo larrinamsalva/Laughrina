@@ -67,7 +67,7 @@ const PRACTICE_ROAST_SEATS = [
   {x:224,y:106,width:216,height:377},
   {x:553,y:106,width:216,height:377},
 ]
-const PRACTICE_STAGE_LABELS = {club:'Comedy Club Stage',roast:'Roast Battle Stage'}
+const PRACTICE_STAGE_LABELS = {club:'Comedy Club Stage',roast:'Self Roast Battle','guest-roast':'Public Roast Battle'}
 function practiceStageCameraRect(width, height, frame = PRACTICE_PORTRAIT, xOffset = 0) {
   if (!(width > 0 && height > 0)) return null
   const scale = Math.max(frame.width / width, frame.height / height)
@@ -189,21 +189,42 @@ function drawPracticeMarquee(ctx,label,x,y,width) {
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 19px sans-serif'
   ctx.fillStyle='#ffdeb1';ctx.fillText(label,x+width/2,y+19,width-20)
 }
+function drawPracticeGuestMic(ctx) {
+  // Match the club's left boom mic with a second stand outside the right box.
+  ctx.save()
+  ctx.lineCap='round';ctx.lineJoin='round'
+  ctx.fillStyle='#180e18af';ctx.beginPath();ctx.ellipse(812,466,28,6,0,0,Math.PI*2);ctx.fill()
+  const metal=ctx.createLinearGradient(795,450,827,472)
+  metal.addColorStop(0,'#2f232e');metal.addColorStop(.54,'#695364');metal.addColorStop(1,'#1a141d')
+  ctx.fillStyle=metal;ctx.beginPath();ctx.ellipse(812,460,23,6,0,0,Math.PI*2);ctx.fill()
+  const stem=()=>{
+    ctx.beginPath();ctx.moveTo(812,461);ctx.lineTo(812,302);ctx.lineTo(784,278);ctx.stroke()
+  }
+  ctx.strokeStyle='#1d1521';ctx.lineWidth=6;stem()
+  ctx.strokeStyle='#886b7a';ctx.lineWidth=1.5;stem()
+  ctx.translate(783,278);ctx.rotate(.55)
+  ctx.fillStyle='#1c1721';ctx.fillRect(-7,-4,19,8)
+  const head=ctx.createLinearGradient(-13,-5,-6,5)
+  head.addColorStop(0,'#d7bcc7');head.addColorStop(1,'#615160')
+  ctx.fillStyle=head;ctx.beginPath();ctx.ellipse(-8,0,7,6,0,0,Math.PI*2);ctx.fill()
+  ctx.restore()
+}
 function drawPracticeClubScene(ctx, image, scene = 'club') {
   if (!image?.complete || !image.naturalWidth) drawPracticeClub(ctx)
   else ctx.drawImage(image,0,0,960,540)
   drawPracticeAudience(ctx)
-  if (scene !== 'roast') {
+  if (scene !== 'roast' && scene !== 'guest-roast') {
     drawPracticeFrame(ctx,PRACTICE_PORTRAIT,['#f0c990','#9b6848','#e7ad71'])
     drawPracticeMarquee(ctx,'LAUGHRINA  •  OPEN MIC',206,43,300)
     return
   }
-  drawPracticeMarquee(ctx,'LAUGHRINA  •  ROAST BATTLE',300,31,393)
+  drawPracticeGuestMic(ctx)
+  drawPracticeMarquee(ctx,scene==='guest-roast'?'LAUGHRINA  •  PUBLIC ROAST BATTLE':'LAUGHRINA  •  ROAST BATTLE',274,31,445)
   PRACTICE_ROAST_SEATS.forEach((frame,i)=>{
     drawPracticeFrame(ctx,frame,i===0 ? ['#ffd7b1','#ad5b46','#efa477'] : ['#d6eeff','#626eaa','#a8c6fa'])
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 12px sans-serif'
     ctx.fillStyle=i===0?'#ffe0bf':'#e1ecff'
-    ctx.fillText(i===0?'LEFT PERFORMER':'RIGHT PERFORMER',frame.x+frame.width/2,87)
+    ctx.fillText(scene==='guest-roast'?(i===0?'HOST':'INVITED GUEST'):(i===0?'LEFT PERFORMER':'RIGHT PERFORMER'),frame.x+frame.width/2,87)
   })
   ctx.save()
   ctx.translate(496,278)
@@ -248,6 +269,46 @@ function initPracticeRecorder() {
   const playback = $('#recordPlayback'), playbackValue = $('#recordPlaybackValue')
   const scene = $('#recordScene'), stageCanvas = $('#recordStagePreview'), sceneHint = $('#recordSceneHint')
   const stageArt = $('#recordStageArtwork')
+  const guestPanel=$('#roastGuestPanel'), guestStatus=$('#roastCallStatus'), guestCreate=$('#roastCreate')
+  const guestEnd=$('#roastEnd'), guestShare=$('#roastShare'), guestLink=$('#roastLink')
+  const guestHear=$('#roastHearGuest'), guestCopy=$('#roastCopy'), guestVideo=$('#roastGuestVideo')
+  const guestStage=()=>scene?.value==='guest-roast'
+  let guestState={pending:false,active:false}
+  const guestCall=guestPanel && typeof createPracticeRoastCall==='function' ? createPracticeRoastCall({
+    update(state){
+      guestState=state
+      guestStatus.textContent=state.message
+      guestShare.hidden=!state.link
+      guestLink.value=state.link
+      cameraControls()
+    },
+    receive(stream){
+      if(guestVideo.srcObject===stream)return
+      guestVideo.srcObject=stream
+      guestHear.hidden=true
+      if(stream)guestVideo.play().catch(()=>{ if(guestVideo.srcObject===stream)guestHear.hidden=false })
+    },
+  }) : null
+  if(guestCall){
+    guestCreate.onclick=()=>guestCall.open(previewStream,()=>navigator.mediaDevices.getUserMedia({
+      video:false,audio:{echoCancellation:true,noiseSuppression:true,
+        ...(micChoice?.value?{deviceId:{exact:micChoice.value}}:{})},
+    }))
+    guestEnd.onclick=()=>void guestCall.close()
+    guestHear.onclick=()=>guestVideo.play().then(()=>{guestHear.hidden=true}).catch(()=>{
+      guestStatus.textContent='Allow audio playback in this browser tab and try Hear guest again.'
+    })
+    guestCopy.onclick=async()=>{
+      if(!guestLink.value)return
+      try {
+        await navigator.clipboard.writeText('Join me for a Laughrina Roast Battle: '+guestLink.value)
+        guestStatus.textContent='Invite copied. Paste it into your guest’s Messenger chat.'
+      } catch {
+        guestLink.focus();guestLink.select()
+        guestStatus.textContent='Copy the selected invite, then paste it into Messenger.'
+      }
+    }
+  }
   const stageContext = stageCanvas?.getContext?.('2d',{alpha:false})
   const stageSupported = Boolean(stageContext && stageCanvas.captureStream && globalThis.MediaStream && window.requestAnimationFrame)
   let stageFrame, stageBackdrop, backdropScene
@@ -321,7 +382,8 @@ function initPracticeRecorder() {
     if (!stageOn) return
     stageCanvas.setAttribute?.('aria-label',selectedStage==='roast'
       ? 'Live Roast Battle stage: left and right sides of the same webcam in separate video boxes'
-      : 'Live comedy stage with your webcam picture and a microphone stand')
+      : selectedStage==='guest-roast' ? 'Live Public Roast Battle with host and invited guest video boxes'
+        : 'Live comedy stage with your webcam picture and a microphone stand')
     const redrawBackdrop = () => drawPracticeClubScene(stageBackdrop.getContext('2d'), stageArt, backdropScene)
     if (!stageBackdrop) {
       stageBackdrop = document.createElement('canvas')
@@ -334,7 +396,17 @@ function initPracticeRecorder() {
       if (now-lastFrame >= 40) {
         lastFrame = now
         stageContext.drawImage(stageBackdrop,0,0)
-        if (preview.readyState >= 2) {
+        if(selectedStage==='guest-roast'){
+          for(const [i,video] of [preview,guestVideo].entries()){
+            if(video?.readyState>=2 && video.srcObject){
+              const size=practiceStageCameraRect(video.videoWidth,video.videoHeight,PRACTICE_ROAST_SEATS[i])
+              if(size)stageContext.drawImage(video,...size)
+            } else if (i===1) {
+              stageContext.fillStyle='#e1ecff';stageContext.textAlign='center';stageContext.textBaseline='middle'
+              stageContext.font='bold 15px sans-serif';stageContext.fillText('Waiting for guest',661,294)
+            }
+          }
+        } else if (preview.readyState >= 2) {
           for (const size of practiceStageCameraRects(preview.videoWidth,preview.videoHeight,selectedStage)) {
             stageContext.drawImage(preview,...size)
           }
@@ -345,18 +417,28 @@ function initPracticeRecorder() {
     draw(0)
   }
   if (scene) scene.onchange = () => {
-    if (stageSupported && sceneHint) sceneHint.textContent=scene.value==='roast'
+    if(!guestStage()&&guestCall?.isOpen())void guestCall.close()
+    if (stageSupported && sceneHint) sceneHint.textContent=guestStage()? 'Public Roast Battle is a live guest call. To record a local take, choose Self Roast Battle or Comedy Club Stage.' : scene.value==='roast'
       ? 'Share one webcam and microphone. Stand side by side, one person on each half of the camera view.'
       : scene.value==='club' ? 'The stage’s tall video box keeps the middle of your camera picture. Step back to fit more of yourself in view.'
         : 'Camera only uses the whole webcam view without a stage.'
     if (previewStream && !session) showCamera(previewStream)
+    cameraControls()
   }
   function cameraControls() {
     if (scene) scene.disabled = !stageSupported || Boolean(session)
+    if (!session) start.disabled=guestStage()||!devicesAvailable()||typeof MediaRecorder==='undefined'
+    if(guestCall) {
+      guestPanel.hidden=!guestStage()
+      guestCreate.disabled=!guestStage()||!previewStream||guestState.pending||guestState.active
+      guestEnd.disabled=!guestState.active&&!guestState.pending
+      if(micChoice&&!session)micChoice.disabled=guestState.pending||guestState.active
+    }
     cameraStart.disabled = !devicesAvailable() || Boolean(session || previewStream || previewPending)
     cameraStop.disabled = Boolean(session) || !(previewStream || previewPending)
   }
   function stopPreview(message = 'Camera off. Microphone off.') {
+    if(guestCall?.isOpen())void guestCall.close('Guest room ended. Camera is off.',true)
     previewGeneration++
     previewPending = false
     tracksOff(previewStream)
@@ -599,7 +681,7 @@ function initPracticeRecorder() {
       : 'Download did not start. Use Download again before closing.'))
   }
   start.onclick = async () => {
-    if (session || !devicesAvailable() || typeof MediaRecorder === 'undefined') return
+    if (session || guestStage() || !devicesAvailable() || typeof MediaRecorder === 'undefined') return
     if (activeExport) {status.textContent = 'Finish or cancel the MP4 export before recording.';return}
     if (latestTake && !latestTake.downloadRequested) {status.textContent = 'Download your last take before recording another.';return}
     for (const audio of players()) audio.pause()
@@ -729,9 +811,10 @@ function initPracticeRecorder() {
     clearTimeout(hiddenTimer)
     hiddenTimer = undefined
     // Browser or Windows permission prompts can briefly hide the tab.
-    if (!document.hidden || previewPending || (session && !session.recorder)) return
+    // The host must be able to switch to Messenger without ending the invite.
+    if (!document.hidden || guestCall?.isOpen() || previewPending || (session && !session.recorder)) return
     hiddenTimer = setTimeout(() => {
-      if (document.hidden && !previewPending && (!session || session.recorder)) leave('Page hidden')
+      if (document.hidden && !guestCall?.isOpen() && !previewPending && (!session || session.recorder)) leave('Page hidden')
     },1800)
   }
   document.addEventListener?.('visibilitychange', onRecorderVisibility)

@@ -11,7 +11,7 @@
     <title>Laughrina Studio — Grow Your Funny</title>
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://rtrn-guest-call-test.larrina.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="./pip.svg" />
     <link rel="stylesheet" href="./styles.css" />
@@ -357,7 +357,8 @@
                 <select id="recordScene">
                   <option value="plain">Camera only</option>
                   <option value="club">Comedy Club Stage</option>
-                  <option value="roast">Roast Battle Stage (2 people, 1 camera)</option>
+                  <option value="roast">Self Roast Battle (two boxes)</option>
+                  <option value="guest-roast">Public Roast Battle (invite a guest)</option>
                 </select>
               </label>
               <label>Recording mode
@@ -377,6 +378,22 @@
               <p id="recordStatus" class="muted" role="status" aria-live="polite">Microphone off</p>
             </div>
             <p id="cameraStandalone" hidden><a id="cameraStandaloneLink" href="studio.html" target="_blank" rel="noopener">Open Studio in its own tab</a> to allow the camera or microphone.</p>
+            <section id="roastGuestPanel" class="recorder-help" aria-labelledby="roastGuestTitle" hidden>
+              <h3 id="roastGuestTitle">Public Roast Battle</h3>
+              <p class="muted">One invited guest. No livestream or recording in this scene. Use headphones to avoid echo.</p>
+              <div class="recorder-buttons">
+                <button type="button" id="roastCreate" class="primary-button" disabled>Create guest invite</button>
+                <button type="button" id="roastEnd" class="secondary-button" disabled>End guest room</button>
+                <button type="button" id="roastHearGuest" class="secondary-button" hidden>Hear guest</button>
+              </div>
+              <div id="roastShare" hidden>
+                <label>Guest invitation <input id="roastLink" readonly /></label>
+                <button type="button" id="roastCopy" class="secondary-button">Copy invite</button>
+                <a id="roastMessenger" class="secondary-button" href="https://www.messenger.com/" target="_blank" rel="noopener noreferrer">Open Messenger</a>
+              </div>
+              <p id="roastCallStatus" class="muted" role="status" aria-live="polite">Start your webcam to make an invite.</p>
+            </section>
+            <video id="roastGuestVideo" autoplay playsinline hidden></video>
             <img id="recordStageArtwork" src="./art/laughrina-open-mic-club.webp" alt="" hidden />
             <div class="camera-preview">
               <video id="recordPreview" aria-label="Live webcam preview" autoplay muted playsinline hidden></video>
