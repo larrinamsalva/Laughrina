@@ -58,7 +58,7 @@ function practiceVolume(value, max) {
   return Math.max(0, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : 100)) / 100
 }
 // Canvas coordinates are identical in live preview and in the recorded video.
-const PRACTICE_PORTRAIT = { x:543, y:99, width:216, height:384 }
+const PRACTICE_PORTRAIT = { x:248, y:99, width:216, height:384 }
 function practiceStageCameraRect(width, height) {
   if (!(width > 0 && height > 0)) return null
   const frame = PRACTICE_PORTRAIT

@@ -198,7 +198,8 @@ test('comedy club centers portrait and wide cameras in a tall stage box', () => 
     assert.ok(Math.abs((x+width/2)-w/2)<1e-8)
     assert.ok(Math.abs((y+height/2)-h/2)<1e-8)
     assert.equal(dw/dh,9/16)
-    assert.ok(dx>300 && dy+dh<=540)
+    assert.equal(dx,248) // Keep the portrait beside, not over, the mic stand.
+    assert.ok(dy+dh<=540)
   }
   const html=readFileSync('studio.html','utf8')
   assert.match(html,/Camera only/)
