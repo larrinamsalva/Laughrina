@@ -537,6 +537,7 @@ $('#themeButton').onclick = () => {
   $('#themeButton').textContent = document.body.classList.contains('light') ? '☀' : '☾'
 }
 if (readTheme() === 'light') document.body.classList.add('light')
+Object.assign(modes, comedyWorkshopModes())
 renderControls()
 renderFavorites()
 renderIdeas()

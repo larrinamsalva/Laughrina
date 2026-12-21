@@ -178,6 +178,17 @@
             </div>
             <span id="ideaCount" class="counter">0 ideas</span>
           </div>
+          <details class="vault-panel" id="writingPrompts">
+            <summary>💡 Browse writing prompts</summary>
+            <div class="library-controls">
+              <label>Writing category<select id="writingPromptCategory"><option value="">All categories</option></select></label>
+            </div>
+            <p id="writingPromptText" class="muted" role="status" aria-live="polite"></p>
+            <div class="mini-actions">
+              <button id="writingPromptNext" class="secondary-button">Another prompt</button>
+              <button id="useWritingPrompt" class="secondary-button">Use this prompt</button>
+            </div>
+          </details>
           <div class="form-grid">
             <label>Title<input id="ideaTitle" placeholder="Cheese-wrapper security team" /></label
             ><label

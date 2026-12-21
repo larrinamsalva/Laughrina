@@ -41,25 +41,48 @@ function updateWelcome() {
   $('#dailySeed').textContent = seedOfDay()
 }
 function plantDailySeed() {
+  plantWritingIdea(seedOfDay(), "Today's comedy seed")
+}
+function plantWritingIdea(prompt, title) {
+  const plant = () => {
+    clearIdeaForm()
+    switchTab('garden')
+    $('#ideaObservation').value = prompt
+    $('#ideaTitle').value = title
+    $('#ideaObservation').focus()
+  }
   if (
     editing ||
     ['#ideaTitle', '#ideaObservation', '#ideaSetup', '#ideaPunchline', '#ideaTags'].some((k) => $(k).value.trim())
   ) {
     confirmAction(
-      'Plant today’s prompt?',
+      'Use this writing prompt?',
       'This replaces the text in your form. Any previously saved jokes stay in your garden.',
-      plantPrompt,
+      plant,
       'Use prompt',
     )
-  } else plantPrompt()
+  } else plant()
 }
-function plantPrompt() {
-  clearIdeaForm()
-  switchTab('garden')
-  $('#ideaObservation').value = seedOfDay()
-  $('#ideaTitle').value = "Today's comedy seed"
-  $('#ideaObservation').focus()
+
+function initWritingPrompts() {
+  const category = $('#writingPromptCategory')
+  const display = $('#writingPromptText')
+  for (const name of Object.keys(writingPrompts)) {
+    const option = document.createElement('option')
+    option.value = option.textContent = name
+    category.append(option)
+  }
+  const draw = () => {
+    display.textContent = nextWritingPrompt(category.value, display.textContent)
+  }
+  category.addEventListener('change', draw)
+  $('#writingPromptNext').addEventListener('click', draw)
+  $('#useWritingPrompt').addEventListener('click', () => {
+    plantWritingIdea(display.textContent, category.value ? category.value + ' prompt' : 'Comedy writing prompt')
+  })
+  draw()
 }
+initWritingPrompts()
 function jokeTextFromIdea(x) {
   return [x.observation, x.setup, x.punchline].filter(Boolean).join('\n')
 }
