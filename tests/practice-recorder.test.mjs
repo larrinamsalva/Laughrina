@@ -188,16 +188,30 @@ test('auto-stop arrows set a bounded countdown and save the take without Stop', 
   assert.match($('#recordStatus').textContent,/Download this take/)
 })
 
-test('comedy club frames portrait and wide cameras without cropping', () => {
+test('comedy club centers portrait and wide cameras in a tall stage box', () => {
   const {practiceStageCameraRect} = runInNewContext(readFileSync('practice-recorder.js','utf8')+'\n;({practiceStageCameraRect})')
   assert.equal(practiceStageCameraRect(0,0),null)
   for (const [w,h] of [[640,480],[720,1280],[1280,720],[3840,1080]]) {
-    const [x,y,width,height]=practiceStageCameraRect(w,h)
-    assert.ok(x>=298 && y>=130 && x+width<=817 && y+height<=438)
-    assert.ok(Math.abs(width/height-w/h)<1e-10)
+    const [x,y,width,height,dx,dy,dw,dh]=practiceStageCameraRect(w,h)
+    assert.ok(x>=0 && y>=0 && x+width<=w+1e-7 && y+height<=h+1e-7)
+    assert.ok(Math.abs(width/height-9/16)<1e-10)
+    assert.ok(Math.abs((x+width/2)-w/2)<1e-8)
+    assert.ok(Math.abs((y+height/2)-h/2)<1e-8)
+    assert.equal(dw/dh,9/16)
+    assert.ok(dx>300 && dy+dh<=540)
   }
   const html=readFileSync('studio.html','utf8')
   assert.match(html,/Camera only/)
   assert.match(html,/Comedy Club Stage/)
   assert.match(html,/id="recordStagePreview"/)
+})
+
+test('realistic clubhouse artwork is bundled locally with a drawn fallback', () => {
+  const html = readFileSync('studio.html','utf8')
+  const js = readFileSync('practice-recorder.js','utf8')
+  assert.match(html,/src="\.\/art\/laughrina-open-mic-club\.webp"/)
+  assert.match(js,/if \(!image\?\.complete \|\| !image\.naturalWidth\) drawPracticeClub\(ctx\)/)
+  const bytes=readFileSync('public/art/laughrina-open-mic-club.webp')
+  assert.equal(bytes.toString('ascii',0,4),'RIFF')
+  assert.equal(bytes.toString('ascii',8,12),'WEBP')
 })

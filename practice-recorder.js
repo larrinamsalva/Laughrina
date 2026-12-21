@@ -58,11 +58,13 @@ function practiceVolume(value, max) {
   return Math.max(0, Math.min(max, Number.isFinite(Number(value)) ? Number(value) : 100)) / 100
 }
 // Canvas coordinates are identical in live preview and in the recorded video.
+const PRACTICE_PORTRAIT = { x:543, y:99, width:216, height:384 }
 function practiceStageCameraRect(width, height) {
   if (!(width > 0 && height > 0)) return null
-  const scale = Math.min(518 / width, 307 / height)
-  const w = width * scale, h = height * scale
-  return [(298 + (518 - w) / 2), (130 + (307 - h) / 2), w, h]
+  const frame = PRACTICE_PORTRAIT
+  const scale = Math.max(frame.width / width, frame.height / height)
+  const w = frame.width / scale, h = frame.height / scale
+  return [(width-w)/2, (height-h)/2, w, h, frame.x, frame.y, frame.width, frame.height]
 }
 function drawPracticeClub(ctx) {
   const rect = (x,y,w,h,color) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
@@ -94,11 +96,6 @@ function drawPracticeClub(ctx) {
   rect(0,444,960,96,wood)
   for (const y of [462,486,516]) path([[0,y],[960,y]],null,'#9a5865',1)
   rect(0,435,960,4,'#b7785e')
-  rect(278,109,558,349,'#2a1328');rect(287,116,540,332,'#cd925f');rect(294,125,526,316,'#161021')
-  rect(303,34,507,59,'#251126')
-  ctx.strokeStyle='#c78156';ctx.lineWidth=2;ctx.strokeRect(303,34,507,59)
-  ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
-  ctx.fillStyle='#ffe7ad';ctx.fillText('LAUGHRINA  •  OPEN MIC',556,63,476)
   for(const x of [194,225,865]) {
     const glow=ctx.createRadialGradient(x,485,2,x,485,34)
     glow.addColorStop(0,'#e89354');glow.addColorStop(1,'#d8704500');rect(x-34,451,68,68,glow)
@@ -113,6 +110,23 @@ function drawPracticeClub(ctx) {
   for(let x=15;x<26;x+=3) path([[x,-5],[x,5]],null,'#876976',1)
   ctx.restore()
 }
+function drawPracticeClubScene(ctx, image) {
+  if (!image?.complete || !image.naturalWidth) drawPracticeClub(ctx)
+  else ctx.drawImage(image,0,0,960,540)
+  const {x,y,width,height}=PRACTICE_PORTRAIT
+  ctx.save()
+  ctx.shadowColor='#130b14db';ctx.shadowBlur=17;ctx.shadowOffsetY=8
+  ctx.fillStyle='#1a121f';ctx.fillRect(x-7,y-7,width+14,height+14)
+  ctx.restore()
+  const trim=ctx.createLinearGradient(x,y,x+width,y+height)
+  trim.addColorStop(0,'#f0c990');trim.addColorStop(.45,'#9b6848');trim.addColorStop(1,'#e7ad71')
+  ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.strokeRect(x-3,y-3,width+6,height+6)
+  ctx.fillStyle='#161021';ctx.fillRect(x,y,width,height)
+  ctx.fillStyle='#1b121de5';ctx.fillRect(x-42,43,width+84,36)
+  ctx.strokeStyle='#b5855f';ctx.lineWidth=1;ctx.strokeRect(x-41,44,width+82,34)
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 19px sans-serif'
+  ctx.fillStyle='#ffdeb1';ctx.fillText('LAUGHRINA  •  OPEN MIC',x+width/2,62,width+64)
+}
 function initPracticeRecorder() {
   const start = $('#recordStart'), stop = $('#recordStop'), name = $('#recordName')
   const status = $('#recordStatus'), elapsed = $('#recordElapsed'), list = $('#recordingsList')
@@ -121,6 +135,7 @@ function initPracticeRecorder() {
   const micChoice = $('#recordMic'), gain = $('#recordGain'), gainValue = $('#recordGainValue')
   const playback = $('#recordPlayback'), playbackValue = $('#recordPlaybackValue')
   const scene = $('#recordScene'), stageCanvas = $('#recordStagePreview'), sceneHint = $('#recordSceneHint')
+  const stageArt = $('#recordStageArtwork')
   const stageContext = stageCanvas?.getContext?.('2d',{alpha:false})
   const stageSupported = Boolean(stageContext && stageCanvas.captureStream && globalThis.MediaStream && window.requestAnimationFrame)
   let stageFrame, stageBackdrop
@@ -195,10 +210,12 @@ function initPracticeRecorder() {
     placeholder.hidden = Boolean(stream)
     if (stream) preview.play?.()?.catch?.(() => {})
     if (!stageOn) return
+    const redrawBackdrop = () => drawPracticeClubScene(stageBackdrop.getContext('2d'), stageArt)
     if (!stageBackdrop) {
       stageBackdrop = document.createElement('canvas')
       stageBackdrop.width = stageCanvas.width; stageBackdrop.height = stageCanvas.height
-      drawPracticeClub(stageBackdrop.getContext('2d'))
+      redrawBackdrop()
+      stageArt?.addEventListener?.('load', redrawBackdrop, {once:true})
     }
     let lastFrame = -Infinity
     const draw = (now) => {
