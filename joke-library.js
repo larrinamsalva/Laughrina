@@ -69,6 +69,7 @@ function initJokeLibrary() {
         document.getElementById('jokeText').textContent = joke.text
         document.getElementById('jokeTag').textContent = '— ' + joke.tag
         document.getElementById('modeLabel').textContent = joke.mode.toUpperCase()
+        syncToolboxJoke(currentJoke)
         updateFavorite()
         document.querySelector('.stage-card').scrollIntoView({ block: 'center' })
         document.getElementById('favoriteButton').focus({ preventScroll: true })

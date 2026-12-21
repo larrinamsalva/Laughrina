@@ -55,6 +55,90 @@ const modes = {
     ],
   },
 }
+// New categories are available from the first render, including offline.
+Object.assign(modes, {
+  'Fart Factory': { emoji: '💨', note: 'Suspicious noises and impossible denials', jokes: [
+    ['My dog farted, looked at his butt, then looked at me like I had installed it wrong.', 'warranty claim'],
+    ['I blamed the squeaky chair. Then I stood up and the chair squeaked again.', 'accomplice'],
+    ['What do you call a fart that interrupts a meeting?', 'An air-time violation!'],
+    ['I tried to sneak out a silent one. My pants held a press conference.', 'breaking news'],
+    ['The elevator was full. Somebody farted. Suddenly everybody believed in taking the stairs.', 'fitness motivation'],
+    ['My fart had more bass than the car parked next to me.', 'unlicensed subwoofer'],
+    ['What did the polite fart say on the way out?', 'Excuse my departure!'],
+    ['I opened the window after the dog farted. The dog moved closer to the window too.', 'even the suspect evacuated'],
+  ] },
+  'Bathroom Chronicles': { emoji: '🚽', note: 'Toilet trouble and bathroom mysteries', jokes: [
+    ['Why did the toilet paper get promoted?', 'It was on a roll!'],
+    ['I locked the bathroom door. The dog put his nose underneath like a tiny hostage negotiator.', 'privacy denied'],
+    ['The automatic toilet flushed before I was finished. Nothing says hurry up like indoor thunder.', 'hostile plumbing'],
+    ['I bought a fancy toilet brush. Somehow it still has the least glamorous job in the house.', 'luxury employment'],
+    ['The bathroom fan works great at announcing that I am using the bathroom fan.', 'secret operation'],
+    ['Why did the plunger need a vacation?', 'It was tired of clogged schedules!'],
+    ['I ran out of toilet paper and suddenly every household object had a questionable second career.', 'emergency planning'],
+    ['The cat watched me clean the litter box, then immediately scheduled an inspection.', 'management never rests'],
+  ] },
+  'Food Fails': { emoji: '🌮', note: 'Kitchen disasters and snack logic', jokes: [
+    ['I told my microwave I only needed thirty seconds. It made me listen to the whole concert.', 'three beeps and an encore'],
+    ['I bought avocados on Monday. They were ready Thursday at 2:14 p.m. for eight minutes.', 'appointment missed'],
+    ['I made a sandwich so tall I needed structural approval.', 'lunch permit'],
+    ['Why did the taco refuse to argue?', 'It did not want to fall apart!'],
+    ['I put the leftovers in a clear container so I could watch myself ignore them.', 'live footage'],
+    ['I know my oven has a timer. It is called the smell.', 'smoke signals'],
+    ['My grocery list said milk. My cart said I had a birthday party for a raccoon.', 'snack decisions'],
+    ['I asked for a little cheese. The waiter apparently understood the assignment better than I did.', 'mountain resort'],
+  ] },
+  'Tech Trouble': { emoji: '📱', note: 'Phones, computers and digital chaos', jokes: [
+    ['My phone recognized my face until I made the face I make when the phone does not work.', 'access denied'],
+    ['I told my computer to sleep. It waited until my presentation.', 'perfect timing'],
+    ['Why did the computer bring a blanket?', 'It left too many windows open!'],
+    ['My printer has two settings: no paper and emotional crisis.', 'default mode'],
+    ['I updated my password. Now my password has a password.', 'security onion'],
+    ['I asked my smart speaker to be quiet. It asked me to repeat the request.', 'negotiations ongoing'],
+    ['My Wi-Fi works everywhere except the exact chair where I need it.', 'personal grudge'],
+    ['The autocorrect changed my apology into an advertisement for potatoes.', 'sorry for the starch'],
+  ] },
+  'Work Shenanigans': { emoji: '🧹', note: 'Coworkers, meetings and working life', jokes: [
+    ['The meeting could have been an email. The email could have been a thumbs-up.', 'three hours later'],
+    ['I cleaned the floor so well someone immediately came over to test it with mud.', 'quality control'],
+    ['My coworker said the job was easy. That was the hardest part of the job.', 'opening statement'],
+    ['Why did the broom get employee of the month?', 'It swept the competition!'],
+    ['I wore a name tag and still got called hey-you.', 'branding problem'],
+    ['The office coffee is so strong it asked me for a performance review.', 'highly motivated'],
+    ['My boss said think outside the box. The box was the only organized thing in the warehouse.', 'operational concern'],
+    ['I clocked out mentally three hours before my time card agreed.', 'two time zones'],
+  ] },
+  'Awkward Moments': { emoji: '😳', note: 'Social mishaps and public confusion', jokes: [
+    ['I waved back at a stranger. They were waving at someone behind me. I turned the wave into a weather report.', 'unexpected broadcast'],
+    ['I said you too when the waiter said enjoy your meal.', 'dinner for everybody'],
+    ['I walked through a glass door that was not open. I apologized to the door.', 'conflict resolution'],
+    ['I forgot my own phone number while the person waited. For a moment I was a missing person.', 'identity pending'],
+    ['I held a door for someone so far away they had to start jogging.', 'mandatory cardio'],
+    ['My stomach growled during a quiet moment. I nodded like I agreed with it.', 'second opinion'],
+    ['I said good morning at six in the evening. Then I committed to the bit.', 'new time zone'],
+    ['I laughed before understanding the joke, then had to fake a second laugh when it ended.', 'two-drink minimum'],
+  ] },
+  'Dad Joke Depot': { emoji: '🥸', note: 'Puns and spectacular groaners', jokes: [
+    ['What did the chair say to the table?', 'I have your back!'],
+    ['Why did the calendar get nervous?', 'Its days were numbered!'],
+    ['Why did the melon stay home?', 'It cantaloupe!'],
+    ['What do you call a sleepy pepper?', 'A chili taking a snooze!'],
+    ['Why was the ladder always calm?', 'It took things one step at a time!'],
+    ['Why did the sock go to court?', 'It got caught in a laundry laundering scheme!'],
+    ['What did the bean say after a long day?', 'I have bean through enough!'],
+    ['Why did the tape recorder go to school?', 'It wanted to make a good impression!'],
+  ] },
+  'What?! Club': { emoji: '🤯', note: 'Absurd, unexpected questions', jokes: [
+    ['If a snail gets a speeding ticket, does it pay in slow installments?', 'traffic court at its finest'],
+    ['If tomatoes are fruit, is ketchup a smoothie with commitment issues?', 'breakfast denied'],
+    ['Why is a building called a building when it is already built?', 'construction continues linguistically'],
+    ['If a ghost gets cold, does it put on a second sheet?', 'layering'],
+    ['If a fish gets thirsty, is it surrounded by bad decisions?', 'hydration dilemma'],
+    ['If you drop a soap bar on a dirty floor, did the floor get clean or did the soap get dirty?', 'investigation pending'],
+    ['If a chicken counts its eggs after they hatch, is that accounting or attendance?', 'roll call'],
+    ['If a vacuum cleaner breaks, does it still suck?', 'technically complicated'],
+  ] },
+})
+
 const moods = [
   ['😊', 'Need a smile', 'Porch Talk'],
   ['👀', 'I noticed something', 'Read the Room'],
@@ -67,7 +151,7 @@ const roasts = {
   2: ["You're not avoiding the task. You're giving it time to think about what it did."],
   3: ['That plan had confidence, glitter, and absolutely no adult supervision.'],
 }
-let lastRoast = null
+let lastRoast = null, toolboxJoke = null
 let currentMode = 'Porch Talk',
   currentJoke = { text: modes[currentMode].jokes[0][0], tag: modes[currentMode].jokes[0][1], mode: currentMode }
 let favorites = load('laughrina-favorites', []),
@@ -82,6 +166,7 @@ function showJoke(mode = currentMode) {
   $('#jokeText').textContent = text
   $('#jokeTag').textContent = `— ${tag}`
   $('#modeLabel').textContent = currentMode.toUpperCase()
+  syncToolboxJoke(currentJoke)
   updateFavorite()
 }
 function renderControls() {
@@ -92,17 +177,37 @@ function renderControls() {
     b.onclick = () => showJoke(m)
     $('#moodGrid').appendChild(b)
   })
-  Object.entries(modes).forEach(([n, d]) => {
-    const b = document.createElement('button')
-    b.className = 'mode-button'
-    b.innerHTML = `${d.emoji} ${n}<small>${d.note}</small>`
-    b.onclick = () => showJoke(n)
-    $('#modeGrid').appendChild(b)
+  const select = $('#modeSelect')
+  Object.entries(modes).forEach(([name, data]) => {
+    const option = document.createElement('option')
+    option.value = name
+    option.textContent = data.emoji + ' ' + name
+    select.appendChild(option)
   })
+  select.onchange = () => showJoke(select.value)
+  const move = delta => {
+    const count = select.options.length
+    select.selectedIndex = (select.selectedIndex + delta + count) % count
+    showJoke(select.value)
+  }
+  $('#modePrevious').onclick = () => move(-1)
+  $('#modeNext').onclick = () => move(1)
+  $('#toolboxNext').onclick = () => showJoke(select.value)
+  $('#toolboxSave').onclick = () => toggleJokeFavorite(toolboxJoke)
+}
+function syncToolboxJoke(joke) {
+  if (!modes[joke.mode]) return
+  toolboxJoke = joke
+  $('#modeSelect').value = joke.mode
+  $('#modeNote').textContent = modes[joke.mode].note
+  $('#toolboxText').textContent = joke.text
+  $('#toolboxTag').textContent = '— ' + joke.tag
 }
 function updateFavorite() {
   const yes = favorites.some((x) => x.text === currentJoke.text)
   $('#favoriteButton').textContent = yes ? '♥ Saved' : '♡ Save'
+  $('#toolboxSave').disabled = !toolboxJoke
+  $('#toolboxSave').textContent = toolboxJoke && favorites.some(x => x.text === toolboxJoke.text) ? '♥ Saved' : '♡ Save joke'
   $('#roastSave').disabled = !lastRoast
   const roastSaved = lastRoast && favorites.some((x) => x.text === lastRoast.text)
   $('#roastSave').textContent = roastSaved ? '♥ Roast saved' : '♡ Save roast'

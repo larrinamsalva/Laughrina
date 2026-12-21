@@ -95,7 +95,8 @@ run.onclick = async () => {
     test(get('performer') === '' && !q('#studioLooks').open, 'pin original Laughrina')
     expect('#studioArtist', 'Laughrina')
     test(q('#hostSocket canvas').getAttribute('aria-label').startsWith('Laughrina'), 'original rig')
-    test(all('.mode-button').length === 6, 'six modes')
+    test(all('#modeSelect option').length === 14, 'fourteen categories')
+    test(all('.mode-button').length === 0, 'compact category menu')
     test(all('.how-it-works').length === 6, 'all guidance')
     for (const box of all('.how-it-works')) {
       let before = box.open
@@ -106,20 +107,32 @@ run.onclick = async () => {
       m.click()
       test(q('#jokeText').textContent.length > 10, 'mood')
     }
-    for (const [i, mode] of [
+    for (const mode of [
       'Porch Talk',
       'Read the Room',
       'Animal Chaos',
       'Truth Hits Different',
       'RV Life',
       'Wildflower Wit',
-    ].entries()) {
-      all('.mode-button')[i].click()
+    ]) {
+      set('#modeSelect', mode)
+      q('#modeSelect').dispatchEvent(new Event('change'))
       expect('#modeLabel', mode.toUpperCase())
       click('#nextButton')
       expect('#modeLabel', mode.toUpperCase())
       click('#favoriteButton')
     }
+    set('#modeSelect', 'Fart Factory')
+    q('#modeSelect').dispatchEvent(new Event('change'))
+    expect('#modeLabel', 'FART FACTORY')
+    expect('#toolboxText', q('#jokeText').textContent)
+    const previous = q('#toolboxText').textContent
+    click('#toolboxNext')
+    test(q('#toolboxText').textContent !== previous, 'new category joke')
+    click('#modeNext')
+    expect('#modeLabel', 'BATHROOM CHRONICLES')
+    click('#modePrevious')
+    expect('#modeLabel', 'FART FACTORY')
     for (let n = 1; n <= 3; n++) {
       set('#roastSlider', n)
       click('#roastButton')

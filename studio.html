@@ -118,7 +118,22 @@
               </div>
               <span id="favoriteCount" class="counter">0 saved</span>
             </div>
-            <div id="modeGrid" class="mode-grid"></div>
+            <div class="toolbox-picker">
+              <label for="modeSelect">Joke category</label>
+              <div class="category-row">
+                <select id="modeSelect"></select>
+                <button class="category-step secondary-button" id="modePrevious" aria-label="Previous joke category" title="Previous category">▲</button>
+                <button class="category-step secondary-button" id="modeNext" aria-label="Next joke category" title="Next category">▼</button>
+              </div>
+              <p class="muted" id="modeNote"></p>
+              <div class="toolbox-preview" role="status" aria-live="polite" aria-atomic="true">
+                <p id="toolboxText"></p><p class="joke-tag" id="toolboxTag"></p>
+              </div>
+              <div class="mini-actions toolbox-actions">
+                <button id="toolboxNext" class="primary-button">Another joke 😂</button>
+                <button id="toolboxSave" class="secondary-button" disabled>♡ Save joke</button>
+              </div>
+            </div>
           </article>
           <article class="panel">
             <p class="eyebrow">GENTLE FIRE</p>

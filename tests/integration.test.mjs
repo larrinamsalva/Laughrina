@@ -13,7 +13,10 @@ test('new jokes join the rotation without changing the original Laughrina librar
     data + '\n;' + readFileSync('comedy-pack.js', 'utf8') + '\n;JSON.stringify({modes,moods,roasts})',
   )
   const { modes, moods, roasts } = JSON.parse(json)
-  assert.equal(Object.values(modes).flatMap((m) => m.jokes).length, 87)
+  assert.equal(Object.values(modes).flatMap((m) => m.jokes).length, 151)
+  assert.equal(Object.keys(modes).length, 14)
+  const originalModes = Object.fromEntries(Object.entries(modes).slice(0, 6))
+  for (const mode of Object.values(modes).slice(6)) assert.equal(mode.jokes.length, 8)
   assert.deepEqual(modes['Porch Talk'].jokes.splice(3, 1), [[
     'What kind of turkey did Forrest Gump eat for Thanksgiving?', 'O-Jenny!',
   ]])
@@ -21,10 +24,10 @@ test('new jokes join the rotation without changing the original Laughrina librar
     'What do you call it when a dog watches a cat trying to poop in the litter box?', 'Prairie dogging!',
   ]])
   assert.equal(
-    createHash('sha256').update(JSON.stringify({ modes, moods, roasts: Object.fromEntries(Object.entries(roasts).map(([level, texts]) => [level, texts.slice(0, 7)])) })).digest('hex'),
+    createHash('sha256').update(JSON.stringify({ modes: originalModes, moods, roasts: Object.fromEntries(Object.entries(roasts).map(([level, texts]) => [level, texts.slice(0, 7)])) })).digest('hex'),
     'be20e17f5c927f466fefe8d79eb45db08600321c52043cf08603b9502d0cd5ff',
   )
-  assert.equal(Object.values(modes).flatMap((m) => m.jokes).length, 85)
+  assert.equal(Object.values(originalModes).flatMap((m) => m.jokes).length, 85)
   assert.equal(Object.values(roasts).flat().length, 57)
   assert.deepEqual(Object.values(roasts).map(pool => pool.length), [19, 19, 19])
   assert.equal(new Set(Object.values(roasts).flat()).size, 57)

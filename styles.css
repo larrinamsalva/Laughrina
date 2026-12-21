@@ -20,3 +20,15 @@
 .roast-result blockquote{font-size:clamp(1.125rem,2.6vw,1.4rem);line-height:1.4;margin:10px 0 14px;min-height:4.2em;text-align:left}
 .roast-result button{width:100%}
 .roast-result button:disabled{cursor:default;opacity:.65}
+
+.toolbox-picker{display:grid;gap:8px;min-width:0}
+.category-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:stretch}
+.category-row select{min-width:0;min-height:44px;font-weight:800;padding:9px 10px}
+.category-step.secondary-button{padding:0;min-width:44px;min-height:44px;border-radius:12px}
+#modeNote{margin:0;font-size:.875rem}
+.toolbox-preview{border-left:3px solid var(--pink);padding:9px 12px;background:var(--surface2);border-radius:12px;overflow-wrap:anywhere}
+.toolbox-preview p{margin:0;line-height:1.4}
+.toolbox-preview #toolboxText{font-size:1.125rem;font-weight:800}
+.toolbox-preview .joke-tag{font-size:.95rem;margin-top:5px}
+.toolbox-actions{margin:0}
+.toolbox-actions button{min-height:44px}

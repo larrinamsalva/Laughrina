@@ -157,7 +157,7 @@ function addInstructions() {
   comedy.after(
     instructionBox(
       'How to use Comedy Modes',
-      'Pick a style when you need inspiration, then tap Hit Me Again for another example. Save anything that sparks an idea, but rewrite it in your own voice before performing.',
+      'Choose a category from the menu or use its up and down buttons, then tap Another joke for a fresh example. Save anything that sparks an idea, but rewrite it in your own voice before performing.',
     ),
   )
   const roast = document.querySelector('.control-grid article:nth-child(2) h2')

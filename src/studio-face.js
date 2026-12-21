@@ -113,7 +113,7 @@ window.addEventListener('storage', (event) => {
 document.addEventListener('click', (event) => {
   const target = event.target.closest('button')
   if (!target) return
-  if (target.matches('#nextButton,#roastButton,.mode-button,.mood-chip')) host?.act('laugh')
+  if (target.matches('#nextButton,#roastButton,#toolboxNext,#modePrevious,#modeNext,.mood-chip')) host?.act('laugh')
   if (target.matches('#favoriteButton,#saveIdea,#saveSet')) host?.act('cheer')
 })
 mount()
