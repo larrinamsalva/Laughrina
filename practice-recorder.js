@@ -17,6 +17,10 @@ function recordingTime(ms) {
   const seconds = Math.max(0, Math.floor(ms / 1000))
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 }
+function practiceRecordingLimit(minutes) {
+  const value = Math.trunc(Number(minutes))
+  return Number.isFinite(value) ? Math.max(0, Math.min(RECORDING_MAX_MS / 60000, value)) : 0
+}
 function recordingName(value) { return String(value || '').trim().slice(0,80) || 'Comedy take' }
 let recordingDbPromise
 function recordingDb() {
@@ -61,6 +65,9 @@ function initPracticeRecorder() {
   const micChoice = $('#recordMic'), gain = $('#recordGain'), gainValue = $('#recordGainValue')
   const playback = $('#recordPlayback'), playbackValue = $('#recordPlaybackValue')
   const standalone = $('#cameraStandalone'), standaloneLink = $('#cameraStandaloneLink')
+  const limitDown = $('#recordLimitDown'), limitUp = $('#recordLimitUp')
+  const limitValue = $('#recordLimitValue'), remaining = $('#recordRemaining')
+  let limitMinutes = 0
   const AudioEngine = globalThis.AudioContext || globalThis.webkitAudioContext
   const embedded = Boolean(window.top && window.top !== window)
   const policy = document.permissionsPolicy || document.featurePolicy
@@ -83,6 +90,18 @@ function initPracticeRecorder() {
   }
   const records = new Map(), urls = new Set()
   let session = null, previewStream = null, previewGeneration = 0, previewPending = false
+  function timerControls() {
+    if (limitValue) limitValue.textContent = limitMinutes ? limitMinutes + ' min' : 'Off'
+    if (limitDown) limitDown.disabled = Boolean(session) || limitMinutes === 0
+    if (limitUp) limitUp.disabled = Boolean(session) || limitMinutes >= RECORDING_MAX_MS / 60000
+  }
+  function changeRecordingLimit(step) {
+    if (session) return
+    limitMinutes = practiceRecordingLimit(limitMinutes + step)
+    timerControls()
+  }
+  if (limitDown) limitDown.onclick = () => changeRecordingLimit(-1)
+  if (limitUp) limitUp.onclick = () => changeRecordingLimit(1)
   const devicesAvailable = () => Boolean(navigator.mediaDevices?.getUserMedia)
   const cameraConstraints = { width:{ideal:1280}, height:{ideal:720}, facingMode:{ideal:'user'} }
   if (gain && gainValue) {
@@ -213,6 +232,8 @@ function initPracticeRecorder() {
     if (micChoice) micChoice.disabled = false
     mode.disabled = false
     status.textContent = message
+    if (remaining) remaining.hidden = true
+    timerControls()
     cameraControls()
   }
   function release(s) {
@@ -274,8 +295,10 @@ function initPracticeRecorder() {
     }
     // Release preview before requesting the selected recording inputs; never open a second camera.
     stopPreview()
-    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false, video, microphone }
+    const s = { chunks:[], bytes:0, name:recordingName(name.value), stopping:false, video, microphone,
+      autoStopMs:limitMinutes * 60000 }
     session = s
+    timerControls()
     start.disabled = true; stop.disabled = false; name.disabled = true; mode.disabled = true
     if (micChoice) micChoice.disabled = true
     cameraControls()
@@ -325,11 +348,18 @@ function initPracticeRecorder() {
       const inputs = video ? (microphone ? 'webcam and microphone on' : 'webcam on · microphone off') : 'microphone on'
       status.textContent = '● Recording — ' + inputs + (microphone && !s.gainNode ? ' · system mic volume' : '')
       cameraStatus.textContent = inputs
-      s.timer = setInterval(() => {
+      const tick = () => {
         const ms = Date.now()-s.started
         elapsed.textContent = recordingTime(ms)
-        if (ms >= RECORDING_MAX_MS) stopRecording('10-minute limit reached')
-      },250)
+        if (remaining && s.autoStopMs) {
+          remaining.hidden = false
+          remaining.textContent = recordingTime(Math.ceil(Math.max(0,s.autoStopMs-ms)/1000)*1000) + ' left'
+        }
+        if (s.autoStopMs && ms >= s.autoStopMs) stopRecording('Timer finished')
+        else if (ms >= RECORDING_MAX_MS) stopRecording('10-minute limit reached')
+      }
+      tick()
+      s.timer = setInterval(tick,250)
     } catch (error) {
       if (session === s) {
         release(s)

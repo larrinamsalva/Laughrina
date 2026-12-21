@@ -137,3 +137,53 @@ test('practice permission messages distinguish blocked, missing and busy hardwar
   const html = readFileSync('studio.html','utf8')
   for (const id of ['recordMic','recordGain','recordPlayback','cameraStandaloneLink']) assert.ok(html.includes('id="' + id + '"'))
 })
+
+test('auto-stop arrows set a bounded countdown and save the take without Stop', async () => {
+  let clock = 1000, tick, stopped = 0
+  const elements = new Map()
+  const element = () => ({
+    children:[], append(...items){this.children.push(...items)}, replaceChildren(){this.children=[]},
+    addEventListener(){},querySelectorAll(){return []}, value:'', textContent:'', hidden:false
+  })
+  const $ = selector => {
+    if (!elements.has(selector)) elements.set(selector, element())
+    return elements.get(selector)
+  }
+  class Recorder {
+    static isTypeSupported(){return true}
+    constructor(){this.state='inactive';this.mimeType='audio/webm'}
+    start(){this.state='recording'}
+    stop(){
+      this.state='inactive'
+      this.ondataavailable({data:new Blob(['test audio'])})
+      this.onstop()
+    }
+  }
+  const ctx = { $, document:{createElement:element,body:element()},
+    navigator:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stopped++}}]})}},
+    window:{addEventListener(){}},MediaRecorder:Recorder, Blob, crypto:{randomUUID:()=> 'timed-take'},
+    URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},
+    Date:class extends Date { static now(){return clock} },
+    setInterval:callback=>(tick=callback,1),clearInterval(){},
+    confirmAction(){},notifyStudio(){} }
+  runInNewContext(readFileSync('practice-recorder.js','utf8'),ctx)
+  assert.equal($('#recordLimitValue').textContent,'Off')
+  assert.equal($('#recordLimitDown').disabled,true)
+  for(let i=0;i<12;i++) $('#recordLimitUp').onclick()
+  assert.equal($('#recordLimitValue').textContent,'10 min')
+  assert.equal($('#recordLimitUp').disabled,true)
+  for(let i=0;i<9;i++) $('#recordLimitDown').onclick()
+  await $('#recordStart').onclick()
+  assert.equal($('#recordRemaining').textContent,'1:00 left')
+  assert.equal($('#recordLimitDown').disabled,true)
+  assert.equal($('#recordLimitUp').disabled,true)
+  clock+=59999;tick()
+  assert.equal($('#recordRemaining').textContent,'0:01 left')
+  assert.equal(stopped,0)
+  clock++;tick()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(stopped,1)
+  assert.equal($('#recordRemaining').hidden,true)
+  assert.equal($('#recordingsList').children[0].children[0].textContent,'Comedy take')
+  assert.match($('#recordStatus').textContent,/Download this take/)
+})

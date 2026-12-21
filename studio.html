@@ -348,6 +348,14 @@
                 <option value="silent">Webcam only (silent video)</option>
               </select>
             </label>
+            <div class="button-row" role="group" aria-labelledby="recordLimitLabel">
+              <strong id="recordLimitLabel">Auto-stop recording</strong>
+              <button id="recordLimitDown" type="button" class="secondary-button" aria-label="Decrease recording time">↓</button>
+              <output id="recordLimitValue" aria-live="polite">Off</output>
+              <button id="recordLimitUp" type="button" class="secondary-button" aria-label="Increase recording time">↑</button>
+              <span id="recordRemaining" class="counter" aria-label="Recording time remaining" hidden></span>
+            </div>
+            <p class="muted">Choose 1–10 minutes to stop and save automatically. Off lets you stop manually, subject to the recording limits.</p>
             <label>Take name<input id="recordName" maxlength="80" placeholder="My comedy take" /></label>
             <div class="button-row">
               <button id="recordStart" class="primary-button">Start recording</button>
