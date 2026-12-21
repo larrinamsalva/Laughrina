@@ -67,7 +67,9 @@ const PRACTICE_ROAST_SEATS = [
   {x:224,y:106,width:216,height:377},
   {x:553,y:106,width:216,height:377},
 ]
-const PRACTICE_STAGE_LABELS = {club:'Comedy Club Stage',roast:'Self Roast Battle','guest-roast':'Public Roast Battle'}
+const PRACTICE_ROAST_SOLO = {x:318,y:106,width:324,height:377}
+const PRACTICE_STAGE_LABELS = {club:'Comedy Club Stage',roast:'Self Roast Battle',
+  'guest-roast':'Public Roast Battle','solo-roast':'Public Roast Battle · Solo'}
 function practiceStageCameraRect(width, height, frame = PRACTICE_PORTRAIT, xOffset = 0) {
   if (!(width > 0 && height > 0)) return null
   const scale = Math.max(frame.width / width, frame.height / height)
@@ -76,6 +78,7 @@ function practiceStageCameraRect(width, height, frame = PRACTICE_PORTRAIT, xOffs
 }
 function practiceStageCameraRects(width,height,scene) {
   if (!(width > 0 && height > 0)) return []
+  if (scene === 'solo-roast') return [practiceStageCameraRect(width,height,PRACTICE_ROAST_SOLO)]
   if (scene !== 'roast') return [practiceStageCameraRect(width,height)]
   // One camera: each box sees only its own half, in the same left-to-right order.
   return PRACTICE_ROAST_SEATS.map((frame,i)=>practiceStageCameraRect(width/2,height,frame,width*i/2))
@@ -213,6 +216,11 @@ function drawPracticeClubScene(ctx, image, scene = 'club') {
   if (!image?.complete || !image.naturalWidth) drawPracticeClub(ctx)
   else ctx.drawImage(image,0,0,960,540)
   drawPracticeAudience(ctx)
+  if(scene==='solo-roast'){
+    drawPracticeFrame(ctx,PRACTICE_ROAST_SOLO,['#ffd7b1','#ad5b46','#efa477'])
+    drawPracticeMarquee(ctx,'LAUGHRINA  •  SOLO ROAST',307,36,346)
+    return
+  }
   if (scene !== 'roast' && scene !== 'guest-roast') {
     drawPracticeFrame(ctx,PRACTICE_PORTRAIT,['#f0c990','#9b6848','#e7ad71'])
     drawPracticeMarquee(ctx,'LAUGHRINA  •  OPEN MIC',206,43,300)
@@ -272,7 +280,12 @@ function initPracticeRecorder() {
   const guestPanel=$('#roastGuestPanel'), guestStatus=$('#roastCallStatus'), guestCreate=$('#roastCreate')
   const guestEnd=$('#roastEnd'), guestShare=$('#roastShare'), guestLink=$('#roastLink')
   const guestHear=$('#roastHearGuest'), guestCopy=$('#roastCopy'), guestVideo=$('#roastGuestVideo')
-  const guestStage=()=>scene?.value==='guest-roast'
+  const soloButton=$('#roastSoloMode'),guestButton=$('#roastGuestMode')
+  const soloHint=$('#roastSoloHint'),guestControls=$('#roastGuestControls')
+  let publicSolo=false
+  const publicStage=()=>scene?.value==='guest-roast'
+  const guestStage=()=>publicStage()&&!publicSolo
+  const activeStage=()=>publicStage()&&publicSolo?'solo-roast':scene?.value
   const guestAsk=$('#roastAskRecording'),guestPermission=$('#roastRecordPermission')
   let guestState={pending:false,active:false},guestRecordingState={ready:false,state:'idle'}
   const guestCall=guestPanel && typeof createPracticeRoastCall==='function' ? createPracticeRoastCall({
@@ -323,6 +336,14 @@ function initPracticeRecorder() {
       }
     }
   }
+  function setPublicSolo(selected){
+    if(!publicStage()||session||guestCall?.isOpen())return
+    publicSolo=selected
+    if(selected)mode.value='video'
+    scene.onchange?.()
+  }
+  if(soloButton)soloButton.onclick=()=>setPublicSolo(true)
+  if(guestButton)guestButton.onclick=()=>setPublicSolo(false)
   const stageContext = stageCanvas?.getContext?.('2d',{alpha:false})
   const stageSupported = Boolean(stageContext && stageCanvas.captureStream && globalThis.MediaStream && window.requestAnimationFrame)
   let stageFrame, stageBackdrop, backdropScene
@@ -386,7 +407,8 @@ function initPracticeRecorder() {
   function showCamera(stream, plain = false) {
     if (stageFrame != null) window.cancelAnimationFrame(stageFrame)
     stageFrame = null
-    const selectedStage=stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,scene?.value) ? scene.value : null
+    const layout=activeStage()
+    const selectedStage=stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,layout) ? layout : null
     const stageOn = Boolean(stream && !plain && selectedStage)
     if (preview.srcObject !== stream) preview.srcObject = stream
     preview.hidden = !stream || stageOn
@@ -397,6 +419,7 @@ function initPracticeRecorder() {
     stageCanvas.setAttribute?.('aria-label',selectedStage==='roast'
       ? 'Live Roast Battle stage: left and right sides of the same webcam in separate video boxes'
       : selectedStage==='guest-roast' ? 'Live Public Roast Battle with host and invited guest video boxes'
+        : selectedStage==='solo-roast' ? 'Solo Roast Battle stage with one webcam box and an audience'
         : 'Live comedy stage with your webcam picture and a microphone stand')
     const redrawBackdrop = () => drawPracticeClubScene(stageBackdrop.getContext('2d'), stageArt, backdropScene)
     if (!stageBackdrop) {
@@ -434,6 +457,7 @@ function initPracticeRecorder() {
     if(!guestStage()&&guestCall?.isOpen())void guestCall.close()
     if (stageSupported && sceneHint) sceneHint.textContent=guestStage()? 'Ask your guest before each take. When they agree, Start recording saves both cameras and voices to your device.' : scene.value==='roast'
       ? 'Share one webcam and microphone. Stand side by side, one person on each half of the camera view.'
+      : publicStage() ? 'Solo records your own webcam and microphone without opening a guest room.'
       : scene.value==='club' ? 'The stage’s tall video box keeps the middle of your camera picture. Step back to fit more of yourself in view.'
         : 'Camera only uses the whole webcam view without a stage.'
     if (previewStream && !session) showCamera(previewStream)
@@ -448,7 +472,17 @@ function initPracticeRecorder() {
       if(guestStage())mode.value='video'
     }
     if(guestCall) {
-      guestPanel.hidden=!guestStage()
+      guestPanel.hidden=!publicStage()
+      if(soloButton){
+        soloButton.setAttribute('aria-pressed',String(publicSolo))
+        soloButton.disabled=Boolean(session)||guestState.pending||guestState.active
+      }
+      if(guestButton){
+        guestButton.setAttribute('aria-pressed',String(!publicSolo))
+        guestButton.disabled=Boolean(session)
+      }
+      if(soloHint)soloHint.hidden=!publicSolo
+      if(guestControls)guestControls.hidden=publicSolo
       guestCreate.disabled=!guestStage()||!previewStream||guestState.pending||guestState.active
       guestEnd.disabled=!guestState.active&&!guestState.pending
       if(guestAsk)guestAsk.disabled=!guestStage()||!guestRecordingState.ready||guestRecordingState.state!=='idle'
@@ -794,13 +828,14 @@ function initPracticeRecorder() {
           s.gainNode = level
         } catch { /* Keep recording at the system level if mixing is unavailable. */ }
       }
-      if (video && stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,scene?.value)) {
+      const layout=activeStage()
+      if (video && stageSupported && Object.hasOwn(PRACTICE_STAGE_LABELS,layout)) {
         try {
           s.stageStream = stageCanvas.captureStream(24)
           const canvasTrack = s.stageStream.getVideoTracks()[0]
           if (!canvasTrack) throw Error('No stage video track')
           input = new MediaStream([canvasTrack,...input.getAudioTracks()])
-          s.stageOn = PRACTICE_STAGE_LABELS[scene.value]
+          s.stageOn = PRACTICE_STAGE_LABELS[layout]
         } catch {
           tracksOff(s.stageStream)
           s.stageStream = null

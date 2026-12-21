@@ -127,3 +127,18 @@ test('consent is fail-closed, single-use, paired by take, and can be revoked',()
   assert.deepEqual(messages.filter(m=>m.type==='started').map(m=>m.take),[2,3])
   assert.ok(states.includes('recording'))
 })
+
+test('Public Roast Solo uses one centered camera box and leaves the guest gate intact',()=>{
+  const js=readFileSync('practice-recorder.js','utf8')
+  const html=readFileSync('studio.html','utf8')
+  const {practiceStageCameraRects,PRACTICE_STAGE_LABELS}=runInNewContext(
+    js+'\n;({practiceStageCameraRects,PRACTICE_STAGE_LABELS})')
+  const [view,...others]=practiceStageCameraRects(1280,720,'solo-roast')
+  assert.equal(others.length,0)
+  assert.equal(view[4]+view[6]/2,480)
+  assert.equal(PRACTICE_STAGE_LABELS['solo-roast'],'Public Roast Battle · Solo')
+  assert.match(html,/id="roastSoloMode" aria-pressed="false">Solo/)
+  assert.match(html,/id="roastGuestMode" aria-pressed="true">Host \+ Guest/)
+  assert.match(js,/const guestStage=\(\)=>publicStage\(\)&&!publicSolo/)
+  assert.match(js,/guestCall\.recordStarted\(\)/)
+})

@@ -358,7 +358,7 @@
                   <option value="plain">Camera only</option>
                   <option value="club">Comedy Club Stage</option>
                   <option value="roast">Self Roast Battle (two boxes)</option>
-                  <option value="guest-roast">Public Roast Battle (invite a guest)</option>
+                  <option value="guest-roast">Public Roast Battle</option>
                 </select>
               </label>
               <label>Recording mode
@@ -380,6 +380,12 @@
             <p id="cameraStandalone" hidden><a id="cameraStandaloneLink" href="studio.html" target="_blank" rel="noopener">Open Studio in its own tab</a> to allow the camera or microphone.</p>
             <section id="roastGuestPanel" class="recorder-help" aria-labelledby="roastGuestTitle" hidden>
               <h3 id="roastGuestTitle">Public Roast Battle</h3>
+              <div class="recorder-buttons" role="group" aria-label="Public Roast Battle seats">
+                <button type="button" class="secondary-button" id="roastSoloMode" aria-pressed="false">Solo</button>
+                <button type="button" class="secondary-button" id="roastGuestMode" aria-pressed="true">Host + Guest</button>
+              </div>
+              <p id="roastSoloHint" class="muted" hidden>Just you. Start recording to save a local video from your camera and mic. No invite needed.</p>
+              <div id="roastGuestControls">
               <p class="muted">One invited guest, no livestream. You can record one take at a time if your guest agrees. Headphones help prevent echo.</p>
               <div class="recorder-buttons">
                 <button type="button" id="roastCreate" class="primary-button" disabled>Create guest invite</button>
@@ -394,6 +400,7 @@
               </div>
               <p id="roastRecordPermission" class="muted" role="status" aria-live="polite">Recording off until your guest agrees.</p>
               <p id="roastCallStatus" class="muted" role="status" aria-live="polite">Start your webcam to make an invite.</p>
+              </div>
             </section>
             <video id="roastGuestVideo" autoplay playsinline hidden></video>
             <img id="recordStageArtwork" src="./art/laughrina-open-mic-club.webp" alt="" hidden />
