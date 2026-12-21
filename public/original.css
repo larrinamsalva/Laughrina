@@ -497,3 +497,7 @@ body.light .roast-button {
     transition: none !important;
   }
 }
+
+/* The optional stage preview follows the same width as the plain webcam. */
+#recordStagePreview { display:block; width:100%; height:auto; border-radius:12px; background:#1d1024; }
+#recordStagePreview[hidden] { display:none; }

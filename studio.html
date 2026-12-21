@@ -322,8 +322,16 @@
               <span id="recordElapsed" class="counter">0:00</span>
             </div>
             <p class="muted">Preview your webcam or record your performance. Nothing is broadcast or uploaded. Download important takes separately from your writing backup. Recording stops when you leave Practice Stage and after 10 minutes or 50 MB.</p>
+            <label>Webcam scene
+              <select id="recordScene">
+                <option value="plain">Camera only</option>
+                <option value="club">Comedy Club Stage</option>
+              </select>
+            </label>
+            <p id="recordSceneHint" class="muted">The stage is included in saved video. The mic stand is decoration; your selected microphone records sound.</p>
             <div class="camera-preview">
               <video id="recordPreview" aria-label="Live webcam preview" autoplay muted playsinline hidden></video>
+              <canvas id="recordStagePreview" width="960" height="540" role="img" aria-label="Live comedy stage with your webcam picture and a microphone stand" hidden></canvas>
               <div id="cameraPlaceholder" class="camera-placeholder">📷 Webcam off</div>
             </div>
             <div class="camera-controls">

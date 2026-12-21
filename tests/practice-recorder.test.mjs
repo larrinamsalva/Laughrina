@@ -187,3 +187,17 @@ test('auto-stop arrows set a bounded countdown and save the take without Stop', 
   assert.equal($('#recordingsList').children[0].children[0].textContent,'Comedy take')
   assert.match($('#recordStatus').textContent,/Download this take/)
 })
+
+test('comedy club frames portrait and wide cameras without cropping', () => {
+  const {practiceStageCameraRect} = runInNewContext(readFileSync('practice-recorder.js','utf8')+'\n;({practiceStageCameraRect})')
+  assert.equal(practiceStageCameraRect(0,0),null)
+  for (const [w,h] of [[640,480],[720,1280],[1280,720],[3840,1080]]) {
+    const [x,y,width,height]=practiceStageCameraRect(w,h)
+    assert.ok(x>=298 && y>=130 && x+width<=817 && y+height<=438)
+    assert.ok(Math.abs(width/height-w/h)<1e-10)
+  }
+  const html=readFileSync('studio.html','utf8')
+  assert.match(html,/Camera only/)
+  assert.match(html,/Comedy Club Stage/)
+  assert.match(html,/id="recordStagePreview"/)
+})
