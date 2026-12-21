@@ -341,6 +341,12 @@
                 <button id="musicQuickPlay" type="button" class="secondary-button">Play music</button>
                 <button id="musicQuickStop" type="button" class="secondary-button" disabled>Stop music</button>
               </div>
+              <div class="recorder-stepper" role="group" aria-labelledby="musicVolumeLabel">
+                <strong id="musicVolumeLabel">Music Volume</strong>
+                <button id="musicQuickQuieter" type="button" class="secondary-button" aria-label="Decrease music volume">−</button>
+                <output id="musicQuickVolume" aria-live="polite">50%</output>
+                <button id="musicQuickLouder" type="button" class="secondary-button" aria-label="Increase music volume">+</button>
+              </div>
               <div class="recorder-stepper" role="group" aria-labelledby="recordLimitLabel">
                 <strong id="recordLimitLabel">Auto-stop</strong>
                 <button id="recordLimitDown" type="button" class="secondary-button" aria-label="Decrease recording time">↓</button>

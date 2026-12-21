@@ -2,6 +2,32 @@
 function practiceMusicFile(file){
   return Boolean(file?.size>0 && (/\.mp3$/i.test(file.name)||['audio/mpeg','audio/mp3'].includes(file.type)))
 }
+function bindPracticeMusicVolume({audio,slider,quieter,louder,output}){
+  if(!audio||!slider||!quieter||!louder||!output)return
+  const percent=()=>audio.muted?0:Math.round(audio.volume*100)
+  function refresh(){
+    const value=percent()
+    slider.value=String(value)
+    output.textContent=value+'%'
+    quieter.disabled=value<=0
+    louder.disabled=value>=100
+  }
+  function set(value){
+    if(!Number.isFinite(value))return
+    const level=Math.max(0,Math.min(100,Math.round(value)))
+    try{
+      audio.volume=level/100
+      // Muting also makes 0% quiet on browsers that ignore programmatic volume.
+      audio.muted=level===0
+    }catch{ /* Keep the display tied to the actual browser level. */ }
+    refresh()
+  }
+  quieter.onclick=()=>set(percent()-5)
+  louder.onclick=()=>set(percent()+5)
+  slider.oninput=()=>set(Number(slider.value))
+  audio.addEventListener('volumechange',refresh)
+  set(Number(slider.value))
+}
 function bindPracticeMusic(){
   const get=id=>document.getElementById(id)
   const panel=get('musicPlayerPanel'),audio=get('practiceMusicAudio'),files=get('practiceMusicFiles')
@@ -85,8 +111,8 @@ function bindPracticeMusic(){
   choices.onchange=load
   open.onclick=play.onclick=playTrack
   quickStop.onclick=stop.onclick=()=>halt()
-  vol.oninput=()=>{audio.volume=Number(vol.value)/100}
-  vol.oninput()
+  bindPracticeMusicVolume({audio,slider:vol,quieter:get('musicQuickQuieter'),
+    louder:get('musicQuickLouder'),output:get('musicQuickVolume')})
   save.onclick=()=>{
     const track=selected()
     if(!track||!objectURL)return

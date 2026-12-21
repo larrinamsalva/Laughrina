@@ -37,3 +37,23 @@ test('Mic Off touches only microphone tracks, without stopping either live devic
   practiceSetMicrophone(stream,false)
   assert.equal(mic.enabled,true)
 })
+
+test('top Music Volume controls and the Music Player slider stay in sync',()=>{
+  const {bindPracticeMusicVolume}=runInNewContext(
+    readFileSync('practice-music.js','utf8')+'\n;({bindPracticeMusicVolume})')
+  const listeners={}
+  const audio={volume:1,muted:false,addEventListener:(name,fn)=>{listeners[name]=fn}}
+  const slider={value:'50'},quieter={},louder={},output={}
+  bindPracticeMusicVolume({audio,slider,quieter,louder,output})
+  assert.equal(audio.volume,.5)
+  louder.onclick()
+  assert.equal(audio.volume,.55);assert.equal(slider.value,'55');assert.equal(output.textContent,'55%')
+  quieter.onclick()
+  assert.equal(audio.volume,.50)
+  slider.value='0';slider.oninput()
+  assert.equal(audio.muted,true);assert.equal(quieter.disabled,true)
+  louder.onclick()
+  assert.equal(audio.muted,false);assert.equal(audio.volume,.05)
+  audio.volume=1;listeners.volumechange()
+  assert.equal(output.textContent,'100%');assert.equal(louder.disabled,true)
+})
