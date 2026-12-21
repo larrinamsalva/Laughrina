@@ -154,6 +154,9 @@ function bindPracticeVolume({input,output,down,up,max,apply,enabled=true}) {
 function initPracticeRecorder() {
   const start = $('#recordStart'), stop = $('#recordStop'), name = $('#recordName')
   const exportStatus = $('#socialExportStatus'), exportCancel = $('#socialExportCancel')
+  const exportFile = $('#socialExportFile'), latestList = $('#latestRecording'), latestPanel = $('#latestTakePanel')
+  let latestTake = null
+  const players = () => [...list.querySelectorAll('audio,video'),...(latestList?.querySelectorAll?.('audio,video') || [])]
   let activeExport = null
   const status = $('#recordStatus'), elapsed = $('#recordElapsed'), list = $('#recordingsList')
   const mode = $('#recordMode'), preview = $('#recordPreview'), placeholder = $('#cameraPlaceholder')
@@ -217,7 +220,7 @@ function initPracticeRecorder() {
     }})
   bindPracticeVolume({input:playback,output:playbackValue,down:$('#recordPlaybackDown'),up:$('#recordPlaybackUp'),
     max:100,apply: volume => {
-      for (const player of list.querySelectorAll('audio,video')) player.volume = volume
+      for (const player of players()) player.volume = volume
     }})
   navigator.mediaDevices?.addEventListener?.('devicechange', refreshMicrophones)
   void refreshMicrophones()
@@ -308,6 +311,31 @@ function initPracticeRecorder() {
     exportMessage('Canceling export. Your original is unchanged.')
   }
   if (exportCancel) exportCancel.onclick = cancelSocialExport
+  if (exportFile) exportFile.onchange = () => {
+    const file = exportFile.files?.[0]
+    exportFile.value = ''
+    if (file) void downloadSocialVideo({name:file.name.replace(/\.[^.]+$/,''),created:Date.now(),blob:file,kind:'video'})
+  }
+  function triggerFileDownload(blob, filename) {
+    const url = URL.createObjectURL(blob)
+    try {
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = filename
+      document.body.append(anchor)
+      try { anchor.click() } finally { anchor.remove() }
+    } finally {
+      // Give the browser time to begin reading the file before releasing its URL.
+      setTimeout(() => URL.revokeObjectURL(url), 15000)
+    }
+  }
+  function downloadOriginal(record) {
+    try {
+      triggerFileDownload(record.blob, recordingFilename(record))
+      if (record === latestTake) record.downloadRequested = true
+      return true
+    } catch { return false }
+  }
   async function downloadSocialVideo(record) {
     if (activeExport || session) {
       exportMessage('Finish the current recording or export first.')
@@ -328,13 +356,7 @@ function initPracticeRecorder() {
         }
       }})
       if (controller.signal.aborted) return
-      const url = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = socialRecordingFilename(record)
-      document.body.append(anchor);anchor.click();anchor.remove()
-      // Let the download start before releasing the temporary URL.
-      setTimeout(() => URL.revokeObjectURL(url),60000)
+      triggerFileDownload(blob, socialRecordingFilename(record))
       exportMessage('MP4 download started. Your original is unchanged. Nothing was uploaded.')
     } catch (error) {
       exportMessage(controller.signal.aborted ? 'MP4 export canceled. Your original is unchanged.'
@@ -350,63 +372,68 @@ function initPracticeRecorder() {
     for (const url of urls) URL.revokeObjectURL(url)
     urls.clear()
     list.replaceChildren()
+    latestList?.replaceChildren?.()
+    if (latestPanel) latestPanel.hidden = !latestTake
     if (!records.size) {
       const empty = document.createElement('p')
       empty.className = 'empty-state'
-      empty.textContent = 'Your recorded takes will appear here.'
+      empty.textContent = 'No older takes saved in this browser.'
       list.append(empty)
     }
-    for (const record of [...records.values()].sort((a,b) => b.created-a.created)) {
-      const card = document.createElement('article')
-      card.className = 'recording-card'
-      const label = document.createElement('strong')
-      label.textContent = record.name
-      const info = document.createElement('p')
-      info.textContent = new Date(record.created).toLocaleString() + ' · ' + recordingTime(record.duration)
-        + (record.temporary ? ' · Not saved — download now' : ' · Saved locally')
-      const isVideo = record.kind === 'video' || record.blob.type.startsWith('video/')
-      const audio = document.createElement(isVideo ? 'video' : 'audio')
-      if (isVideo) audio.playsInline = true
-      const url = URL.createObjectURL(record.blob)
-      urls.add(url)
-      audio.controls = true
-      audio.volume = practiceVolume(playback?.value ?? 100, 100)
-      audio.preload = 'none'
-      audio.src = url
-      audio.addEventListener('play', () => {
-        for (const other of list.querySelectorAll('audio,video')) if (other !== audio) other.pause()
-      })
-      const actions = document.createElement('div')
-      actions.className = 'mini-actions'
-      const download = document.createElement('button')
-      download.textContent = isVideo ? 'Download video' : 'Download audio'
-      download.onclick = () => {
-        const a = document.createElement('a')
-        a.href = url
-        a.download = recordingFilename(record)
-        document.body.append(a); a.click(); a.remove()
-      }
+    if (latestTake && latestList) latestList.append(recordingCard(latestTake, true))
+    for (const record of [...records.values()].sort((a,b) => b.created-a.created)) list.append(recordingCard(record,false))
+  }
+  function recordingCard(record, latest) {
+    const card = document.createElement('article')
+    card.className = 'recording-card'
+    const label = document.createElement('strong')
+    label.textContent = record.name
+    const info = document.createElement('p')
+    info.textContent = new Date(record.created).toLocaleString() + ' · ' + recordingTime(record.duration)
+      + (latest ? ' · Replay until the next take' : ' · Saved in this browser')
+    const isVideo = record.kind === 'video' || record.blob.type.startsWith('video/')
+    const audio = document.createElement(isVideo ? 'video' : 'audio')
+    if (isVideo) audio.playsInline = true
+    const url = URL.createObjectURL(record.blob)
+    urls.add(url)
+    audio.controls = true
+    audio.volume = practiceVolume(playback?.value ?? 100, 100)
+    audio.preload = 'none'
+    audio.src = url
+    audio.addEventListener('play', () => {
+      for (const other of players()) if (other !== audio) other.pause()
+    })
+    const actions = document.createElement('div')
+    actions.className = 'mini-actions'
+    const download = document.createElement('button')
+    download.textContent = latest ? 'Download again' : isVideo ? 'Download video' : 'Download audio'
+    download.onclick = () => {
+      status.textContent = downloadOriginal(record)
+        ? 'Download requested. Check your browser’s Downloads.'
+        : 'Could not start the download. This take is still here.'
+    }
+    actions.append(download)
+    if (isVideo) {
+      const social = document.createElement('button')
+      social.textContent = 'Download MP4 for sharing'
+      social.onclick = () => downloadSocialVideo(record)
+      actions.append(social)
+    }
+    if (!latest) {
       const remove = document.createElement('button')
       remove.textContent = 'Delete'
-      remove.onclick = () => confirmAction('Delete this recording?', record.name + ' will be removed from this device.', async () => {
+      remove.onclick = () => confirmAction('Delete this recording?', record.name + ' will be removed from Laughrina. Downloaded files will not be deleted.', async () => {
         try {
-          if (!record.temporary) await recordingTransaction('readwrite', store => store.delete(record.id))
+          await recordingTransaction('readwrite', store => store.delete(record.id))
           records.delete(record.id)
           render()
-          notifyStudio('Recording deleted.')
+          notifyStudio('Recording deleted from Laughrina.')
         } catch { notifyStudio('Could not delete recording. Try again.') }
       })
-      actions.append(download)
-      if (isVideo) {
-        const social = document.createElement('button')
-        social.textContent = 'Download MP4 for sharing'
-        social.onclick = () => downloadSocialVideo(record)
-        actions.append(social)
-      }
       actions.append(remove)
-      card.append(label,info,audio,actions)
-      list.append(card)
     }
+    card.append(label,info,audio,actions)
+    return card
   }
   function resetControls(message) {
     start.disabled = !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined'
@@ -467,22 +494,19 @@ function initPracticeRecorder() {
     }
     const record = { id:crypto.randomUUID?.() || Date.now()+'-'+Math.random(), name:s.name,
       created:s.started, duration, blob, kind:s.video ? 'video' : 'audio' }
-    status.textContent = 'Saving recording on this device…'
-    try {
-      await recordingTransaction('readwrite', store => store.put(record))
-    } catch {
-      record.temporary = true
-    }
-    records.set(record.id,record)
+    latestTake = record
     session = null
     render()
-    resetControls(record.temporary ? 'Storage unavailable. Download this take before closing.'
-      : (s.reason ? s.reason + ' · ' : '') + 'Saved locally. Camera and microphone off.')
+    const requested = downloadOriginal(record)
+    resetControls((s.reason ? s.reason + ' · ' : '') + (requested
+      ? 'Download requested. Check your browser’s Downloads.'
+      : 'Download did not start. Use Download again before closing.'))
   }
   start.onclick = async () => {
     if (session || !devicesAvailable() || typeof MediaRecorder === 'undefined') return
     if (activeExport) {status.textContent = 'Finish or cancel the MP4 export before recording.';return}
-    for (const audio of list.querySelectorAll('audio,video')) audio.pause()
+    if (latestTake && !latestTake.downloadRequested) {status.textContent = 'Download your last take before recording another.';return}
+    for (const audio of players()) audio.pause()
     const video = mode.value === 'video' || mode.value === 'silent'
     const microphone = mode.value !== 'silent'
     if ((video && blocked('camera')) || (microphone && blocked('microphone'))) {
@@ -601,7 +625,7 @@ function initPracticeRecorder() {
   function leave(reason) {
     if (session) stopRecording(reason)
     else stopPreview()
-    for (const media of list.querySelectorAll('audio,video')) media.pause()
+    for (const media of players()) media.pause()
   }
   window.addEventListener('practice-away', () => leave('Left Practice Stage'))
   window.addEventListener('studio-away', () => leave('Left studio'))
@@ -616,7 +640,7 @@ function initPracticeRecorder() {
   }
   document.addEventListener?.('visibilitychange', onRecorderVisibility)
   window.addEventListener('beforeunload', e => {
-    if (activeExport || session || [...records.values()].some(r=>r.temporary)) { e.preventDefault(); e.returnValue = '' }
+    if (activeExport || session || (latestTake && !latestTake.downloadRequested)) { e.preventDefault(); e.returnValue = '' }
   })
   window.addEventListener('pagehide', () => { cancelSocialExport(); if (session) release(session); stopPreview() })
   resetControls(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined'
@@ -629,6 +653,6 @@ function initPracticeRecorder() {
   recordingTransaction('readonly', store=>store.getAll()).then(saved => {
     for (const record of saved) if (record.blob instanceof Blob && !records.has(record.id)) records.set(record.id,record)
     render()
-  }).catch(() => { if (!session) status.textContent = 'Local storage unavailable. You can record and download during this visit.' })
+  }).catch(() => { if (!session && !latestTake) status.textContent = 'Older browser recordings are unavailable. New takes still download.' })
 }
 if (typeof document !== 'undefined') initPracticeRecorder()

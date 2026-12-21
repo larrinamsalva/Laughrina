@@ -388,9 +388,19 @@
               <p class="muted">Auto-stop saves after 1–10 minutes. Takes stay on this device. Recording stops when you leave Practice Stage or reach 10 minutes or 50 MB. Download important takes separately from your writing backup.</p>
             </details>
             <h3>My recordings</h3>
-            <p class="muted">Use <strong>Download MP4 for sharing</strong> to save a copy for Facebook, YouTube or TikTok. Upload it yourself when you’re ready. Your original stays here.</p>
+            <p class="muted">New takes download as separate files. Only the latest take stays here for replay until you record again or close this page.</p>
+            <section id="latestTakePanel" aria-labelledby="latestTakeTitle" hidden>
+              <h4 id="latestTakeTitle">Latest take</h4>
+              <div id="latestRecording" class="card-list"></div>
+            </section>
+            <details class="recorder-help">
+              <summary>Convert a downloaded video to MP4</summary>
+              <p class="muted">Use Download MP4 for sharing beside a take, or choose a downloaded video here. Nothing is uploaded.</p>
+              <label>Choose video file <input id="socialExportFile" type="file" accept="video/*,.webm,.mp4,.mov,.mkv" /></label>
+            </details>
             <p id="socialExportStatus" role="status" aria-live="polite" class="muted" hidden></p>
             <button type="button" id="socialExportCancel" class="secondary-button" hidden>Cancel MP4 export</button>
+            <h4>Previously saved in Laughrina</h4>
             <div id="recordingsList" class="card-list"></div>
           </section>
           <section class="panel accessible-stage" aria-labelledby="accessStageTitle" id="accessibleStage">

@@ -23,13 +23,14 @@ test('recording UI remains explicit and private', () => {
   assert.ok(readFileSync('build.mjs','utf8').includes("'practice-recorder.js'"))
 })
 
-test('recording starts only after a click, stops tracks and retains a take when storage fails', async () => {
+test('recording downloads each take and keeps only the newest preview without browser storage', async () => {
   const elements = new Map()
   function element() { return {children:[],value:'',textContent:'',disabled:false,
     append(...children){this.children.push(...children)},replaceChildren(){this.children=[]},
     querySelectorAll(){return []},addEventListener(){},click(){this.onclick?.()},remove(){}} }
   const $ = id => {if (!elements.has(id))elements.set(id,element());return elements.get(id)}
-  let requests=0, stops=0
+  let requests=0, stops=0, opens=0
+  const downloads=[]
   const stream={getTracks:()=>[{stop:()=>stops++}]}
   class Recorder {
     static isTypeSupported(){return true}
@@ -38,11 +39,11 @@ test('recording starts only after a click, stops tracks and retains a take when 
     stop(){this.state='inactive';this.ondataavailable({data:new Blob(['voice'],{type:this.mimeType})});this.onstop()}
   }
   const listeners={}
-  const ctx = { $, document:{createElement:element,body:element()}, navigator:{mediaDevices:{getUserMedia:async opts=>{
+  const ctx = { $, document:{createElement:tag=>tag==='a' ? {...element(),click(){downloads.push(this.download)}} : element(),body:element()}, navigator:{mediaDevices:{getUserMedia:async opts=>{
     requests++;assert.equal(opts.audio,true);assert.equal(opts.video,false);return stream
   }}}, window:{addEventListener:(type,cb)=>listeners[type]=cb}, MediaRecorder:Recorder, Blob,
     URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},crypto:{randomUUID:()=> 'take-id'},
-    indexedDB:{open(){throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},
+    indexedDB:{open(){opens++;throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},setTimeout(){},
     notifyStudio(){},confirmAction(){} }
   runInNewContext(readFileSync('practice-recorder.js','utf8'),ctx)
   assert.equal(requests,0)
@@ -53,9 +54,18 @@ test('recording starts only after a click, stops tracks and retains a take when 
   $('#recordStop').onclick()
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(stops,1)
-  assert.match($('#recordStatus').textContent,/Download this take/)
-  assert.equal($('#recordingsList').children[0].children[0].textContent,'My first set')
+  assert.match($('#recordStatus').textContent,/Download requested/)
+  assert.equal($('#latestRecording').children[0].children[0].textContent,'My first set')
   assert.equal($('#recordStop').disabled,true)
+  $('#recordName').value='My second set'
+  await $('#recordStart').onclick()
+  $('#recordStop').onclick()
+  assert.equal($('#latestRecording').children.length,1)
+  assert.equal($('#latestRecording').children[0].children[0].textContent,'My second set')
+  assert.equal(downloads.length,2)
+  assert.match(downloads[0],/My first set.*\.webm$/)
+  assert.match(downloads[1],/My second set.*\.webm$/)
+  assert.equal(opens,1)
 })
 
 test('webcam preview, camera plus mic, silent video and cancellation release their streams', async () => {
@@ -84,7 +94,7 @@ test('webcam preview, camera plus mic, silent video and cancellation release the
     return Promise.resolve(streamFor(opts))
   }}}, window:{addEventListener:(type,cb)=>listeners[type]=cb}, MediaRecorder:Recorder,Blob,
     URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},crypto:{randomUUID:()=> 'take-'+requests.length},
-    indexedDB:{open(){throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},notifyStudio(){},confirmAction(){} }
+    indexedDB:{open(){throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},setTimeout(){},notifyStudio(){},confirmAction(){} }
   runInNewContext(readFileSync('practice-recorder.js','utf8'),ctx)
   assert.equal(requests.length,0)
   await $('#cameraStart').onclick()
@@ -102,8 +112,8 @@ test('webcam preview, camera plus mic, silent video and cancellation release the
   $('#recordStop').onclick()
   await new Promise(resolve=>setImmediate(resolve))
   assert.ok(streams[1].every(track=>track.stopped===1))
-  assert.equal($('#recordingsList').children[0].children[2].tag,'video')
-  assert.equal($('#recordingsList').children[0].children[3].children[0].textContent,'Download video')
+  assert.equal($('#latestRecording').children[0].children[2].tag,'video')
+  assert.equal($('#latestRecording').children[0].children[3].children[0].textContent,'Download again')
   $('#recordMode').value='silent'
   await $('#recordStart').onclick()
   assert.equal(requests[2].audio,false);assert.ok(requests[2].video)
@@ -143,7 +153,7 @@ test('auto-stop arrows set a bounded countdown and save the take without Stop', 
   const elements = new Map()
   const element = () => ({
     children:[], append(...items){this.children.push(...items)}, replaceChildren(){this.children=[]},
-    addEventListener(){},querySelectorAll(){return []}, value:'', textContent:'', hidden:false
+    addEventListener(){},querySelectorAll(){return []}, click(){},remove(){},value:'', textContent:'', hidden:false
   })
   const $ = selector => {
     if (!elements.has(selector)) elements.set(selector, element())
@@ -164,7 +174,7 @@ test('auto-stop arrows set a bounded countdown and save the take without Stop', 
     window:{addEventListener(){}},MediaRecorder:Recorder, Blob, crypto:{randomUUID:()=> 'timed-take'},
     URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},
     Date:class extends Date { static now(){return clock} },
-    setInterval:callback=>(tick=callback,1),clearInterval(){},
+    setInterval:callback=>(tick=callback,1),clearInterval(){},setTimeout(){},
     confirmAction(){},notifyStudio(){} }
   runInNewContext(readFileSync('practice-recorder.js','utf8'),ctx)
   assert.equal($('#recordLimitValue').textContent,'Off')
@@ -184,8 +194,8 @@ test('auto-stop arrows set a bounded countdown and save the take without Stop', 
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(stopped,1)
   assert.equal($('#recordRemaining').hidden,true)
-  assert.equal($('#recordingsList').children[0].children[0].textContent,'Comedy take')
-  assert.match($('#recordStatus').textContent,/Download this take/)
+  assert.equal($('#latestRecording').children[0].children[0].textContent,'Comedy take')
+  assert.match($('#recordStatus').textContent,/Download requested/)
 })
 
 test('comedy club centers portrait and wide cameras in a tall stage box', () => {
@@ -281,7 +291,7 @@ test('record from a running webcam without asking Windows to reopen its camera',
     return new Promise(resolve=>{permit=()=>resolve(new Stream([mic]))})
   }}},window:{addEventListener(){}},MediaStream:Stream,MediaRecorder:Recorder,Blob,
     URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},crypto:{randomUUID:()=> 'test-reused-camera'},
-    indexedDB:{open(){throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},setTimeout,clearTimeout,
+    indexedDB:{open(){throw Error('storage unavailable')}},setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout,
     notifyStudio(){},confirmAction(){}}
   runInNewContext(readFileSync('practice-recorder.js','utf8'),ctx)
   $('#recordMode').value='audio'
@@ -305,5 +315,5 @@ test('record from a running webcam without asking Windows to reopen its camera',
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(video.stopped,1)
   assert.equal(mic.stopped,1)
-  assert.equal($('#recordingsList').children[0].children[2].controls,true)
+  assert.equal($('#latestRecording').children[0].children[2].controls,true)
 })
