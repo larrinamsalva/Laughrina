@@ -216,3 +216,15 @@ test('realistic clubhouse artwork is bundled locally with a drawn fallback', () 
   assert.equal(bytes.toString('ascii',0,4),'RIFF')
   assert.equal(bytes.toString('ascii',8,12),'WEBP')
 })
+
+test('social MP4 is a new copy with a clear filename and a local export button', () => {
+  const {socialRecordingFilename} = runInNewContext(
+    readFileSync('practice-recorder.js','utf8')+'\n;({socialRecordingFilename})')
+  const record={name:'Comedy Act',created:0,kind:'video',blob:{type:'video/webm'}}
+  assert.match(socialRecordingFilename(record),/Comedy Act.*-share\.mp4$/)
+  assert.equal(record.blob.type,'video/webm')
+  assert.match(readFileSync('studio.html','utf8'),/Download MP4 for sharing/)
+  assert.match(readFileSync('practice-recorder.js','utf8'),/import\('\.\/social-video\.js'\)/)
+  assert.match(readFileSync('src/social-video.js','utf8'),/codec:'avc'/)
+  assert.match(readFileSync('src/social-video.js','utf8'),/codec:'aac'/)
+})

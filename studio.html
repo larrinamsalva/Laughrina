@@ -11,7 +11,7 @@
     <title>Laughrina Studio — Grow Your Funny</title>
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="./pip.svg" />
     <link rel="stylesheet" href="./styles.css" />
@@ -372,6 +372,9 @@
             </div>
             <p id="recordStatus" class="muted" role="status" aria-live="polite">Microphone off</p>
             <h3>My recordings</h3>
+            <p class="muted">Use <strong>Download MP4 for sharing</strong> to save a copy for Facebook, YouTube or TikTok. Upload it yourself when you’re ready. Your original stays here.</p>
+            <p id="socialExportStatus" role="status" aria-live="polite" class="muted" hidden></p>
+            <button type="button" id="socialExportCancel" class="secondary-button" hidden>Cancel MP4 export</button>
             <div id="recordingsList" class="card-list"></div>
           </section>
           <section class="panel accessible-stage" aria-labelledby="accessStageTitle" id="accessibleStage">

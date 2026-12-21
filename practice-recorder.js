@@ -13,6 +13,9 @@ function recordingFilename(record) {
     : record.blob.type.includes('wav') ? 'wav' : record.blob.type.includes('webm') ? 'webm' : (record.kind === 'video' ? 'video' : 'audio')
   return 'Laughrina-' + clean + '-' + new Date(record.created).toISOString().replace(/[:.]/g,'-') + '.' + ext
 }
+function socialRecordingFilename(record) {
+  return recordingFilename({...record,kind:'video',blob:{type:'video/mp4'}}).replace(/\.mp4$/, '-share.mp4')
+}
 function recordingTime(ms) {
   const seconds = Math.max(0, Math.floor(ms / 1000))
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
@@ -129,6 +132,8 @@ function drawPracticeClubScene(ctx, image) {
 }
 function initPracticeRecorder() {
   const start = $('#recordStart'), stop = $('#recordStop'), name = $('#recordName')
+  const exportStatus = $('#socialExportStatus'), exportCancel = $('#socialExportCancel')
+  let activeExport = null
   const status = $('#recordStatus'), elapsed = $('#recordElapsed'), list = $('#recordingsList')
   const mode = $('#recordMode'), preview = $('#recordPreview'), placeholder = $('#cameraPlaceholder')
   const cameraStart = $('#cameraStart'), cameraStop = $('#cameraStop'), cameraStatus = $('#cameraStatus')
@@ -274,6 +279,55 @@ function initPracticeRecorder() {
     }
   }
   cameraStop.onclick = () => stopPreview()
+  function exportMessage(message) {
+    if (!exportStatus) return
+    exportStatus.hidden = false
+    exportStatus.textContent = message
+  }
+  function cancelSocialExport() {
+    if (!activeExport) return
+    activeExport.abort()
+    exportMessage('Canceling export. Your original is unchanged.')
+  }
+  if (exportCancel) exportCancel.onclick = cancelSocialExport
+  async function downloadSocialVideo(record) {
+    if (activeExport || session) {
+      exportMessage('Finish the current recording or export first.')
+      return
+    }
+    const controller = new AbortController()
+    activeExport = controller
+    if (exportCancel) exportCancel.hidden = false
+    exportMessage('Preparing MP4 on this device…')
+    try {
+      const { makeSocialVideo } = await import('./social-video.js')
+      let lastProgress = -10
+      const blob = await makeSocialVideo(record.blob, {signal:controller.signal, onProgress:value => {
+        const progress=Math.floor(value*10)*10
+        if (!controller.signal.aborted && progress !== lastProgress) {
+          lastProgress=progress
+          exportMessage('Preparing MP4 on this device… ' + progress + '%')
+        }
+      }})
+      if (controller.signal.aborted) return
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = socialRecordingFilename(record)
+      document.body.append(anchor);anchor.click();anchor.remove()
+      // Let the download start before releasing the temporary URL.
+      setTimeout(() => URL.revokeObjectURL(url),60000)
+      exportMessage('MP4 download started. Your original is unchanged. Nothing was uploaded.')
+    } catch (error) {
+      exportMessage(controller.signal.aborted ? 'MP4 export canceled. Your original is unchanged.'
+        : error?.name === 'SocialFormatError' ? error.message
+        : 'Could not make an MP4 in this browser. Try current Edge or Chrome, or download the original.')
+    } finally {
+      if (controller.signal.aborted) exportMessage('MP4 export canceled. Your original is unchanged.')
+      activeExport = null
+      if (exportCancel) exportCancel.hidden = true
+    }
+  }
   function render() {
     for (const url of urls) URL.revokeObjectURL(url)
     urls.clear()
@@ -324,7 +378,14 @@ function initPracticeRecorder() {
           notifyStudio('Recording deleted.')
         } catch { notifyStudio('Could not delete recording. Try again.') }
       })
-      actions.append(download,remove)
+      actions.append(download)
+      if (isVideo) {
+        const social = document.createElement('button')
+        social.textContent = 'Download MP4 for sharing'
+        social.onclick = () => downloadSocialVideo(record)
+        actions.append(social)
+      }
+      actions.append(remove)
       card.append(label,info,audio,actions)
       list.append(card)
     }
@@ -390,6 +451,7 @@ function initPracticeRecorder() {
   }
   start.onclick = async () => {
     if (session || !devicesAvailable() || typeof MediaRecorder === 'undefined') return
+    if (activeExport) {status.textContent = 'Finish or cancel the MP4 export before recording.';return}
     for (const audio of list.querySelectorAll('audio,video')) audio.pause()
     const video = mode.value === 'video' || mode.value === 'silent'
     const microphone = mode.value !== 'silent'
@@ -499,9 +561,9 @@ function initPracticeRecorder() {
   window.addEventListener('studio-away', () => leave('Left studio'))
   document.addEventListener?.('visibilitychange', () => { if (document.hidden) leave('Page hidden') })
   window.addEventListener('beforeunload', e => {
-    if (session || [...records.values()].some(r=>r.temporary)) { e.preventDefault(); e.returnValue = '' }
+    if (activeExport || session || [...records.values()].some(r=>r.temporary)) { e.preventDefault(); e.returnValue = '' }
   })
-  window.addEventListener('pagehide', () => { if (session) release(session); stopPreview() })
+  window.addEventListener('pagehide', () => { cancelSocialExport(); if (session) release(session); stopPreview() })
   resetControls(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined'
     ? 'Media recording is unavailable on this device.' : 'Camera and microphone off')
   if (!devicesAvailable() || blocked('camera') || blocked('microphone')) showStandalone()
