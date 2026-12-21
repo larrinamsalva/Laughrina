@@ -130,6 +130,26 @@ function drawPracticeClubScene(ctx, image) {
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 19px sans-serif'
   ctx.fillStyle='#ffdeb1';ctx.fillText('LAUGHRINA  •  OPEN MIC',x+width/2,62,width+64)
 }
+function bindPracticeVolume({input,output,down,up,max,apply,enabled=true}) {
+  if (!input || !output) return
+  const update = () => {
+    const amount = Math.round(practiceVolume(input.value,max)*100)
+    input.value = String(amount)
+    output.textContent = enabled ? amount + '%' : 'System'
+    if (down) down.disabled = !enabled || amount === 0
+    if (up) up.disabled = !enabled || amount >= max
+    if (enabled) apply(amount/100)
+  }
+  function change(delta) {
+    if (!enabled) return
+    input.value = String(Math.round(practiceVolume(input.value,max)*100)+delta)
+    update()
+  }
+  input.oninput=update
+  if (down) down.onclick=()=>change(-10)
+  if (up) up.onclick=()=>change(10)
+  update()
+}
 function initPracticeRecorder() {
   const start = $('#recordStart'), stop = $('#recordStop'), name = $('#recordName')
   const exportStatus = $('#socialExportStatus'), exportCancel = $('#socialExportCancel')
@@ -188,20 +208,14 @@ function initPracticeRecorder() {
   if (limitUp) limitUp.onclick = () => changeRecordingLimit(1)
   const devicesAvailable = () => Boolean(navigator.mediaDevices?.getUserMedia)
   const cameraConstraints = { width:{ideal:1280}, height:{ideal:720}, facingMode:{ideal:'user'} }
-  if (gain && gainValue) {
-    gain.disabled = !AudioEngine
-    if (!AudioEngine) gainValue.textContent = 'System volume'
-    gain.oninput = () => {
-      const volume = practiceVolume(gain.value, 150)
-      gainValue.textContent = Math.round(volume * 100) + '%'
+  bindPracticeVolume({input:gain,output:gainValue,down:$('#recordGainDown'),up:$('#recordGainUp'),
+    max:150,enabled:Boolean(AudioEngine),apply: volume => {
       if (session?.gainNode) session.gainNode.gain.value = volume
-    }
-  }
-  if (playback && playbackValue) playback.oninput = () => {
-    const volume = practiceVolume(playback.value, 100)
-    playbackValue.textContent = Math.round(volume * 100) + '%'
-    for (const player of list.querySelectorAll('audio,video')) player.volume = volume
-  }
+    }})
+  bindPracticeVolume({input:playback,output:playbackValue,down:$('#recordPlaybackDown'),up:$('#recordPlaybackUp'),
+    max:100,apply: volume => {
+      for (const player of list.querySelectorAll('audio,video')) player.volume = volume
+    }})
   navigator.mediaDevices?.addEventListener?.('devicechange', refreshMicrophones)
   void refreshMicrophones()
   function tracksOff(stream) { stream?.getTracks().forEach(track => track.stop()) }

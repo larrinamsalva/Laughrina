@@ -321,56 +321,72 @@
               <h3 id="recordTitle">🎥 Camera &amp; Microphone Studio</h3>
               <span id="recordElapsed" class="counter">0:00</span>
             </div>
-            <p class="muted">Preview your webcam or record your performance. Nothing is broadcast or uploaded. Download important takes separately from your writing backup. Recording stops when you leave Practice Stage and after 10 minutes or 50 MB.</p>
-            <label>Webcam scene
-              <select id="recordScene">
-                <option value="plain">Camera only</option>
-                <option value="club">Comedy Club Stage</option>
-              </select>
-            </label>
-            <p id="recordSceneHint" class="muted">The stage’s tall video box keeps the middle of your camera picture. Step back to fit more of yourself in view. The stage is included in saved video.</p>
+            <div class="recorder-toolbar" role="group" aria-label="Webcam and recording controls">
+              <div class="camera-controls recorder-control-pair" role="group" aria-label="Webcam">
+                <button id="cameraStart" class="secondary-button">Start webcam</button>
+                <button id="cameraStop" class="secondary-button" disabled>Stop webcam</button>
+              </div>
+              <div class="recorder-control-pair" role="group" aria-label="Recording">
+                <button id="recordStart" class="primary-button">Start recording</button>
+                <button id="recordStop" class="secondary-button" disabled>Stop &amp; save</button>
+              </div>
+              <div class="recorder-stepper" role="group" aria-labelledby="recordLimitLabel">
+                <strong id="recordLimitLabel">Auto-stop</strong>
+                <button id="recordLimitDown" type="button" class="secondary-button" aria-label="Decrease recording time">↓</button>
+                <output id="recordLimitValue" aria-live="polite">Off</output>
+                <button id="recordLimitUp" type="button" class="secondary-button" aria-label="Increase recording time">↑</button>
+                <span id="recordRemaining" class="counter" aria-label="Recording time remaining" hidden></span>
+              </div>
+              <div class="recorder-stepper" role="group" aria-labelledby="recordGainLabel">
+                <strong id="recordGainLabel">Mic</strong>
+                <button id="recordGainDown" type="button" class="secondary-button" aria-label="Decrease mic recording volume">−</button>
+                <output id="recordGainValue" aria-label="Mic recording volume" aria-live="polite">100%</output>
+                <button id="recordGainUp" type="button" class="secondary-button" aria-label="Increase mic recording volume">+</button>
+                <input id="recordGain" type="hidden" value="100" />
+              </div>
+              <div class="recorder-stepper" role="group" aria-labelledby="recordPlaybackLabel">
+                <strong id="recordPlaybackLabel">Playback</strong>
+                <button id="recordPlaybackDown" type="button" class="secondary-button" aria-label="Decrease saved take playback volume">−</button>
+                <output id="recordPlaybackValue" aria-label="Saved take playback volume" aria-live="polite">100%</output>
+                <button id="recordPlaybackUp" type="button" class="secondary-button" aria-label="Increase saved take playback volume">+</button>
+                <input id="recordPlayback" type="hidden" value="100" />
+              </div>
+            </div>
+            <div class="recorder-settings">
+              <label>Webcam scene
+                <select id="recordScene">
+                  <option value="plain">Camera only</option>
+                  <option value="club">Comedy Club Stage</option>
+                </select>
+              </label>
+              <label>Recording mode
+                <select id="recordMode">
+                  <option value="audio">Microphone only (audio)</option>
+                  <option value="video">Webcam + microphone (video)</option>
+                  <option value="silent">Webcam only (silent video)</option>
+                </select>
+              </label>
+              <label>Microphone
+                <select id="recordMic"><option value="">System default</option></select>
+              </label>
+              <label>Take name<input id="recordName" maxlength="80" placeholder="My comedy take" /></label>
+            </div>
+            <div class="recorder-status">
+              <p id="cameraStatus" class="muted" role="status" aria-live="polite">Camera off. Microphone off.</p>
+              <p id="recordStatus" class="muted" role="status" aria-live="polite">Microphone off</p>
+            </div>
+            <p id="cameraStandalone" hidden><a id="cameraStandaloneLink" href="studio.html" target="_blank" rel="noopener">Open Studio in its own tab</a> to allow the camera or microphone.</p>
             <img id="recordStageArtwork" src="./art/laughrina-open-mic-club.webp" alt="" hidden />
             <div class="camera-preview">
               <video id="recordPreview" aria-label="Live webcam preview" autoplay muted playsinline hidden></video>
               <canvas id="recordStagePreview" width="960" height="540" role="img" aria-label="Live comedy stage with your webcam picture and a microphone stand" hidden></canvas>
               <div id="cameraPlaceholder" class="camera-placeholder">📷 Webcam off</div>
             </div>
-            <div class="camera-controls">
-              <button id="cameraStart" class="secondary-button">Start webcam</button>
-              <button id="cameraStop" class="secondary-button" disabled>Stop webcam</button>
-            </div>
-            <p id="cameraStatus" class="muted" role="status" aria-live="polite">Camera off. Microphone off.</p>
-            <p id="cameraStandalone" hidden><a id="cameraStandaloneLink" href="studio.html" target="_blank" rel="noopener">Open Studio in its own tab</a> to allow the camera or microphone.</p>
-            <label>Microphone
-              <select id="recordMic"><option value="">System default</option></select>
-            </label>
-            <label for="recordGain">Mic recording volume <output id="recordGainValue" for="recordGain">100%</output>
-              <input id="recordGain" type="range" min="0" max="150" step="5" value="100" />
-            </label>
-            <label for="recordPlayback">Saved take playback volume <output id="recordPlaybackValue" for="recordPlayback">100%</output>
-              <input id="recordPlayback" type="range" min="0" max="100" step="5" value="100" />
-            </label>
-            <label>Recording mode
-              <select id="recordMode">
-                <option value="audio">Microphone only (audio)</option>
-                <option value="video">Webcam + microphone (video)</option>
-                <option value="silent">Webcam only (silent video)</option>
-              </select>
-            </label>
-            <div class="button-row" role="group" aria-labelledby="recordLimitLabel">
-              <strong id="recordLimitLabel">Auto-stop recording</strong>
-              <button id="recordLimitDown" type="button" class="secondary-button" aria-label="Decrease recording time">↓</button>
-              <output id="recordLimitValue" aria-live="polite">Off</output>
-              <button id="recordLimitUp" type="button" class="secondary-button" aria-label="Increase recording time">↑</button>
-              <span id="recordRemaining" class="counter" aria-label="Recording time remaining" hidden></span>
-            </div>
-            <p class="muted">Choose 1–10 minutes to stop and save automatically. Off lets you stop manually, subject to the recording limits.</p>
-            <label>Take name<input id="recordName" maxlength="80" placeholder="My comedy take" /></label>
-            <div class="button-row">
-              <button id="recordStart" class="primary-button">Start recording</button>
-              <button id="recordStop" class="secondary-button" disabled>Stop &amp; save</button>
-            </div>
-            <p id="recordStatus" class="muted" role="status" aria-live="polite">Microphone off</p>
+            <details class="recorder-help">
+              <summary>Recording tips</summary>
+              <p id="recordSceneHint" class="muted">The stage's tall video box keeps the middle of your camera picture. Step back to fit more of yourself in view.</p>
+              <p class="muted">Auto-stop saves after 1–10 minutes. Takes stay on this device. Recording stops when you leave Practice Stage or reach 10 minutes or 50 MB. Download important takes separately from your writing backup.</p>
+            </details>
             <h3>My recordings</h3>
             <p class="muted">Use <strong>Download MP4 for sharing</strong> to save a copy for Facebook, YouTube or TikTok. Upload it yourself when you’re ready. Your original stays here.</p>
             <p id="socialExportStatus" role="status" aria-live="polite" class="muted" hidden></p>

@@ -501,3 +501,23 @@ body.light .roast-button {
 /* The optional stage preview follows the same width as the plain webcam. */
 #recordStagePreview { display:block; width:100%; height:auto; border-radius:12px; background:#1d1024; }
 #recordStagePreview[hidden] { display:none; }
+
+/* Practice controls stay together and wrap rather than shrinking tap targets. */
+#practice .recorder-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.5rem 0 .55rem}
+#practice .recorder-control-pair,#practice .recorder-stepper{display:inline-flex;align-items:center;gap:4px;margin:0;padding:3px;border:1px solid var(--border);border-radius:9px;max-width:100%;min-width:0}
+#practice .recorder-toolbar button,#practice .recording-card .mini-actions button,#practice #socialExportCancel{width:auto;min-height:36px;margin:0;padding:5px 9px;font-size:.875rem;line-height:1.15;border-radius:6px;white-space:normal}
+#practice .recorder-stepper button{min-width:36px;padding:4px;font-size:1rem}
+#practice .recorder-stepper strong{font-size:.8rem;padding-inline:3px;font-weight:800}
+#practice .recorder-stepper output{min-width:3.2em;text-align:center;font-size:.875rem;font-variant-numeric:tabular-nums}
+#practice .recorder-stepper .counter{margin:0 2px;padding:.18rem .35rem}
+#practice .recorder-settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 .45rem}
+#practice .recorder-settings label{display:grid;gap:3px;margin:0;min-width:0;font-size:.82rem}
+#practice .recorder-settings select,#practice .recorder-settings input{margin:0;width:100%;min-width:0;min-height:36px;padding:5px 8px;font-size:.875rem}
+#practice .recorder-status{display:flex;flex-wrap:wrap;gap:.15rem .8rem;margin:.25rem 0}
+#practice .recorder-status p,#practice .recorder-help p{margin:.18rem 0;font-size:.875rem}
+#practice .recorder-help{margin:.45rem 0 .7rem}
+#practice .recorder-help summary{cursor:pointer;font-size:.875rem}
+#practice .recording-card .mini-actions{gap:5px}
+#practice .recorder-toolbar button:focus-visible,#practice .recorder-settings :is(select,input):focus-visible{outline:2px solid var(--mint,#7af2c5);outline-offset:2px}
+@media(max-width:720px){#practice .recorder-settings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){#practice .recorder-settings{grid-template-columns:minmax(0,1fr)}}

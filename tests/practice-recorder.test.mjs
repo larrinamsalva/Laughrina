@@ -228,3 +228,24 @@ test('social MP4 is a new copy with a clear filename and a local export button',
   assert.match(readFileSync('src/social-video.js','utf8'),/codec:'avc'/)
   assert.match(readFileSync('src/social-video.js','utf8'),/codec:'aac'/)
 })
+
+test('compact volume buttons adjust the intended volume and clamp at the limits', () => {
+  const {bindPracticeVolume} = runInNewContext(readFileSync('practice-recorder.js','utf8')+'\n;({bindPracticeVolume})')
+  const input={value:'100'},output={},up={},down={}
+  const heard=[]
+  bindPracticeVolume({input,output,up,down,max:100,apply:v=>heard.push(v)})
+  assert.equal(up.disabled,true)
+  down.onclick()
+  assert.equal(output.textContent,'90%')
+  for(let i=0;i<10;i++) down.onclick()
+  assert.equal(down.disabled,true)
+  assert.equal(heard.at(-1),0)
+  bindPracticeVolume({input,output,up,down,max:150,apply:v=>heard.push(v)})
+  for(let i=0;i<20;i++) up.onclick()
+  assert.equal(output.textContent,'150%')
+  assert.equal(heard.at(-1),1.5)
+  bindPracticeVolume({input,output,up,down,max:150,apply:v=>heard.push(v),enabled:false})
+  assert.equal(output.textContent,'System')
+  assert.equal(down.disabled,true)
+  assert.equal(up.disabled,true)
+})
