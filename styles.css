@@ -44,11 +44,11 @@
 #generator .toolbox-preview #modeLabel{color:var(--muted);font-size:.875rem}
 #generator .toolbox-preview #jokeTag{margin:6px 0 0}
 .practice-artist-slot{display:flex;justify-content:center;margin:8px 0 12px}
-.practice-artist-slot .studio-artist{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;max-width:100%}
+.practice-artist-slot .studio-artist{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
 .practice-artist-slot #hostSocket.mascot{width:52px;height:52px;min-height:0;flex:0 0 52px}
 .practice-artist-slot #hostSocket canvas{max-width:52px;max-height:52px}
 .practice-artist-slot #hostSocket>span{font-size:1.7rem}
-.practice-artist-slot #studioArtist{font-size:1rem;min-width:0;max-width:min(100%,140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.practice-artist-slot #studioArtist{font-size:.95rem;min-width:0;max-width:min(100%,140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .writing-nav{margin:20px 0 12px;flex-wrap:wrap}
 #writing .quick-actions{display:block}
 @media(max-width:420px){.workspace-tab{font-size:.86rem;padding:8px 4px}.workspace-nav{gap:5px} .writing-nav .studio-tab{padding:9px 10px;font-size:.9rem}}
@@ -62,3 +62,5 @@
 #recordMode{min-height:44px}
 #cameraStatus{margin:0}
 .recording-card video{width:100%;max-height:320px;background:#17131d;border-radius:10px}
+
+@media(max-width:420px){.practice-artist-slot #changeAvatar svg{display:none}.practice-artist-slot #changeAvatar{padding-inline:7px}}
