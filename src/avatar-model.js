@@ -258,7 +258,7 @@ function earrings(h,a) {
   if(!a.earring)return
   const c=palettes.jewel[a.earringColor].color
   for(const d of side){
-    const drop=group(h,d*1.015,-.275,[1,4,6,7,11].includes(a.hair)?.57:.18)
+    const drop=group(h,d*1.015,-.275,a.hair===12?.74:[1,4,6,7,11,13].includes(a.hair)?.57:.18)
     drop.name='earring'+d
     ball(drop,c,0,0,0,.064)
     if(a.earring===2)loop(drop,c,0,-.14,.025,.115,.16,.21)
@@ -278,7 +278,7 @@ function hairBows(h,a){
   const k=a.bow
   if(!k)return
   const c=palettes.paint[a.bowColor].color, trim=tint(c,-.25)
-  const z=a.hat?.99:[6,7,11].includes(a.hair)?.91:.78
+  const z=a.hat?.99:[6,7,11,12,13].includes(a.hair)?.91:.78
   const bow=(x,y,angle,s)=>{
     const g=group(h,x,y,z,s)
     g.name='accessory-bow'
@@ -393,7 +393,7 @@ function hairLock(p,c,points,grooved=true){
   const id='hair-lock-'+grooved+'-'+points.join(';')
   return mesh(p,c,id,()=>{
     const centers=new CatmullRomCurve3(points.map(v=>new Vector3(...v.slice(0,3))))
-    const v=[], faces=[], n=28, sides=20
+    const v=[], faces=[], n=Math.min(104,Math.max(28,points.length*3)), sides=points.length>12?12:20
     const up=new Vector3(0,0,1)
     for(let j=0;j<=n;j++){
       const t=j/n,pos=centers.getPoint(t), tangent=centers.getTangent(t)
@@ -422,7 +422,7 @@ function hairLock(p,c,points,grooved=true){
 function hairFringe(a,c,style,tall){
   const shade=tint(c,-.10),light=tint(c,.026)
   if(!tall)return
-  if([1,6,7,11].includes(style)){
+  if([1,6,7,11,12,13].includes(style)){
     // A visible center part and swept, tapered face-framing layers.
     for(const d of side){
       for(let i=0;i<3;i++){
@@ -492,6 +492,64 @@ function hairCurtain(a,c,style){
     }
   }
 }
+// A three-strand plait really crosses adjacent locks in alternating directions.
+// Each strand is one continuous tapered mesh, not a series of round beads.
+function plait(p,c,anchors,r,swaps,tie){
+  const curve=new CatmullRomCurve3(anchors.map(a=>new Vector3(...a)))
+  const strands=[[],[],[]],order=[0,1,2]
+  const point=(strand,t,slot,z)=>{
+    const center=curve.getPoint(t)
+    const radius=r*(.96+.10*Math.sin(t*Math.PI))*(1-.40*t*t*t)
+    strands[strand].push([center.x+slot*radius*.64,center.y,center.z+z*radius,radius*.43,radius*.39])
+  }
+  for(let i=0;i<3;i++)point(i,0,i-1,0)
+  for(let step=0;step<swaps;step++){
+    const left=step%2===0?0:1, right=left+1
+    const front=order[step%2===0?left:right]
+    const t=(step+.5)/swaps
+    for(let slot=0;slot<3;slot++){
+      const moving=slot===left||slot===right
+      point(order[slot],t,moving?(left+right)/2-1:slot-1,moving?(order[slot]===front?.53:-.49):0)
+    }
+    const tmp=order[left];order[left]=order[right];order[right]=tmp
+    for(let slot=0;slot<3;slot++)point(order[slot],(step+1)/swaps,slot-1,0)
+  }
+  for(let i=0;i<3;i++)hairLock(p,i===0?tint(c,.035):i===1?c:tint(c,-.14),strands[i],false)
+  const end=curve.getPoint(1), tip=curve.getTangent(1), small=r*.61
+  if(tie){
+    const band=group(p,end.x,end.y,end.z)
+    band.quaternion.setFromUnitVectors(new Vector3(0,-1,0),tip)
+    tube(band,tint(c,-.36),0,0,0,small*.98,.033,small*.87)
+  }
+  hairLock(p,c,[[end.x,end.y,end.z,small*.75,small*.68],
+    [end.x+tip.x*r*.4,end.y+tip.y*r*.4,end.z+tip.z*r*.4,small*.65,small*.56],
+    [end.x+tip.x*r*.95,end.y+tip.y*r*.95,end.z+tip.z*r*.95,.012,.012]])
+}
+function braidedHair(p,c,style,tall){
+  const box=style===13
+  for(const d of side){
+    if(!box){
+      plait(p,c,[[d*.66,.65,.42],[d*.90,.10,.47],[d*.97,-.35,.52],
+        [d*1.00,-.81,.44],[d*.91,-1.27,.40],[d*.76,-1.61,.41]],.19,15,true)
+      // Combed crown follows the scalp into the start of each braid.
+      if(tall)for(let i=0;i<3;i++)arc(p,tint(c,-.10),.009,
+        [d*(.10+i*.09),1.02,.20-i*.10],[d*(.35+i*.11),.93,.41-i*.06],
+        [d*(.64+i*.07),.69,.47-i*.08],[d*.78,.44,.43-i*.07])
+    }else{
+      // Several slender, individually woven braids with a tapered natural end.
+      for(let i=0;i<5;i++){
+        const t=1.12+i*.43,x=Math.sin(t),z=Math.cos(t)
+        plait(p,c,[[d*x*.73,.62+i*.05,z*.63],[d*x*.95,.11,z*.85],
+          [d*(x+.07),-.48,z*.94],[d*(x+.13),-1.03,z*.97],
+          [d*(x+.07),-1.57+(i%3)*.07,z*.95]],.091,15,false)
+      }
+    }
+  }
+  if(box)for(let i=0;i<3;i++){
+    const x=(i-1)*.44
+    plait(p,c,[[x*.7,.83,-.52],[x,.28,-.85],[x*1.05,-.40,-.99],[x,-1.53,-.94]],.095,15,false)
+  }
+}
 function styleHair(h,style,c,hat){
   if(style===10)return
   const accent=tint(c,.026),shade=tint(c,-.11),cropped=style===9
@@ -513,8 +571,9 @@ function styleHair(h,style,c,hat){
   if(cropped)return
   const tall=!hat||[7,8,12,13,14].includes(hat)
   if(!tall){a.scale.set(.954,.929,.966);a.position.y=-.037}
-  if([0,1,3,4,5,6,7,11].includes(style))hairFringe(a,c,style,tall)
+  if([0,1,3,4,5,6,7,11,12,13].includes(style))hairFringe(a,c,style,tall)
   if([1,4,6,7,11].includes(style))hairCurtain(a,c,style)
+  if(style===12||style===13)braidedHair(a,c,style,tall)
   if(style===2){
     // Individual soft, curved curls, rooted into the cap.
     for(let row=0;row<3;row++)for(let i=0;i<10;i++){

@@ -637,7 +637,7 @@ async function avatars() {
     }
     await waitFor(() => all('.sample img').every((e) => e.naturalWidth > 0), 'all option images')
   }
-  need(styles === 117 && colors.size === 9, 'style and color counts')
+  need(styles === 119 && colors.size === 9, 'style and color counts')
   screen = 'Avatar · wardrobe'
   note(
     styles +

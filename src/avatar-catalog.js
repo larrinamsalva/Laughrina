@@ -17,6 +17,8 @@ export const looks = {
     'Buzz cut',
     'Bald',
     'Deep wave weave',
+    'Double braids',
+    'Box braids',
   ],
   build: ['Classic', 'Petite', 'Broad', 'Tall', 'Curvy', 'Sturdy'],
   outfit: [
