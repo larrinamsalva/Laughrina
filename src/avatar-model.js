@@ -258,7 +258,7 @@ function earrings(h,a) {
   if(!a.earring)return
   const c=palettes.jewel[a.earringColor].color
   for(const d of side){
-    const drop=group(h,d*1.015,-.275,[1,4,7,11].includes(a.hair)?.57:.18)
+    const drop=group(h,d*1.015,-.275,[1,4,6,7,11].includes(a.hair)?.57:.18)
     drop.name='earring'+d
     ball(drop,c,0,0,0,.064)
     if(a.earring===2)loop(drop,c,0,-.14,.025,.115,.16,.21)
@@ -278,7 +278,7 @@ function hairBows(h,a){
   const k=a.bow
   if(!k)return
   const c=palettes.paint[a.bowColor].color, trim=tint(c,-.25)
-  const z=a.hat?.99:a.hair===6?.96:.78
+  const z=a.hat?.99:[6,7,11].includes(a.hair)?.91:.78
   const bow=(x,y,angle,s)=>{
     const g=group(h,x,y,z,s)
     g.name='accessory-bow'
@@ -387,143 +387,175 @@ function head(p, a, skin, hair, iris, frames) {
   hairBows(h,a)
 }
 
-function styleHair(h, style, c, hat) {
-  if (style === 10) return
-  const accent = tint(c, 0.076),
-    shade = tint(c, -0.216)
-  const cropped = style === 9
-  const a = group(h, 0, 0, 0)
-  // A varying hairline leaves the forehead clear while covering the back of the head.
-  mesh(
-    a,
-    c,
-    'cap' + cropped,
-    () => {
-      const faces = [],
-        points = []
-      for (let j = 0; j <= 15; j++)
-        for (let i = 0; i <= 40; i++) {
-          const t = (i * Math.PI) / 20,
-            f = Math.cos(t)
-          const edge =
-            f > 0.51 ? 1.013 - 0.066 * f + (cropped ? -0.15 : 0) : Math.min(2.51, 1.025 + (0.51 - f) * 2.34)
-          const r = (edge * j) / 15
-          const inset = j === 15 ? 0.772 : j === 14 ? 0.957 : 1
-          points.push(inset * Math.sin(r) * Math.sin(t), inset * Math.cos(r), inset * Math.sin(r) * f)
-          if (j < 15 && i < 40) {
-            const n = j * 41 + i
-            faces.push(n, n + 41, n + 1, n + 1, n + 41, n + 42)
-          }
-        }
-      const g = new BufferGeometry()
-      g.setAttribute('position', new Float32BufferAttribute(points, 3))
-      g.setIndex(faces)
-      g.computeVertexNormals()
-      return g
-    },
-    0,
-    0.03,
-    -0.044,
-    cropped ? 1.014 : 1.056,
-    cropped ? 0.98 : 1.028,
-    cropped ? 0.957 : 1.012,
-  )
-  if (cropped) return
-  const tall = !hat || [7, 8, 12, 13, 14].includes(hat)
-  if (!tall) {
-    a.scale.set(0.954, 0.929, 0.966)
-    a.position.y = -0.037
-  }
-  if (tall && [0, 1, 3, 5, 7, 8].includes(style)) {
-    for (let i = 0; i < 4; i++) {
-      const x = -0.477 + i * 0.093
-      ball(a, i === 2 ? accent : c, x, 0.673 + i * 0.073, 0.598 - i * 0.077, 0.551, 0.242, 0.246).rotation.z =
-        0.452
-    }
-    ball(a, c, 0.653, 0.518, 0.45, 0.232, 0.51, 0.318).rotation.z = 0.56
-  }
-  if (style === 1 || style === 4 || style === 11) {
-    const long = style !== 4
-    oval(a, shade, 0, long ? -0.296 : -0.106, -0.637, 1.055, long ? 1.155 : 0.916, 0.561)
-    for (const d of side) {
-      for (let i = 0; i < 4; i++) {
-        const lock = group(a, d * (0.905 - i * 0.058), -0.241, -0.053 - i * 0.259)
-        ball(
-          lock,
-          i === 1 ? accent : c,
-          0.012 * d,
-          long ? -0.088 : 0,
-          0,
-          0.298,
-          long ? 1.062 : 0.754,
-          0.378,
-        ).rotation.z = 0.129 * d
-        if (long) ball(lock, c, 0.042 * d, -0.827, -0.014, 0.269, 0.456, 0.338).rotation.z = -0.426 * d
-      }
-      if (style === 11) {
-        for (let i = 0; i < 3; i++)
-          for (let j = 0; j < 7; j++) {
-            const x = 0.754 + 0.126 * i + Math.sin(j * 0.96 + i) * 0.046
-            ball(a, c, x * d, 0.476 - j * 0.265, 0.48 - i * 0.187, 0.113, 0.203, 0.135)
-            if (j === 5) tube(a, gold, d * x, 0.483 - j * 0.265, 0.48 - i * 0.187, 0.12, 0.047, 0.137)
-          }
-      } else {
-        ball(a, c, 0.891 * d, 0.093, 0.347, 0.163, 0.564, 0.255).rotation.z = 0.129 * d
-        ball(a, c, 0.958 * d, -0.454, 0.307, 0.179, 0.397, 0.231).rotation.z = 0.181 * d
-        if (long) ball(a, c, 0.927 * d, -0.831, 0.273, 0.181, 0.359, 0.204).rotation.z = -0.345 * d
+// Sculpted tapered locks follow a smooth path, with shallow grooves running
+// along the length of each lock rather than disconnected beads or balls.
+function hairLock(p,c,points,grooved=true){
+  const id='hair-lock-'+grooved+'-'+points.join(';')
+  return mesh(p,c,id,()=>{
+    const centers=new CatmullRomCurve3(points.map(v=>new Vector3(...v.slice(0,3))))
+    const v=[], faces=[], n=28, sides=20
+    const up=new Vector3(0,0,1)
+    for(let j=0;j<=n;j++){
+      const t=j/n,pos=centers.getPoint(t), tangent=centers.getTangent(t)
+      const cross=new Vector3().crossVectors(tangent,up)
+      if(cross.lengthSq()<.001)cross.set(1,0,0)
+      cross.normalize()
+      const depth=new Vector3().crossVectors(tangent,cross).normalize()
+      const u=t*(points.length-1), k=Math.min(points.length-2,Math.floor(u)),f=u-k
+      const w=points[k][3]*(1-f)+points[k+1][3]*f
+      const d=points[k][4]*(1-f)+points[k+1][4]*f
+      for(let i=0;i<=sides;i++){
+        const ang=i*2*Math.PI/sides, ripple=grooved?1+.021*Math.cos(ang*6):1
+        const a=pos.clone().addScaledVector(cross,w*Math.cos(ang)*ripple).addScaledVector(depth,d*Math.sin(ang)*ripple)
+        v.push(a.x,a.y,a.z)
       }
     }
-    if (style === 4 && tall) {
-      for (let j = 0; j < 6; j++)
-        ball(a, j === 1 ? accent : c, (j - 2.5) * 0.239, 0.784, 0.693, 0.202, 0.324, 0.189).rotation.z = 0.174
+    for(let j=0;j<n;j++)for(let i=0;i<sides;i++){
+      const a=j*(sides+1)+i,b=a+sides+1
+      faces.push(a,a+1,b,b,a+1,b+1)
     }
-  }
-  if (style === 2 || style === 6) {
-    const big = style === 6,
-      rows = big ? 4 : 3
-    for (let k = 0; k < rows; k++)
-      for (let i = 0; i < 11; i++) {
-        const t = (i * Math.PI * 2) / 11 + 0.33 * k
-        const scale = big ? 0.327 : 0.241,
-          r = (0.979 - 0.147 * k) * (big ? 1 : 0.906)
-        if (!tall && (k > 0 || (Math.cos(t) > 0.476 && hat !== 4))) continue
-        const x = Math.sin(t) * r,
-          y = 0.287 + 0.226 * k + Math.cos(t) * 0.408 - 0.023 * (i % 3) - (tall ? 0 : 0.085)
-        ball(a, i % 5 === 0 ? accent : c, x, y, Math.cos(t) * r * 0.88 - 0.102, scale, scale, scale)
+    const g=new BufferGeometry()
+    g.setAttribute('position',new Float32BufferAttribute(v,3));g.setIndex(faces);g.computeVertexNormals()
+    return g
+  })
+}
+function hairFringe(a,c,style,tall){
+  const shade=tint(c,-.10),light=tint(c,.026)
+  if(!tall)return
+  if([1,6,7,11].includes(style)){
+    // A visible center part and swept, tapered face-framing layers.
+    for(const d of side){
+      for(let i=0;i<3;i++){
+        const o=i*.095
+        hairLock(a,i===1?light:c,[
+          [d*(.045+o),1.035-o*.2,.14,.055,.065],
+          [d*(.30+o),.91-o*.18,.57,.16,.105],
+          [d*(.65+o),.68-o*.32,.65,.18,.12],
+          [d*(.87+o*.38),.27-o,.40,.13,.12],
+          [d*(.93+o*.20),-.25-o,.31,.04,.055]])
       }
-    if (tall) ball(a, c, 0, 0.932, -0.133, 0.663, big ? 0.51 : 0.297, 0.617)
-    if (big)
-      ball(a, c, 0, tall ? 0.22 : -0.125, -0.505, tall ? 1.124 : 1.025, tall ? 0.913 : 0.724, tall ? 0.811 : 0.686)
-  }
-  if (style === 3)
-    for (const d of side) {
-      const bun = group(a, d * (tall ? 0.814 : 1.006), tall ? 0.826 : 0.33, -0.33, tall ? 1 : 0.76)
-      ball(bun, c, 0, 0, 0, 0.43, 0.442, 0.42)
-      for (let j = 0; j < 3; j++)
-        ball(bun, j === 1 ? accent : c, (j - 1) * 0.147, 0.047, 0.17, 0.193, 0.37, 0.231).rotation.z = 0.18 * d
     }
-  if (style === 5) {
-    const pony = group(a, 0, tall ? 0.73 : 0.062, -0.909)
-    ball(pony, gold, 0, 0, 0, 0.352)
-    for (let i = -1; i <= 1; i++)
-      ball(pony, i === 0 ? accent : c, i * 0.156, -0.538, -0.304, 0.28, 0.866, 0.292).rotation.x = 0.166
+  }else if(style===4){
+    // A softer curtain fringe with varied lengths over the forehead.
+    for(let i=0;i<6;i++){
+      const x=(i-2.5)*.25
+      hairLock(a,i===2?light:c,[[x*.54,1.02,.30,.09,.07],[x,.87,.65,.137,.12],
+        [x*1.13+.035,.60+.12*Math.abs(x),.80,.13,.095],[x*1.19+.06,.47+.17*Math.abs(x),.82,.018,.022]])
+    }
+  }else{
+    // Side-part with distinct overlapping locks that taper toward the temple.
+    for(let i=0;i<5;i++){
+      const o=i*.088
+      hairLock(a,i===2?light:c,[[.38-o*.35,.99,.15-o*.30,.08,.07],
+        [.09-o,.91+o*.24,.64-o*.51,.17,.13],
+        [-.38-o*.40,.76+o*.30,.77-o*.52,.22,.125],
+        [-.79-o*.25,.43+o*.52,.47-o*.30,.14,.13],
+        [-.87,.22+o*.64,.35-o*.22,.025,.038]])
+    }
+    hairLock(a,shade,[[.47,.90,.29,.08,.07],[.76,.69,.52,.17,.12],[.89,.37,.42,.15,.12],[.91,.06,.32,.025,.05]])
   }
-  if (style === 7)
-    for (const d of side) {
-      for (let k = 0; k < 7; k++) {
-        const x = d * (0.892 + 0.043 * Math.sin(k * 3.5)),
-          y = -0.306 - k * 0.171
-        ball(a, c, x, y, 0.217, 0.181, 0.221, 0.167).rotation.z = k % 2 ? 0.62 : -0.62
+}
+function hairCurtain(a,c,style){
+  const bob=style===4,straight=style===7,deep=style===11,body=style===6
+  const len=bob?1.03:straight?1.68:deep?1.53:body?1.63:1.48
+  const amp=straight?.018:bob?.035:deep?.195:body?.135:.09
+  const shade=tint(c,-.11), light=tint(c,.023)
+  // The back is a continuous underlayer, with sculpted overlapping lengths.
+  oval(a,shade,0,-.34,-.64,.94,bob?.79:1.08,.48)
+  for(let i=0;i<13;i++){
+    const t=1.25+i*(Math.PI*2-2.50)/12
+    const x=Math.sin(t),z=Math.cos(t),d=x<0?-1:1
+    const pts=[[x*.57,.74,z*.51,.12,.13],[x*.87,.32,z*.79,.21,.18]]
+    for(let j=0;j<=6;j++){
+      const u=j/6, phase=(deep?10.2:body?6.8:5.0)*u+i*.29
+      const wav=amp*Math.sin(phase)
+      const r=.90+.13*Math.sin(Math.PI*u)+wav
+      const y=-.13-(len-.13)*u
+      pts.push([x*r+d*.05*u,y,z*(.85+.11*Math.cos(phase))-.08, j===6?.05:(j===5?.18:.23),j===6?.05:.17])
+    }
+    hairLock(a,i%4===1?light:c,pts)
+  }
+  // Front layers sweep down the shoulders; leave eyes and mouth unobstructed.
+  for(const d of side){
+    for(let i=0;i<5;i++){
+      const extra=i*.041
+      const points=[[d*(.70+extra),.56-i*.035,.53-i*.085,.105,.10],
+        [d*(.91+extra),.13,.43-i*.095,.13,.13]]
+      for(let j=0;j<=5;j++){
+        const u=j/5,phase=(deep?9.1:body?6.4:4.3)*u+i*.31
+        const x=.91+extra+amp*.82*Math.sin(phase)+.10*u
+        const y=-.27-(len-.27-i*.055)*u
+        points.push([d*x,y,.43-i*.085+.05*Math.cos(phase),j===5?.025:j===4?.10:.125,j===5?.035:.10])
       }
-      tube(a, ruby, d * 0.924, -1.293, 0.217, 0.16, 0.063, 0.163)
-      ball(a, c, 0.934 * d, -1.451, 0.214, 0.123, 0.164, 0.11)
+      hairLock(a,i===1?light:c,points)
+      if(straight||bob)arc(a,tint(c,.035),.007,...points.slice(1,-1).map(([x,y,z,w,dep])=>[x+d*w*.24,y,z+dep*.95]))
     }
-  if (style === 8 && tall)
-    for (let i = -3; i < 4; i++) {
-      const sp = group(a, i * 0.248, 0.926 - i * i * 0.028, 0)
-      sp.rotation.z = -i * 0.18
-      shape('cone', sp, i === -2 ? accent : c, 0, 0, 0, 0.25, 0.422, 0.35)
+  }
+}
+function styleHair(h,style,c,hat){
+  if(style===10)return
+  const accent=tint(c,.026),shade=tint(c,-.11),cropped=style===9
+  const a=group(h,0,0,0)
+  // Close-fitting base with a tapered natural hairline.
+  mesh(a,c,'hair-base-'+cropped,()=>{
+    const faces=[],points=[]
+    for(let j=0;j<=20;j++)for(let i=0;i<=48;i++){
+      const t=i*Math.PI/24,f=Math.cos(t)
+      const edge=f>.51?1.013-.066*f+(cropped?-.15:0):Math.min(2.51,1.025+(.51-f)*2.34)
+      const r=edge*j/20,inset=j===20?.79:j===19?.96:1
+      const texture=cropped?.006*Math.cos(36*t)*Math.sin(r):.004*Math.cos(18*t)*Math.sin(r)
+      points.push((inset+texture)*Math.sin(r)*Math.sin(t),(inset+texture)*Math.cos(r),(inset+texture)*Math.sin(r)*f)
+      if(j<20&&i<48){const n=j*49+i;faces.push(n,n+49,n+1,n+1,n+49,n+50)}
     }
+    const g=new BufferGeometry()
+    g.setAttribute('position',new Float32BufferAttribute(points,3));g.setIndex(faces);g.computeVertexNormals();return g
+  },0,.03,-.044,cropped?1.014:1.056,cropped?.98:1.028,cropped?.957:1.012)
+  if(cropped)return
+  const tall=!hat||[7,8,12,13,14].includes(hat)
+  if(!tall){a.scale.set(.954,.929,.966);a.position.y=-.037}
+  if([0,1,3,4,5,6,7,11].includes(style))hairFringe(a,c,style,tall)
+  if([1,4,6,7,11].includes(style))hairCurtain(a,c,style)
+  if(style===2){
+    // Individual soft, curved curls, rooted into the cap.
+    for(let row=0;row<3;row++)for(let i=0;i<10;i++){
+      const t=i*Math.PI/5+row*.31,r=.95-row*.20,z=Math.cos(t)*r*.91-.10,
+        x=Math.sin(t)*r,y=.38+row*.27+Math.cos(t)*.27
+      if(!tall&&(row>0||Math.cos(t)>.45))continue
+      const d=Math.sin(t)<0?-1:1
+      hairLock(a,i%4===0?accent:c,[[x*.9,y-.09,z*.91,.08,.08],
+        [x+d*.11,y+.13,z+.10,.16,.15],[x+d*.05,y+.29,z+.15,.19,.17],
+        [x-d*.13,y+.17,z+.26,.15,.12],[x-d*.08,y+.01,z+.17,.026,.035]])
+    }
+    if(tall)oval(a,c,0,.91,-.12,.59,.28,.60)
+  }
+  if(style===3){
+    for(const d of side){
+      const bun=group(a,d*(tall?.82:1.0),tall?.85:.33,-.32,tall?1:.75)
+      oval(bun,c,0,0,0,.43,.40,.42)
+      for(let j=0;j<6;j++){
+        const t=j*Math.PI/3
+        arc(bun,j%2?shade:accent,.017,[.13*Math.cos(t),.35,.12*Math.sin(t)],
+          [.36*Math.cos(t),.14,.34*Math.sin(t)],[.41*Math.cos(t+.35),-.04,.36*Math.sin(t+.35)],
+          [.22*Math.cos(t+.72),-.30,.20*Math.sin(t+.72)])
+      }
+      tube(bun,shade,0,-.32,0,.24,.035,.26)
+    }
+  }
+  if(style===5){
+    const pony=group(a,0,tall?.72:.10,-.91)
+    oval(pony,gold,0,0,0,.33,.10,.26)
+    for(let i=-2;i<=2;i++){
+      hairLock(pony,i===0?accent:c,[[i*.07,.03,0,.09,.09],[i*.13,-.20,-.19,.20,.16],
+        [i*.12+.14,-.56,-.33,.20,.16],[i*.10+.26,-1.03,-.28,.15,.14],[i*.08+.32,-1.43,-.13,.025,.035]])
+    }
+  }
+  if(style===8&&tall){
+    for(let i=-3;i<=3;i++){
+      const x=i*.24,y=.84-i*i*.021
+      hairLock(a,i===-2?accent:c,[[x,y,.12,.14,.16],[x-i*.025,y+.19,-.04,.17,.14],
+        [x-i*.07,y+.43,-.18,.035,.041]])
+    }
+  }
 }
 // Continuous fabric shells with shaped crowns and brims. A shared mesh cache
 // keeps geometry reusable when the avatar changes color or animation pose.
@@ -574,7 +606,7 @@ function billedHat(p,c,id,y){
 }
 function headwear(h,k,c,hair){
   if(!k)return
-  const p=group(h,0,[2,6].includes(hair)?.056:0,0), trim=tint(c,-.28), light=tint(c,.18)
+  const p=group(h,0,hair===2?.056:0,0), trim=tint(c,-.28), light=tint(c,.18)
   const flat=(x,y,z)=>[x,y,z]
   if(k===1){
     // Six-panel baseball cap, embroidered eyelets, top button and curved peak.
@@ -642,7 +674,7 @@ function headwear(h,k,c,hair){
     box(p,light,.48,.78,.846,.13,.10,.028).rotation.y=.5
   }else if(k===7 || k===13){
     // Padded headband and layered plush fabric ears with an inset lining.
-    if(hair===6)p.scale.set(1.075,1.06,1)
+    if(hair===2)p.scale.set(1.075,1.06,1)
     loop(p,trim,0,.13,0,1.045,1.005,.053)
     for(const d of side){
       const ear=group(p,d*(k===7?.69:.46),k===7?1.04:1.07,-.03)
@@ -657,7 +689,7 @@ function headwear(h,k,c,hair){
       }
     }
   }else if(k===8){
-    const bow=group(p,.65,.83,hair===6?.985:.76);bow.rotation.z=-.42
+    const bow=group(p,.65,.83,hair===2?.985:.76);bow.rotation.z=-.42
     for(const d of side){
       oval(bow,c,d*.23,0,0,.24,.175,.11).rotation.z=d*.20
       arc(bow,trim,.015,[d*.06,0,.10],[d*.22,.055,.105],[d*.36,.09,.07])

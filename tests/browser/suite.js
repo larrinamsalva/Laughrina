@@ -664,7 +664,7 @@ async function avatars() {
   assert(state().avatarDraft.look.outfit === 0, 'reset')
   click('Undo')
   click('Hair')
-  click('Braids')
+  click('Straight weave')
   click('Teeth')
   click('Braces')
   click('Hats')

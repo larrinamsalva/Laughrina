@@ -3,6 +3,7 @@ export const looks = {
   head: ['Round', 'Oval', 'Square', 'Heart', 'Wide', 'Tapered'],
   eye: ['Bright', 'Almond', 'Lashes', 'Wide', 'Sleepy', 'Joyful'],
   mouth: ['Big grin', 'Little smile', 'Tooth gap', 'Two teeth', 'Braces', 'Laugh'],
+  // Original hair IDs 6, 7 and 11 now render the user-requested weave designs.
   hair: [
     'Side sweep',
     'Long waves',
@@ -10,12 +11,12 @@ export const looks = {
     'Two buns',
     'Bob',
     'High pony',
-    'Coils',
-    'Braids',
+    'Body wave weave',
+    'Straight weave',
     'Spikes',
     'Buzz cut',
     'Bald',
-    'Locs',
+    'Deep wave weave',
   ],
   build: ['Classic', 'Petite', 'Broad', 'Tall', 'Curvy', 'Sturdy'],
   outfit: [

@@ -8,7 +8,7 @@ import { mkdirSync, existsSync } from 'node:fs'
 mkdirSync('public/looks', { recursive: true })
 const frames = {
   head: [0.71, 1.27, 0, 0],
-  hair: [0.57, 1.61, -0.176, 0],
+  hair: [0.50, 1.90, -0.46, 0],
   eye: [0.68, 0.798, 0, 0],
   mouth: [0.288, 0.546, 0, 0],
   build: [0, 2.498, 0, 0],
@@ -30,7 +30,7 @@ const render = software({ getContext: () => ctx }, width, width)
 function photo(a, kind, n, path) {
   const [y, r, angle, x] = frames[kind]
   const cam = new OrthographicCamera(x - r, x + r, y + r, y - r, 0.1, 80)
-  const t = makeAvatar(a, kind === 'full' ? 2 : 3, kind === 'full')(0.68, angle, false)
+  const t = makeAvatar(a, kind === 'full' ? 2 : 3, kind === 'full')(0.68, kind === 'hair' && n === 5 ? -1.05 : angle, false)
   if (kind === 'outfit') t.rotation.x = -0.09
   render(t, cam)
   execFileSync(
@@ -64,6 +64,7 @@ if (resize) {
 } else
   for (const [key, options] of Object.entries(looks)) {
     if (process.argv.includes('--hats') && key !== 'hat') continue
+    if (process.argv.includes('--hair') && key !== 'hair') continue
     options.forEach((_, n) => {
       const path = 'public/looks/' + key + n + '.webp'
       if (process.argv.includes('--missing') && existsSync(path)) return
