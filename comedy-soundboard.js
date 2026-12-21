@@ -187,6 +187,8 @@ function bindComedySoundboard(){
     }catch{if(id===generation){stop();status.textContent='Could not play this sound.'}}
   }
   $('#fxStop').onclick=stop
+  const panel=$('#fxPanel')
+  panel?.addEventListener('toggle',()=>{if(!panel.open)stop()})
   initCustomFxLibrary({play:playCustom,stop,decode:async file=>(await readyContext()).decodeAudioData(await file.arrayBuffer())})
   for(const pad of pads)pad.onclick=async()=>{
     stop()

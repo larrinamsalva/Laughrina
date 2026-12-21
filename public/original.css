@@ -354,7 +354,7 @@ body.light .roast-button {
 .practice-options[open] {
   border-color: var(--mint);
 }
-.practice-options summary {
+.practice-options > summary {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -365,13 +365,13 @@ body.light .roast-button {
   cursor: pointer;
   list-style: none;
 }
-.practice-options summary::-webkit-details-marker {
+.practice-options > summary::-webkit-details-marker {
   display: none;
 }
-.practice-options summary:hover {
+.practice-options > summary:hover {
   background: rgba(112, 241, 194, 0.08);
 }
-.practice-options summary::after {
+.practice-options > summary::after {
   content: '';
   width: 10px;
   height: 10px;
@@ -381,7 +381,7 @@ body.light .roast-button {
   transform: translateY(-3px) rotate(45deg);
   transition: transform 0.16s ease;
 }
-.practice-options[open] summary::after {
+.practice-options[open] > summary::after {
   transform: translateY(3px) rotate(225deg);
 }
 .practice-label {
@@ -529,3 +529,9 @@ body.light .roast-button {
 #practice .recorder-toolbar button:focus-visible,#practice .recorder-settings :is(select,input):focus-visible{outline:2px solid var(--mint,#7af2c5);outline-offset:2px}
 @media(max-width:720px){#practice .recorder-settings{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:350px){#practice .recorder-settings{grid-template-columns:minmax(0,1fr)}}
+
+#fxPanel { margin: 16px 0 12px; }
+#fxPanel > summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.soundboard-content { padding: 4px 14px 14px; display: grid; gap: 10px; }
+.soundboard-content > p { margin: 0; }
+.soundboard-content .panel-heading { justify-content: flex-end; }

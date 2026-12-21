@@ -504,28 +504,31 @@
               </div>
             </details>
           </section>
-          <section class="practice-recorder comedy-soundboard" aria-labelledby="fxTitle">
-            <div class="panel-heading"><h3 id="fxTitle">🎛️ Comedy Soundboard</h3><button id="fxStop" class="secondary-button">Stop all</button></div>
-            <label>Effect volume <input id="fxVolume" type="range" min="0" max="100" value="60" /></label>
-            <div class="fx-grid" id="fxPads">
-              <button data-fx="laugh">😂 Laughter</button><button data-fx="applause">👏 Applause</button>
-              <button data-fx="crickets">🦗 Crickets</button><button data-fx="boo">👻 Boo!</button>
-              <button data-fx="drum">🥁 Drum roll</button><button data-fx="fart">💨 Fart</button>
-              <button data-fx="wah">🎺 Wah-wah</button><button data-fx="rimshot">🥁 Rimshot</button>
+          <details class="practice-options comedy-soundboard" id="fxPanel">
+            <summary id="fxTitle"><span class="practice-label">🎛️ Comedy Sound Effects</span></summary>
+            <div class="soundboard-content">
+              <div class="panel-heading"><button id="fxStop" type="button" class="secondary-button">Stop all</button></div>
+              <label>Effect volume <input id="fxVolume" type="range" min="0" max="100" value="60" /></label>
+              <div class="fx-grid" id="fxPads">
+                <button data-fx="laugh">😂 Laughter</button><button data-fx="applause">👏 Applause</button>
+                <button data-fx="crickets">🦗 Crickets</button><button data-fx="boo">👻 Boo!</button>
+                <button data-fx="drum">🥁 Drum roll</button><button data-fx="fart">💨 Fart</button>
+                <button data-fx="wah">🎺 Wah-wah</button><button data-fx="rimshot">🥁 Rimshot</button>
+              </div>
+              <details class="practice-options" id="customFxPanel">
+                <summary><span class="practice-label">📂 My sound effects</span></summary>
+                <p class="muted">Add your own MP3, WAV, OGG, M4A or WebM audio clips. Up to 30 effects, 15 MB and 60 seconds each. Saved on this device only.</p>
+                <label for="customFxFiles">Choose sound files</label>
+                <input id="customFxFiles" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm,.flac" multiple />
+                <button id="customFxAdd" class="primary-button" type="button">Add sounds</button>
+                <p id="customFxStatus" class="muted" role="status" aria-live="polite">Loading your library…</p>
+                <div id="customFxList" class="card-list"></div>
+                <p class="muted">Download your sounds to keep a separate backup; your writing backup does not include audio.</p>
+              </details>
+              <p id="fxStatus" class="muted" role="status" aria-live="polite">Ready</p>
+              <p class="muted">Effects play during practice. They are not directly mixed into saved microphone recordings.</p>
             </div>
-            <details class="practice-options" id="customFxPanel">
-              <summary><span class="practice-label">📂 My sound effects</span></summary>
-              <p class="muted">Add your own MP3, WAV, OGG, M4A or WebM audio clips. Up to 30 effects, 15 MB and 60 seconds each. Saved on this device only.</p>
-              <label for="customFxFiles">Choose sound files</label>
-              <input id="customFxFiles" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm,.flac" multiple />
-              <button id="customFxAdd" class="primary-button" type="button">Add sounds</button>
-              <p id="customFxStatus" class="muted" role="status" aria-live="polite">Loading your library…</p>
-              <div id="customFxList" class="card-list"></div>
-              <p class="muted">Download your sounds to keep a separate backup; your writing backup does not include audio.</p>
-            </details>
-            <p id="fxStatus" class="muted" role="status" aria-live="polite">Ready</p>
-            <p class="muted">Effects play during practice. They are not directly mixed into saved microphone recordings.</p>
-          </section>
+          </details>
           <details id="ratingOptions" class="practice-options">
             <summary>
               <span class="practice-label">How did it feel?<span id="lastRating" class="practice-value"></span></span>

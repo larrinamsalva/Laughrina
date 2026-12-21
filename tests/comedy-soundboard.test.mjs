@@ -53,3 +53,17 @@ test('custom sound controls and shared stop are present in the Studio',()=>{
   assert.match(html,/id="customFxFiles"[^>]+multiple/)
   assert.match(html,/Saved on this device only/)
 })
+
+test('Comedy Sound Effects starts folded, preserves its controls, and stops hidden playback',()=>{
+  const html=readFileSync('studio.html','utf8')
+  const js=readFileSync('comedy-soundboard.js','utf8')
+  const css=readFileSync('public/original.css','utf8')
+  const start=html.match(/<details[^>]*id="fxPanel"[^>]*>/)?.[0]
+  assert.ok(start)
+  assert.doesNotMatch(start,/\sopen(?:\s|=|>)/)
+  const panel=html.slice(html.indexOf(start),html.indexOf('id="ratingOptions"'))
+  for(const id of ['fxStop','fxVolume','fxPads','customFxPanel'])assert.match(panel,new RegExp('id="'+id+'"'))
+  assert.match(panel,/<summary[^>]*>.*Comedy Sound Effects/)
+  assert.match(js,/panel\?\.addEventListener\('toggle',\(\)=>\{if\(!panel.open\)stop\(\)\}\)/)
+  assert.match(css,/\.practice-options\[open\] > summary::after/)
+})
