@@ -1,0 +1,28 @@
+name: Check phone browsers
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phones:
+    name: Phone and tablet checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run build
+      # Match the container browsers without adding any dependency to the site.
+      - run: npm install --prefix tests --no-save --ignore-scripts --no-fund --no-audit playwright-core@1.66.0
+      # Firefox needs a profile directory owned by the container's test user.
+      - run: HOME="$(mktemp -d)" node --test tests/phones.mjs

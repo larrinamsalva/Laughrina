@@ -1,0 +1,116 @@
+/* Keep browser zoom and natural scrolling. Only drawing and building surfaces own both axes. */
+@media screen {
+  :root {
+    --cut-top: env(safe-area-inset-top, 0px);
+    --cut-bottom: env(safe-area-inset-bottom, 0px);
+    --cut-side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --visible-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @supports (height: 100dvh) {
+    :root { --visible-height: 100dvh; }
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--cut-top) var(--cut-side) var(--cut-bottom);
+  }
+  .skip:focus { top: calc(8px + var(--cut-top)); }
+  #status {
+    bottom: max(24px, calc(8px + var(--cut-bottom)));
+    max-width: min(90%, calc(100% - 2 * var(--cut-side) - 16px));
+  }
+  #scene { touch-action: pan-y pinch-zoom; }
+  .drawing, #tools, #scene { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  /* The keyboard may cover part of the layout viewport, even with dvh. */
+  #modal:not([open]) { display: none; }
+  #modal[open] {
+    position: fixed;
+    top: calc(var(--visible-top, 0px) + var(--cut-top));
+    bottom: calc(100% - var(--visible-top, 0px) - var(--visible-height) + var(--cut-bottom));
+    left: var(--cut-side);
+    right: var(--cut-side);
+    max-width: min(525px, 94vw, calc(100% - 2 * var(--cut-side) - 16px));
+    max-height: calc(var(--visible-height) - var(--cut-top) - var(--cut-bottom) - 20px);
+    margin: auto;
+    height: fit-content;
+    scroll-padding-block: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dialog-shade {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    background: #09042db3;
+  }
+  .dialog-shade + #modal { z-index: 21; }
+  body:has(#modal[open]) { overflow: hidden; }
+  /* Keep the world names legible without color-mix or container query units. */
+  .portal .band { background-color: var(--color); }
+  @supports not (width: 1cqw) {
+    .band { font-size: 1rem; }
+    .band svg { display: none; }
+    .wheel span { font-size: 2rem; }
+  }
+}
+@media (pointer: coarse), (max-width: 920px) {
+  .toprow, nav, .showtime, .portals, .columns, .avselect, .avselect label { min-width: 0; }
+  .controls .btn.icon, .avhead .btn.icon, .dressbar .btn.icon {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .btn.compact, .btn.navitem, .btn.dj-badge, #original, .controls .btn,
+  .tabs .btn, .toggle, input[type="range"], .avselect select { min-height: 44px; }
+  input[type="text"], textarea, select, .avselect select { font-size: max(16px, 1rem); }
+  .avselect select { padding-right: 30px; }
+  .tabs { scroll-padding-inline: 8px; }
+  .tabs .btn { min-width: max-content; }
+  .mirror { top: var(--cut-top); }
+  .avview { height: clamp(184px, 28vh, 290px); height: clamp(184px, 28dvh, 290px); }
+  .btn.swatch { width: 42px; height: 42px; }
+  .avcolors { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+  .avcolors .btn.tint { width: 44px; min-height: 44px; justify-self: center; }
+  .btn.avitem { min-width: 0; }
+  .fields, .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .spotlight #hostSocket { transform: translateY(-50%); translate: none; }
+  .worldhead .row { flex-wrap: wrap; }
+  .avselect { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .avselect label { display: block; font-size: 0.85rem; }
+}
+@media (max-width: 540px) {
+  .toprow { gap: 4px; padding: 6px 8px; }
+  nav { gap: 3px; }
+  nav .btn.navitem { padding: 6px 4px; }
+  .show-controls { gap: 8px; }
+  .show-controls .btn { min-height: 46px; font-size: 0.93rem; }
+  .portal { min-height: 144px; }
+  .portal .band { min-height: 46px; }
+  .showtime .welcome .motto { padding-inline: 3px; }
+  #modal { padding: 15px; }
+  #modal > .row:first-child { flex-wrap: nowrap; }
+  .avview { height: clamp(170px, 25vh, 240px); height: clamp(170px, 25dvh, 240px); }
+  .avworkspace { grid-template-rows: auto auto auto; }
+}
+@media (max-width: 359px) {
+  .toprow .logo { font-size: 1.22rem; }
+  .pip { width: 28px; }
+  .controls .counter { padding-inline: 6px; }
+  .worldhead .btn { padding-inline: 8px; }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .avtabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .portal .band { padding-inline: 3px; }
+}
+@media (max-width: 305px) {
+  .portal { width: 100%; }
+  .toprow, nav { justify-content: center; flex-wrap: wrap; }
+}
+@media (max-height: 660px), (max-width: 940px) and (orientation: landscape) {
+  .mirror, .visual { position: relative; top: auto; }
+  .atelier button { scroll-margin-top: 8px; }
+  .world .visual .stage { width: min(100%, 310px); }
+}

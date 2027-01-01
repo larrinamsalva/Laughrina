@@ -1,7 +1,7 @@
 import { software } from './software.js'
 import { Scene, OrthographicCamera, HemisphereLight, DirectionalLight, WebGLRenderer } from 'three'
 import { model } from './models.js'
-import { ui, db, listen, $ } from './ui.js'
+import { ui, db, gesture, listen, $ } from './ui.js'
 let gpu,
   failed = false
 export function mount(o) {
@@ -62,7 +62,7 @@ export function mount(o) {
   }
   let rot = o.angle ?? 0,
     last = 0,
-    startX = null,
+    startX,
     elapsed = 0.32,
     frameId,
     visible = true
@@ -114,19 +114,18 @@ export function mount(o) {
     cancelAnimationFrame(frameId)
     observer.disconnect()
   })
-  listen(c, 'pointerdown', (e) => {
-    startX = e.clientX
-    c.setPointerCapture(e.pointerId)
-  })
-  listen(c, 'pointermove', (e) => {
-    if (startX !== null) {
+  gesture(
+    c,
+    (e) => {
+      startX = e.clientX
+    },
+    (e) => {
       rot += (e.clientX - startX) * 0.017
       startX = e.clientX
       o.onTurn?.(rot)
       render()
-    }
-  })
-  listen(c, 'lostpointercapture', () => (startX = null))
+    },
+  )
   listen(c, 'keydown', (e) => {
     if (e.key.startsWith('Arrow')) {
       e.preventDefault()

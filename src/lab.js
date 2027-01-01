@@ -12,7 +12,7 @@ import {
   redraw,
   ask,
   esc,
-  listen,
+  gesture,
   stage,
   bind,
   $,
@@ -52,7 +52,6 @@ let plan,
   tint = 5,
   erase = false,
   history = [],
-  drag,
   changed = false
 const defaults = [0, 1, 0, 0, 1.6, 2]
 let settings = [...defaults],
@@ -78,49 +77,44 @@ function place(x, y, from) {
 function board() {
   ui.after.push(() => {
     const el = $('#tools')
-    listen(el, 'pointerdown', (e) => {
-      const b = e.target.closest('[data-piece],[data-x]')
-      if (!b || e.button !== 0) return
-      const { piece, x, y } = b.dataset
-      const from = piece === undefined ? plan.blocks.find((c) => c.x === +x && c.y === +y) : null
-      if (piece === undefined && (!from || erase)) return
-      drag = { from, kind: +piece, start: e.clientX, top: e.clientY, moved: false, src: b }
-      if (e.isTrusted) b.setPointerCapture(e.pointerId)
-    })
-    const cancel = () => {
-      drag = null
-      $('.ghost')?.remove()
-    }
-    ui.clean.push(cancel)
-    listen(el, 'pointercancel', cancel)
-    listen(el, 'pointermove', (e) => {
-      if (!drag) return
-      if (!drag.moved && Math.hypot(e.clientX - drag.start, e.clientY - drag.top) > 5) {
-        const ghost = document.createElement('span')
-        ghost.className = 'ghost'
-        ghost.textContent = symbol[drag.from?.kind ?? drag.kind]
-        ghost.style.color = paints[drag.from?.color ?? tint]
-        document.body.append(ghost)
-        drag.moved = true
-      }
-      if (drag.moved) {
-        $('.ghost').style.left = e.clientX + 'px'
-        $('.ghost').style.top = e.clientY + 'px'
-      }
-    })
-    listen(el, 'pointerup', (e) => {
-      if (drag?.moved) {
-        const dest = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-x]')
-        if (dest) {
-          if (!drag.from) {
-            material = drag.kind
-            erase = false
-          }
-          place(+dest.dataset.x, +dest.dataset.y, drag.from)
+    let drag, ghost
+    ui.clean.push(() => ghost?.remove())
+    gesture(
+      el,
+      (e) => {
+        const b = e.target.closest('[data-piece],[data-x]')
+        if (!b) return false
+        const { piece, x, y } = b.dataset
+        const from = piece === undefined ? plan.blocks.find((c) => c.x === +x && c.y === +y) : null
+        if (piece === undefined && (!from || erase)) return false
+        drag = { from, kind: +piece, start: e.clientX, top: e.clientY }
+      },
+      (e) => {
+        if (!ghost) {
+          if (Math.hypot(e.clientX - drag.start, e.clientY - drag.top) <= 5) return
+          ghost = document.createElement('span')
+          ghost.className = 'ghost'
+          ghost.textContent = symbol[drag.from?.kind ?? drag.kind]
+          ghost.style.color = paints[drag.from?.color ?? tint]
+          document.body.append(ghost)
         }
-      }
-      cancel()
-    })
+        ghost.style.left = e.clientX + 'px'
+        ghost.style.top = e.clientY + 'px'
+      },
+      (e, cancelled) => {
+        if (!ghost) return
+        ghost.remove()
+        ghost = null
+        if (cancelled) return
+        const dest = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-x]')
+        if (!dest) return
+        if (!drag.from) {
+          material = drag.kind
+          erase = false
+        }
+        place(+dest.dataset.x, +dest.dataset.y, drag.from)
+      },
+    )
   })
   return `<div id="tools"><div class="pieces">${pieces
     .map((s, k) =>
@@ -146,6 +140,9 @@ function board() {
    })
    .join('')}</div></div>`
 }
+function copyPlan(item) {
+  return { ...item, blocks: item.blocks.map(block => ({ ...block })) }
+}
 function storePlan(copy) {
   plan.name = $('#invName').value.trim()
   if (!plan.name || !plan.blocks.length) return toast('Give your invention a name and at least one part.')
@@ -154,7 +151,7 @@ function storePlan(copy) {
       return toast('Your gallery is full. Export a backup before removing old plans.')
     editing = db.inventions.length
   }
-  db.inventions[editing] = structuredClone(plan)
+  db.inventions[editing] = copyPlan(plan)
   changed = false
   if (save()) {
     win('project' + plan.kind)
@@ -291,7 +288,7 @@ export function lab(p) {
                   esc(item.name),
                   () =>
                     discard(() => {
-                      plan = structuredClone(item)
+                      plan = copyPlan(item)
                       history = []
                       editing = i
                       changed = false

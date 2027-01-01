@@ -13,6 +13,7 @@ import {
   go,
   esc,
   listen,
+  gesture,
   select,
   download,
   bind,
@@ -71,8 +72,7 @@ function artbook(index) {
     const c = $('#draw'),
       ctx = c.getContext('2d', { willReadFrequently: true })
     const undo = []
-    let on = false,
-      down = false,
+    let down = false,
       cursor = [320, 240],
       ready = false
     function startArt() {
@@ -181,23 +181,17 @@ function artbook(index) {
         Math.max(0, Math.min(479, Math.floor(((e.clientY - r.top) * 480) / r.height))),
       ]
     }
-    listen(c, 'pointerdown', (e) => {
-      if (!ready) return
-      on = true
-      if (e.isTrusted) c.setPointerCapture(e.pointerId)
-      stroke(...point(e), true)
-    })
-    listen(c, 'pointermove', (e) => {
-      if (on && !coloring) stroke(...point(e), false)
-    })
-    listen(c, 'pointerup', () => {
-      if (on) keep()
-      on = false
-    })
-    listen(c, 'lostpointercapture', () => {
-      if (on) keep()
-      on = false
-    })
+    gesture(
+      c,
+      (e) => {
+        if (!ready) return false
+        stroke(...point(e), true)
+      },
+      (e) => {
+        if (!coloring) stroke(...point(e), false)
+      },
+      keep,
+    )
     listen(c, 'keydown', (e) => {
       if (!ready || (!e.key.startsWith('Arrow') && ![' ', 'Enter'].includes(e.key))) return
       e.preventDefault()

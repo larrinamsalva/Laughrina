@@ -25,14 +25,17 @@ function note(freq, duration, delay, gain, type = 'sine', end = freq, level = 0.
 export function unlock() {
   try {
     if (!audio) {
-      audio = new AudioContext()
+      const Context = window.AudioContext || window.webkitAudioContext
+      if (!Context) return false
+      audio = new Context()
       musicGain = audio.createGain()
       fxGain = audio.createGain()
       musicGain.connect(audio.destination)
       fxGain.connect(audio.destination)
       syncAudio(settings, paused)
     }
-    if (audio.state === 'suspended') audio.resume().catch(() => {})
+    // Returning from a call or lock screen can leave Safari interrupted.
+    if (audio.state === 'suspended' || audio.state === 'interrupted') audio.resume().catch(() => {})
     return true
   } catch {
     return false
@@ -99,7 +102,7 @@ export function playLaugh(name, onError) {
   clip.hidden = true
   document.body.append(clip)
   // Sample only the laugh, before the effects slider. Music and button sounds never move the mouth.
-  if (unlock() && audio.createMediaElementSource) {
+  if (unlock() && audio.state === 'running' && audio.createMediaElementSource) {
     try {
       const meter = audio.createAnalyser()
       meter.fftSize = 2048
@@ -125,7 +128,7 @@ export function playLaugh(name, onError) {
   clip.play().catch(fail)
 }
 export function laughLevel() {
-  if (!laughter?.meter || !laughter.clip.currentTime) return
+  if (!laughter?.meter?.getFloatTimeDomainData || !laughter.clip.currentTime) return
   const { meter, samples } = laughter
   meter.getFloatTimeDomainData(samples)
   let power = 0

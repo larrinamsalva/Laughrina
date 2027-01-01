@@ -207,7 +207,7 @@ export function createHost() {
     resetAction,
     readLevel
   const observer = new IntersectionObserver((items) => {
-    visible = items.at(-1).isIntersecting
+    visible = items[items.length - 1].isIntersecting
     if (visible) loop()
   })
   function updateCanvas(lite) {

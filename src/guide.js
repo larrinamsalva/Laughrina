@@ -8,16 +8,23 @@ let actor,
   clip,
   current = -1,
   playing = false,
+  needsTap = false,
   suspended = false
 export function voiceName() {
   return isAvatarTrack(current) ? 'Avatar voice' : 'Laughrina’s voice'
 }
+function voiceState() {
+  if (needsTap) return { label: 'Tap for voice', title: 'Play voice guide', on: false }
+  return db.settings.voice
+    ? { label: 'Voice on', title: 'Turn off voice guide', on: true }
+    : { label: 'Voice off', title: 'Turn on voice guide', on: false }
+}
 function voiceLabel() {
+  const { label, title, on } = voiceState()
   for (const b of document.querySelectorAll('[data-voice]')) {
-    b.setAttribute('aria-pressed', String(db.settings.voice))
-    b.setAttribute('aria-label', db.settings.voice ? 'Turn off voice guide' : 'Turn on voice guide')
-    b.innerHTML =
-      icon(db.settings.voice ? 'Volume2' : 'VolumeX', 19) + (db.settings.voice ? 'Voice on' : 'Voice off')
+    b.setAttribute('aria-pressed', String(on))
+    b.setAttribute('aria-label', title)
+    b.innerHTML = icon(on ? 'Volume2' : 'VolumeX', 19) + label
   }
 }
 function stop() {
@@ -30,15 +37,22 @@ function stop() {
   playing = suspended = false
   actor?.speaking(false)
 }
-function unavailable(audio) {
+function unavailable(audio, error) {
   if (clip !== audio) return
   stop()
+  // A mobile autoplay block is temporary. Keep the saved preference intact.
+  if (error?.name === 'NotAllowedError') {
+    needsTap = true
+    voiceLabel()
+    return
+  }
   db.settings.voice = false
   save()
   voiceLabel()
   toast('Voice is unavailable. You can keep playing with the sound off.')
 }
 function play() {
+  needsTap = false
   stopLaugh()
   stop()
   if (current === -1 || !db.settings.voice) return
@@ -59,12 +73,12 @@ function play() {
     .then(() => {
       if (audio === clip && playing) actor?.speaking(true)
     })
-    .catch(() => {
-      if (playing && !suspended) unavailable(audio)
+    .catch((error) => {
+      if (playing && !suspended) unavailable(audio, error)
     })
 }
 function toggle() {
-  db.settings.voice = !db.settings.voice
+  db.settings.voice = needsTap || !db.settings.voice
   save()
   if (db.settings.voice) play()
   else stop()
@@ -77,7 +91,7 @@ function pause(stopNow) {
   if (stopNow) clip.pause()
   else {
     const audio = clip
-    audio.play().catch(() => unavailable(audio))
+    audio.play().catch((error) => unavailable(audio, error))
   }
 }
 window.addEventListener('pagehide', () => {
@@ -88,18 +102,16 @@ document.addEventListener('visibilitychange', () => pause(document.hidden || ui.
 ui.pauseHost = pause
 ui.cheer = () => actor?.act('cheer')
 export function speakButton(menu = false) {
-  const on = db.settings.voice
+  const { label, title, on } = voiceState()
   return btn(
-    on ? 'Voice on' : 'Voice off',
+    label,
     toggle,
     on ? 'Volume2' : 'VolumeX',
     'compact voice',
     (menu ? '' : 'id="listen" ') +
       'data-voice aria-pressed="' +
       on +
-      '" aria-label="Turn ' +
-      (on ? 'off' : 'on') +
-      ' voice guide"',
+      '" aria-label="' + title + '"',
   )
 }
 function homeHost() {

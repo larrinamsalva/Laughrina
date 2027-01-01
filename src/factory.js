@@ -145,8 +145,8 @@ function keep(key) {
 function wrap(ctx, text, width) {
   const lines = ['']
   for (const word of text.split(' ')) {
-    const test = (lines.at(-1) + ' ' + word).trim()
-    if (ctx.measureText(test).width > width && lines.at(-1)) lines.push(word)
+    const test = (lines[lines.length - 1] + ' ' + word).trim()
+    if (ctx.measureText(test).width > width && lines[lines.length - 1]) lines.push(word)
     else lines[lines.length - 1] = test
   }
   return lines
@@ -178,7 +178,8 @@ export async function poster(action) {
   c.lineWidth = 10
   c.strokeStyle = '#ffffff80'
   c.beginPath()
-  c.roundRect(25, 25, 1030, 1030, 52)
+  if (c.roundRect) c.roundRect(25, 25, 1030, 1030, 52)
+  else c.rect(25, 25, 1030, 1030)
   c.stroke()
   c.textAlign = 'center'
   c.fillStyle = '#fff'

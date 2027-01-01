@@ -223,7 +223,8 @@ function drawCard() {
   c.strokeStyle = accent
   c.lineWidth = 7
   c.beginPath()
-  c.roundRect(23, 23, 1154, 794, 42)
+  if (c.roundRect) c.roundRect(23, 23, 1154, 794, 42)
+  else c.rect(23, 23, 1154, 794)
   c.stroke()
   c.fillStyle = accent
   c.font = '900 37px Nunito'
@@ -234,12 +235,12 @@ function drawCard() {
     c.font = n + 'px Lilita'
     const lines = ['']
     for (const word of message.split(/\s+/)) {
-      const line = lines.at(-1)
+      const line = lines[lines.length - 1]
       if (c.measureText(line + ' ' + word).width < 1030) lines[lines.length - 1] = (line + ' ' + word).trim()
       else if (c.measureText(word).width < 1030) lines.push(word)
       else {
         for (const ch of word) {
-          if (c.measureText(lines.at(-1) + ch).width > 1030) lines.push('')
+          if (c.measureText(lines[lines.length - 1] + ch).width > 1030) lines.push('')
           lines[lines.length - 1] += ch
         }
       }
