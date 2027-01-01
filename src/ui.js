@@ -1,3 +1,5 @@
+import { showDialog, closeDialog } from './modal.js'
+export { closeDialog }
 import { fresh, validated, worlds, storageKey } from './data.js'
 import { syncAudio, sound, unlock } from './audio.js'
 import {
@@ -161,7 +163,7 @@ export const ui = { world: -1, part: 0, paused: false, after: [], clean: [], hel
 export let db = fresh()
 export function toast(message) {
   const el = $('#status')
-  if ($('#modal').open) {
+  if ($('#modal').hasAttribute('open')) {
     let info = $('#modal .notice')
     if (!info) {
       info = document.createElement('p')
@@ -243,6 +245,28 @@ export function listen(el, type, fn) {
   el.addEventListener(type, fn)
   ui.clean.push(() => el.removeEventListener(type, fn))
 }
+// Follow the first finger, pen or mouse until release. A second touch must
+// never take over a stroke, finish a drag or spin a character.
+export function gesture(el, begin, move, finish) {
+  let active = null
+  listen(el, 'pointerdown', (e) => {
+    if (active !== null || e.button !== 0 || (e.isTrusted && !e.isPrimary)) return
+    if (begin(e) === false) return
+    active = e.pointerId
+    const handle = e.target.closest('button') || el
+    if (e.isTrusted && handle.setPointerCapture) handle.setPointerCapture(active)
+  })
+  listen(el, 'pointermove', (e) => {
+    if (e.pointerId === active) move(e)
+  })
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    listen(el, type, (e) => {
+      if (e.pointerId !== active) return
+      active = null
+      finish?.(e, type !== 'pointerup')
+    })
+  }
+}
 export function dialog(title, body) {
   const modal = $('#modal')
   mActions = []
@@ -253,11 +277,7 @@ export function dialog(title, body) {
     inDialog = false
   }
   modal.setAttribute('aria-labelledby', 'dialogName')
-  if (!modal.open) modal.showModal()
-  modal.scrollTop = 0
-}
-export function closeDialog() {
-  $('#modal').close()
+  showDialog()
 }
 export function ask(title, question, yes, ok = 'Confirm') {
   dialog(

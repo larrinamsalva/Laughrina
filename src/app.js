@@ -321,7 +321,7 @@ ui.route = () => {
   if (tab) $('.tabs').scrollLeft = tab.offsetLeft - $('.tabs').offsetLeft - 20
   window.scrollTo(0, 0)
   if (!db.settings.quiet)
-    $('#main').animate(
+    $('#main').animate?.(
       [
         { opacity: 0.55, transform: 'scale(.985)' },
         { opacity: 1, transform: 'scale(1)' },
