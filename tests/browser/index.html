@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GiggleVerse browser checks</title>
+    <style>
+      body {
+        background: #22134b;
+        color: white;
+        font: 16px system-ui;
+        margin: 1em;
+      }
+      iframe {
+        border: 2px solid #b89eff;
+        display: block;
+        transform-origin: top left;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+      button {
+        padding: 10px;
+        margin: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>GiggleVerse browser checks</h1>
+    <p>
+      <button id="run">Run isolated checks</button><button id="phone">360 × 800</button
+      ><button id="tablet">768 × 1024</button><button id="desktop">1366 × 900</button>
+    </p>
+    <pre id="report">Ready</pre>
+    <iframe id="app" title="Test session" width="360" height="800" src="../"></iframe>
+    <script type="module" src="suite.js"></script>
+  </body>
+</html>

@@ -1,19 +1,410 @@
-const modes={"Porch Talk":{emoji:"🪑",note:"Everyday stories",jokes:[["I cleaned one corner of the room and immediately started acting like I had my life together.","suspiciously productive"],["I don't gossip. I provide emotionally accurate neighborhood updates.","community service"],["Some days I am a powerful warrior. Other days I lose my phone while holding it.","range"]]},"Read the Room":{emoji:"👀",note:"People-watching",jokes:[["Some people don't read the room. They skim the title and start a podcast.","volume one"],["Nothing tests patience like ‘calm down’ from someone contributing no calm.","bold strategy"]]},"Animal Chaos":{emoji:"🐾",note:"Pets run the house",jokes:[["I opened a snack quietly. Eight dogs appeared like a furry emergency broadcast system.","they heard the cheese"],["My dogs bark because a leaf made a personal decision.","security team"]]},"Truth Hits Different":{emoji:"✨",note:"Funny but real",jokes:[["Your ego is sometimes just a loud intern with no training.","revoke the badge"],["Being kind doesn't mean being available for nonsense during business hours.","office closed"]]},"RV Life":{emoji:"🚐",note:"Tiny home, big stories",jokes:[["RV living teaches minimalism because every object is touching three other objects.","open concept"],["The weather said light rain. The RV park said character development.","waterfront property"]]},"Wildflower Wit":{emoji:"🌻",note:"Soft heart, sharp eye",jokes:[["I am one with nature, except mosquitoes. That relationship is in litigation.","boundaries"],["I talked to my plants. They listened better than half the people I know.","strong listeners"]]}};
-const moods=[["😊","Need a smile","Porch Talk"],["👀","I noticed something","Read the Room"],["🐾","Animal chaos","Animal Chaos"],["🔥","Tiny bit spicy","Truth Hits Different"],["🎲","Surprise me","random"]];
-const roasts={1:["You're not a mess. You're a limited-edition organizational mystery."],2:["You're not avoiding the task. You're giving it time to think about what it did."],3:["That plan had confidence, glitter, and absolutely no adult supervision."]};
-const $=s=>document.querySelector(s),rand=a=>a[Math.floor(Math.random()*a.length)],store=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let currentMode="Porch Talk",currentJoke={text:modes[currentMode].jokes[0][0],tag:modes[currentMode].jokes[0][1],mode:currentMode};let favorites=load("laughrina-favorites",[]),ideas=load("laughrina-ideas",[]),sets=load("laughrina-sets",[]),workingSet=[];
-function showJoke(mode=currentMode){currentMode=mode==="random"?rand(Object.keys(modes)):mode;const [text,tag]=rand(modes[currentMode].jokes);currentJoke={text,tag,mode:currentMode};$("#jokeText").textContent=text;$("#jokeTag").textContent=`— ${tag}`;$("#modeLabel").textContent=currentMode.toUpperCase();updateFavorite();}
-function renderControls(){moods.forEach(([e,l,m])=>{const b=document.createElement("button");b.className="mood-chip";b.textContent=`${e} ${l}`;b.onclick=()=>showJoke(m);$("#moodGrid").appendChild(b)});Object.entries(modes).forEach(([n,d])=>{const b=document.createElement("button");b.className="mode-button";b.innerHTML=`${d.emoji} ${n}<small>${d.note}</small>`;b.onclick=()=>showJoke(n);$("#modeGrid").appendChild(b)})}
-function updateFavorite(){const yes=favorites.some(x=>x.text===currentJoke.text);$("#favoriteButton").textContent=yes?"♥ Saved":"♡ Save"}
-function renderFavorites(){$("#favoriteCount").textContent=`${favorites.length} saved`;$("#favoritesList").innerHTML=favorites.length?favorites.map((x,i)=>`<div class="favorite-item"><p><strong>${x.mode}</strong><br>${x.text}</p><button data-fav="${i}">×</button></div>`).join(""):'<p class="empty-state">Your favorite jokes will wait here.</p>';document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{favorites.splice(+b.dataset.fav,1);store("laughrina-favorites",favorites);renderFavorites();updateFavorite()})}
-function clearIdeaForm(){["ideaTitle","ideaObservation","ideaSetup","ideaPunchline","ideaTags"].forEach(id=>$("#"+id).value="");$("#ideaSeconds").value=30;$("#ideaStage").selectedIndex=0}
-function renderIdeas(){$("#ideaCount").textContent=`${ideas.length} ideas`;$("#ideaList").innerHTML=ideas.length?ideas.map((x,i)=>`<article class="idea-card"><div><strong>${x.title||"Untitled joke"}</strong><span>${x.stage}</span></div><p>${x.observation||x.setup||x.punchline||"Empty seed"}</p>${x.punchline?`<blockquote>${x.punchline}</blockquote>`:""}<small>${x.seconds}s ${x.tags?`• ${x.tags}`:""}</small><div class="mini-actions"><button data-add="${i}">Add to set</button><button data-edit="${i}">Edit</button><button data-del="${i}">Delete</button></div></article>`).join(""):'<p class="empty-state">Plant your first observation above.</p>';document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{workingSet.push(ideas[+b.dataset.add]);renderWorkingSet();switchTab("sets")});document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ideas.splice(+b.dataset.del,1);store("laughrina-ideas",ideas);renderIdeas()});document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const x=ideas.splice(+b.dataset.edit,1)[0];$("#ideaTitle").value=x.title;$("#ideaStage").value=x.stage;$("#ideaObservation").value=x.observation;$("#ideaSetup").value=x.setup;$("#ideaPunchline").value=x.punchline;$("#ideaTags").value=x.tags;$("#ideaSeconds").value=x.seconds;store("laughrina-ideas",ideas);renderIdeas();scrollTo(0,$("#garden").offsetTop)})}
-function fmt(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
-function renderWorkingSet(){const total=workingSet.reduce((a,x)=>a+(+x.seconds||30),0);$("#setEstimate").textContent=fmt(total);$("#setItems").innerHTML=workingSet.length?workingSet.map((x,i)=>`<div class="set-row"><span>${i+1}. <strong>${x.title||"Untitled"}</strong> <small>${x.seconds}s</small></span><div><button data-up="${i}">↑</button><button data-down="${i}">↓</button><button data-remove="${i}">×</button></div></div>`).join(""):'<p class="empty-state">Add jokes from the Joke Garden.</p>';document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i){[workingSet[i-1],workingSet[i]]=[workingSet[i],workingSet[i-1]];renderWorkingSet()}});document.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>{const i=+b.dataset.down;if(i<workingSet.length-1){[workingSet[i+1],workingSet[i]]=[workingSet[i],workingSet[i+1]];renderWorkingSet()}});document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{workingSet.splice(+b.dataset.remove,1);renderWorkingSet()})}
-function renderSets(){$("#savedSets").innerHTML=sets.length?sets.map((s,i)=>`<div class="set-row"><span><strong>${s.name}</strong> • ${fmt(s.items.reduce((a,x)=>a+(+x.seconds||30),0))}</span><div><button data-loadset="${i}">Load</button><button data-practice="${i}">Practice</button><button data-delset="${i}">×</button></div></div>`).join(""):'<p class="empty-state">No saved sets yet.</p>';document.querySelectorAll("[data-loadset]").forEach(b=>b.onclick=()=>{workingSet=[...sets[+b.dataset.loadset].items];renderWorkingSet()});document.querySelectorAll("[data-practice]").forEach(b=>b.onclick=()=>{const s=sets[+b.dataset.practice],secs=s.target||s.items.reduce((a,x)=>a+(+x.seconds||30),0);selectTimer(secs);switchTab("practice")});document.querySelectorAll("[data-delset]").forEach(b=>b.onclick=()=>{sets.splice(+b.dataset.delset,1);store("laughrina-sets",sets);renderSets()})}
-function switchTab(id){document.querySelectorAll(".studio-panel").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".studio-tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));$("#"+id).scrollIntoView({behavior:"smooth",block:"start"})}
-let selected=60,remaining=60,timer=null,running=false;function selectTimer(s){selected=remaining=s;updateTimer();document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("active",+b.dataset.seconds===s))}function updateTimer(){const light=$("#timerLight");$("#timerDisplay").textContent=fmt(Math.max(0,remaining));const ratio=remaining/selected;light.className="timer-light "+(remaining<=10?"red":ratio<=.25?"yellow":"green");$("#timerMessage").textContent=remaining<=0?"TIME! Finish strong.":remaining<=10?"The light is red—land the closer!":ratio<=.25?"Wrap it up. Bring it home.":"Plenty of time. Find your rhythm.";$("#practiceState").textContent=running?"Live":remaining<=0?"Time":"Ready"}
-function startTimer(){if(running)return;running=true;updateTimer();timer=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timer);running=false;updateTimer()}},1000)}function pauseTimer(){clearInterval(timer);running=false;updateTimer()}function resetTimer(){pauseTimer();remaining=selected;updateTimer()}
-function initTimer(){[30,60,120,180,300,600,900,1800,2700,3600].forEach(s=>{const b=document.createElement("button");b.className="preset";b.dataset.seconds=s;b.textContent=s<60?`${s}s`:`${s/60}m`;b.onclick=()=>{pauseTimer();selectTimer(s)};$("#timerPresets").appendChild(b)});selectTimer(60)}
-$("#nextButton").onclick=()=>showJoke();$("#favoriteButton").onclick=()=>{favorites=favorites.some(x=>x.text===currentJoke.text)?favorites.filter(x=>x.text!==currentJoke.text):[currentJoke,...favorites];store("laughrina-favorites",favorites);renderFavorites();updateFavorite()};$("#clearFavorites").onclick=()=>{favorites=[];store("laughrina-favorites",favorites);renderFavorites();updateFavorite()};$("#roastButton").onclick=()=>{currentJoke={text:rand(roasts[$("#roastSlider").value]),tag:"gentle fire",mode:"Gentle Fire"};$("#jokeText").textContent=currentJoke.text;$("#jokeTag").textContent="— gentle fire";$("#modeLabel").textContent="GENTLE FIRE";updateFavorite()};$("#saveIdea").onclick=()=>{ideas.unshift({title:$("#ideaTitle").value.trim(),stage:$("#ideaStage").value,observation:$("#ideaObservation").value.trim(),setup:$("#ideaSetup").value.trim(),punchline:$("#ideaPunchline").value.trim(),tags:$("#ideaTags").value.trim(),seconds:+$("#ideaSeconds").value||30});store("laughrina-ideas",ideas);clearIdeaForm();renderIdeas()};$("#clearIdeaForm").onclick=clearIdeaForm;$("#saveSet").onclick=()=>{if(!workingSet.length)return;sets.unshift({name:$("#setName").value.trim()||"Untitled set",target:+$("#targetLength").value,items:[...workingSet]});store("laughrina-sets",sets);renderSets()};$("#startTimer").onclick=startTimer;$("#pauseTimer").onclick=pauseTimer;$("#resetTimer").onclick=resetTimer;document.querySelectorAll(".studio-tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));document.querySelectorAll("#ratingButtons button").forEach(b=>b.onclick=()=>{$("#lastRating").textContent=`Saved practice note: ${b.textContent}`});$("#themeButton").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("laughrina-theme",document.body.classList.contains("light")?"light":"dark")};if(localStorage.getItem("laughrina-theme")==="light")document.body.classList.add("light");renderControls();renderFavorites();renderIdeas();renderWorkingSet();renderSets();initTimer();showJoke();
+const modes = {
+  'Porch Talk': {
+    emoji: '🪑',
+    note: 'Everyday stories',
+    jokes: [
+      [
+        'I cleaned one corner of the room and immediately started acting like I had my life together.',
+        'suspiciously productive',
+      ],
+      ["I don't gossip. I provide emotionally accurate neighborhood updates.", 'community service'],
+      ['Some days I am a powerful warrior. Other days I lose my phone while holding it.', 'range'],
+    ],
+  },
+  'Read the Room': {
+    emoji: '👀',
+    note: 'People-watching',
+    jokes: [
+      ["Some people don't read the room. They skim the title and start a podcast.", 'volume one'],
+      ['Nothing tests patience like ‘calm down’ from someone contributing no calm.', 'bold strategy'],
+    ],
+  },
+  'Animal Chaos': {
+    emoji: '🐾',
+    note: 'Pets run the house',
+    jokes: [
+      [
+        'I opened a snack quietly. Eight dogs appeared like a furry emergency broadcast system.',
+        'they heard the cheese',
+      ],
+      ['My dogs bark because a leaf made a personal decision.', 'security team'],
+    ],
+  },
+  'Truth Hits Different': {
+    emoji: '✨',
+    note: 'Funny but real',
+    jokes: [
+      ['Your ego is sometimes just a loud intern with no training.', 'revoke the badge'],
+      ["Being kind doesn't mean being available for nonsense during business hours.", 'office closed'],
+    ],
+  },
+  'RV Life': {
+    emoji: '🚐',
+    note: 'Tiny home, big stories',
+    jokes: [
+      ['RV living teaches minimalism because every object is touching three other objects.', 'open concept'],
+      ['The weather said light rain. The RV park said character development.', 'waterfront property'],
+    ],
+  },
+  'Wildflower Wit': {
+    emoji: '🌻',
+    note: 'Soft heart, sharp eye',
+    jokes: [
+      ['I am one with nature, except mosquitoes. That relationship is in litigation.', 'boundaries'],
+      ['I talked to my plants. They listened better than half the people I know.', 'strong listeners'],
+    ],
+  },
+}
+const moods = [
+  ['😊', 'Need a smile', 'Porch Talk'],
+  ['👀', 'I noticed something', 'Read the Room'],
+  ['🐾', 'Animal chaos', 'Animal Chaos'],
+  ['🔥', 'Tiny bit spicy', 'Truth Hits Different'],
+  ['🎲', 'Surprise me', 'random'],
+]
+const roasts = {
+  1: ["You're not a mess. You're a limited-edition organizational mystery."],
+  2: ["You're not avoiding the task. You're giving it time to think about what it did."],
+  3: ['That plan had confidence, glitter, and absolutely no adult supervision.'],
+}
+let currentMode = 'Porch Talk',
+  currentJoke = { text: modes[currentMode].jokes[0][0], tag: modes[currentMode].jokes[0][1], mode: currentMode }
+let favorites = load('laughrina-favorites', []),
+  ideas = load('laughrina-ideas', []),
+  sets = load('laughrina-sets', []),
+  workingSet = []
+function showJoke(mode = currentMode) {
+  currentMode = mode === 'random' ? rand(Object.keys(modes)) : mode
+  const pool = modes[currentMode].jokes
+  const [text, tag] = rand(pool.length > 1 ? pool.filter((j) => j[0] !== currentJoke.text) : pool)
+  currentJoke = { text, tag, mode: currentMode }
+  $('#jokeText').textContent = text
+  $('#jokeTag').textContent = `— ${tag}`
+  $('#modeLabel').textContent = currentMode.toUpperCase()
+  updateFavorite()
+}
+function renderControls() {
+  moods.forEach(([e, l, m]) => {
+    const b = document.createElement('button')
+    b.className = 'mood-chip'
+    b.textContent = `${e} ${l}`
+    b.onclick = () => showJoke(m)
+    $('#moodGrid').appendChild(b)
+  })
+  Object.entries(modes).forEach(([n, d]) => {
+    const b = document.createElement('button')
+    b.className = 'mode-button'
+    b.innerHTML = `${d.emoji} ${n}<small>${d.note}</small>`
+    b.onclick = () => showJoke(n)
+    $('#modeGrid').appendChild(b)
+  })
+}
+function updateFavorite() {
+  const yes = favorites.some((x) => x.text === currentJoke.text)
+  $('#favoriteButton').textContent = yes ? '♥ Saved' : '♡ Save'
+}
+function renderFavorites() {
+  $('#favoriteCount').textContent = `${favorites.length} saved`
+  $('#favoritesList').innerHTML = favorites.length
+    ? favorites
+        .map(
+          (x, i) =>
+            `<div class="favorite-item"><p><strong>${safe(x.mode)}</strong><br>${safe(x.text)}</p><button aria-label="Remove favorite" data-fav="${i}">×</button></div>`,
+        )
+        .join('')
+    : '<p class="empty-state">Your favorite jokes will wait here.</p>'
+  document.querySelectorAll('[data-fav]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        favorites.splice(+b.dataset.fav, 1)
+        store('laughrina-favorites', favorites)
+        renderFavorites()
+        updateFavorite()
+      }),
+  )
+}
+function clearIdeaForm() {
+  clearDraft()
+  ;['ideaTitle', 'ideaObservation', 'ideaSetup', 'ideaPunchline', 'ideaTags'].forEach(
+    (id) => ($('#' + id).value = ''),
+  )
+  $('#ideaSeconds').value = 30
+  $('#ideaStage').selectedIndex = 0
+}
+function renderIdeas() {
+  $('#ideaCount').textContent = `${ideas.length} ideas`
+  $('#ideaList').innerHTML = ideas.length
+    ? ideas
+        .map(
+          (x, i) =>
+            `<article class="idea-card"><div><strong>${safe(x.title || 'Untitled joke')}</strong><span>${safe(x.stage)}</span></div><p>${safe(x.observation || x.setup || x.punchline || 'Empty seed')}</p>${x.punchline ? `<blockquote>${safe(x.punchline)}</blockquote>` : ''}<small>${safe(x.seconds)}s ${x.tags ? `• ${safe(x.tags)}` : ''}</small><div class="mini-actions"><button data-add="${i}">Add to set</button><button data-edit="${i}">Edit</button><button data-del="${i}">Delete</button></div></article>`,
+        )
+        .join('')
+    : '<p class="empty-state">Plant your first observation above.</p>'
+  document.querySelectorAll('[data-add]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        workingSet.push(ideas[+b.dataset.add])
+        renderWorkingSet()
+        switchTab('sets')
+      }),
+  )
+  document.querySelectorAll('[data-del]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const i = +b.dataset.del
+        confirmAction('Delete this joke?', ideas[i].title || 'Untitled joke', () => {
+          if (ideas[i] === editing) clearIdeaForm()
+          ideas.splice(i, 1)
+          store('laughrina-ideas', ideas)
+          renderIdeas()
+        })
+      }),
+  )
+  document.querySelectorAll('[data-edit]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const x = (editing = ideas[+b.dataset.edit])
+        $('#saveIdea').textContent = 'Save changes'
+        $('#clearIdeaForm').textContent = 'Cancel edit'
+        $('#ideaTitle').value = x.title
+        $('#ideaStage').value = x.stage
+        $('#ideaObservation').value = x.observation
+        $('#ideaSetup').value = x.setup
+        $('#ideaPunchline').value = x.punchline
+        $('#ideaTags').value = x.tags
+        $('#ideaSeconds').value = x.seconds
+        $('#ideaTitle').focus()
+        $('#garden').scrollIntoView()
+      }),
+  )
+}
+function fmt(s) {
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+function renderWorkingSet() {
+  const total = workingSet.reduce((a, x) => a + (+x.seconds || 30), 0)
+  $('#setEstimate').textContent = fmt(total)
+  $('#setItems').innerHTML = workingSet.length
+    ? workingSet
+        .map(
+          (x, i) =>
+            `<div class="set-row"><span>${i + 1}. <strong>${safe(x.title || 'Untitled')}</strong> <small>${safe(x.seconds)}s</small></span><div><button aria-label="Move earlier" ${i === 0 ? 'disabled' : ''} data-up="${i}">↑</button><button aria-label="Move later" ${i === workingSet.length - 1 ? 'disabled' : ''} data-down="${i}">↓</button><button aria-label="Remove joke from set" data-remove="${i}">×</button></div></div>`,
+        )
+        .join('')
+    : '<p class="empty-state">Add jokes from the Joke Garden.</p>'
+  document.querySelectorAll('[data-up]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const i = +b.dataset.up
+        if (i) {
+          ;[workingSet[i - 1], workingSet[i]] = [workingSet[i], workingSet[i - 1]]
+          renderWorkingSet()
+        }
+      }),
+  )
+  document.querySelectorAll('[data-down]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const i = +b.dataset.down
+        if (i < workingSet.length - 1) {
+          ;[workingSet[i + 1], workingSet[i]] = [workingSet[i], workingSet[i + 1]]
+          renderWorkingSet()
+        }
+      }),
+  )
+  document.querySelectorAll('[data-remove]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        workingSet.splice(+b.dataset.remove, 1)
+        renderWorkingSet()
+      }),
+  )
+}
+function renderSets() {
+  $('#savedSets').innerHTML = sets.length
+    ? sets
+        .map(
+          (s, i) =>
+            `<div class="set-row"><span><strong>${safe(s.name)}</strong> • ${fmt(s.items.reduce((a, x) => a + (+x.seconds || 30), 0))}</span><div><button data-loadset="${i}">Load</button><button data-practice="${i}">Practice</button><button aria-label="Delete set" data-delset="${i}">×</button></div></div>`,
+        )
+        .join('')
+    : '<p class="empty-state">No saved sets yet.</p>'
+  document.querySelectorAll('[data-loadset]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        restoreSet(sets[+b.dataset.loadset])
+      }),
+  )
+  document.querySelectorAll('[data-practice]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        practiceSet(sets[+b.dataset.practice])
+      }),
+  )
+  document.querySelectorAll('[data-delset]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const i = +b.dataset.delset
+        confirmAction('Delete this set?', sets[i].name, () => {
+          sets.splice(i, 1)
+          store('laughrina-sets', sets)
+          renderSets()
+        })
+      }),
+  )
+}
+function switchTab(id) {
+  if (id !== 'practice' && running) pauseTimer()
+  document.querySelectorAll('.studio-panel').forEach((x) => x.classList.toggle('active', x.id === id))
+  document.querySelectorAll('.studio-tab').forEach((x) => x.classList.toggle('active', x.dataset.tab === id))
+  $('#' + id).scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    block: 'start',
+  })
+}
+let selected = 60,
+  remaining = 60,
+  timer = null,
+  running = false
+function closePracticeOptions(button) {
+  const options = button.closest('details')
+  options.open = false
+  options.querySelector('summary').focus({ preventScroll: true })
+}
+function selectTimer(s) {
+  selected = remaining = s
+  $('#timerLength').textContent = s < 60 ? s + ' sec' : s % 60 === 0 ? s / 60 + ' min' : fmt(s)
+  updateTimer()
+  document.querySelectorAll('.preset').forEach((b) => {
+    const active = +b.dataset.seconds === s
+    b.classList.toggle('active', active)
+    b.setAttribute('aria-pressed', String(active))
+  })
+}
+function updateTimer() {
+  const light = $('#timerLight')
+  $('#timerDisplay').textContent = fmt(Math.max(0, remaining))
+  const ratio = remaining / selected
+  light.className = 'timer-light ' + (remaining <= 10 ? 'red' : ratio <= 0.25 ? 'yellow' : 'green')
+  $('#timerMessage').textContent =
+    remaining <= 0
+      ? 'TIME! Finish strong.'
+      : remaining <= 10
+        ? 'The light is red—land the closer!'
+        : ratio <= 0.25
+          ? 'Wrap it up. Bring it home.'
+          : 'Plenty of time. Find your rhythm.'
+  $('#practiceState').textContent = running ? 'Live' : remaining <= 0 ? 'Time' : 'Ready'
+}
+function startTimer() {
+  if (running) return
+  if (remaining <= 0) remaining = selected
+  running = true
+  updateTimer()
+  timer = setInterval(() => {
+    remaining--
+    updateTimer()
+    if (remaining <= 0) {
+      clearInterval(timer)
+      running = false
+      updateTimer()
+    }
+  }, 1000)
+}
+function pauseTimer() {
+  clearInterval(timer)
+  running = false
+  updateTimer()
+}
+function resetTimer() {
+  pauseTimer()
+  remaining = selected
+  updateTimer()
+}
+function initTimer() {
+  ;[30, 60, 120, 180, 300, 600, 900, 1800, 2700, 3600].forEach((s) => {
+    const b = document.createElement('button')
+    b.className = 'preset'
+    b.dataset.seconds = s
+    b.setAttribute('aria-label', s < 60 ? s + ' seconds' : s === 60 ? '1 minute' : s / 60 + ' minutes')
+    b.textContent = s < 60 ? `${s}s` : `${s / 60}m`
+    b.onclick = () => {
+      pauseTimer()
+      selectTimer(s)
+      closePracticeOptions(b)
+    }
+    $('#timerPresets').appendChild(b)
+  })
+  selectTimer(60)
+}
+$('#nextButton').onclick = () => (currentJoke.mode === 'Gentle Fire' ? $('#roastButton').click() : showJoke())
+$('#favoriteButton').onclick = () => {
+  favorites = favorites.some((x) => x.text === currentJoke.text)
+    ? favorites.filter((x) => x.text !== currentJoke.text)
+    : [currentJoke, ...favorites]
+  store('laughrina-favorites', favorites)
+  renderFavorites()
+  updateFavorite()
+}
+$('#clearFavorites').onclick = () => {
+  if (!favorites.length) return notifyStudio('There are no saved laughs to clear.')
+  confirmAction(
+    'Clear saved laughs?',
+    'This removes all favorites in this browser.',
+    () => {
+      favorites = []
+      store('laughrina-favorites', favorites)
+      renderFavorites()
+      updateFavorite()
+    },
+    'Clear all',
+  )
+}
+$('#roastButton').onclick = () => {
+  currentJoke = {
+    text: rand(roasts[$('#roastSlider').value].filter((t) => currentJoke.text !== t)),
+    tag: 'gentle fire',
+    mode: 'Gentle Fire',
+  }
+  $('#jokeText').textContent = currentJoke.text
+  $('#jokeTag').textContent = '— gentle fire'
+  $('#modeLabel').textContent = 'GENTLE FIRE'
+  updateFavorite()
+}
+$('#saveIdea').onclick = saveJoke
+$('#clearIdeaForm').onclick = clearIdeaForm
+$('#saveSet').onclick = () => {
+  if (!workingSet.length) return notifyStudio('Add at least one joke from your Joke Garden.')
+  sets.unshift({
+    name: $('#setName').value.trim() || 'Untitled set',
+    target: +$('#targetLength').value,
+    items: [...workingSet],
+  })
+  store('laughrina-sets', sets)
+  renderSets()
+}
+$('#startTimer').onclick = startTimer
+$('#pauseTimer').onclick = pauseTimer
+$('#resetTimer').onclick = resetTimer
+document.querySelectorAll('.studio-tab').forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)))
+document.querySelectorAll('#ratingButtons button').forEach(
+  (b) =>
+    (b.onclick = () => {
+      markRating(b.textContent)
+      closePracticeOptions(b)
+    }),
+)
+$('#themeButton').onclick = () => {
+  document.body.classList.toggle('light')
+  writeTheme(document.body.classList.contains('light') ? 'light' : 'dark')
+  $('#themeButton').textContent = document.body.classList.contains('light') ? '☀' : '☾'
+}
+if (readTheme() === 'light') document.body.classList.add('light')
+renderControls()
+renderFavorites()
+renderIdeas()
+renderWorkingSet()
+renderSets()
+initTimer()
+showJoke()

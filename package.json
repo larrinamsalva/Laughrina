@@ -1,0 +1,22 @@
+{
+  "name": "laughrina",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "lint": "eslint src build.mjs tools tests public/door.js && node --check app.js && node --check studio-storage.js && node --check studio-v2.js && node --check comedy-pack.js",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@fontsource/lilita-one": "^5.2.5",
+    "@fontsource/nunito": "^5.2.5",
+    "lucide": "^0.545.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0"
+  }
+}
