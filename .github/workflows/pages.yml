@@ -1,0 +1,79 @@
+name: Build and deploy Laughrina Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build GiggleVerse
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Check the production site under /Laughrina/
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in index.html family.js style.css activities.css avatar.css show.css \
+                      studio.html door.js studio.js comedian.js styles.css studio-v2.css original.css \
+                      fonts/lilita-one-latin-400-normal.woff2 art/sky.webp; do
+            test -s "dist/$file" || { echo "::error::Missing dist/$file"; exit 1; }
+          done
+          test ! -e dist/qa
+
+          # Mirror the project URL and catch a page stuck on the loading message.
+          mkdir -p "$RUNNER_TEMP/site"
+          ln -s "$PWD/dist" "$RUNNER_TEMP/site/Laughrina"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:8765/Laughrina/
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 "${url}studio.html" -o /dev/null
+          timeout 45s google-chrome --headless --user-data-dir="$RUNNER_TEMP/chrome" \
+            --dump-dom "$url" > "$RUNNER_TEMP/home.html"
+          grep -q 'aria-label="Family worlds"' "$RUNNER_TEMP/home.html"
+          test "$(grep -o 'class="portal world[0-9]*"' "$RUNNER_TEMP/home.html" | wc -l)" -eq 7
+          echo "All seven family worlds rendered."
+
+      - name: Package the built site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
