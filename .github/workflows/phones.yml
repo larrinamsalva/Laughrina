@@ -24,4 +24,5 @@ jobs:
       - run: npm run build
       # Match the container browsers without adding any dependency to the site.
       - run: npm install --prefix tests --no-save --ignore-scripts --no-fund --no-audit playwright-core@1.66.0
-      - run: node --test tests/phones.mjs
+      # Firefox needs a profile directory owned by the container's test user.
+      - run: HOME="$(mktemp -d)" node --test tests/phones.mjs

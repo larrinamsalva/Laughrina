@@ -40,6 +40,7 @@ async function fits(page, label) {
 const profiles = [
   ['iPhone', webkit, 'iPhone 13', 390, 844],
   ['Android', chromium, 'Pixel 5', 360, 800],
+  ['Galaxy', chromium, 'Galaxy S24', 412, 915],
   ['small phone', webkit, 'iPhone SE', 320, 568],
   ['Firefox touch', firefox, null, 375, 667],
   ['iPad', webkit, 'iPad (gen 7)', 768, 1024],
@@ -49,6 +50,7 @@ for (const [name, engine, device, width, height] of profiles) {
   test(name + ' · ' + engine.name() + ' · ' + width + '×' + height, { timeout: 100000 }, async (t) => {
     const browser = await engine.launch()
     t.after(() => browser.close())
+    if (device) assert.ok(devices[device], 'Unknown profile ' + device)
     const page = await browser.newPage({
       ...devices[device], hasTouch: true, viewport: { width, height }, screen: { width, height },
       reducedMotion: 'reduce',
@@ -80,6 +82,21 @@ for (const [name, engine, device, width, height] of profiles) {
     assert.ok(sizes.every(([w,h]) => w >= 44 && h >= 44), 'tap targets ' + JSON.stringify(sizes))
     await tap('.laugh')
     await page.locator('#hostSocket canvas[data-action="laugh"]').waitFor()
+    if (name === 'Android' || name === 'iPhone') {
+      await page.waitForFunction(() => document.querySelector('#laugh-track')?.currentTime > 0)
+      // Simulate the first playback being refused, then use a real tap to retry.
+      await page.evaluate(() => {
+        const play = HTMLMediaElement.prototype.play
+        HTMLMediaElement.prototype.play = function() {
+          HTMLMediaElement.prototype.play = play
+          return Promise.reject(new DOMException('Gesture required', 'NotAllowedError'))
+        }
+      })
+      await tap('#listen')
+      await page.getByRole('button', { name: 'Play voice guide' }).tap()
+      await page.waitForFunction(() => document.querySelector('#guide-track')?.currentTime > 0)
+      await page.getByRole('button', { name: 'Turn off voice guide' }).tap()
+    }
     await tap('.dance')
     await page.locator('#hostSocket canvas[data-action="dance"]').waitFor()
 
@@ -92,12 +109,35 @@ for (const [name, engine, device, width, height] of profiles) {
     await page.reload()
     await page.locator('#djBadge bdi').waitFor()
     assert.equal(await page.locator('#djBadge bdi').innerText(), 'DJ Sunflower')
+    if (name === 'iPhone') {
+      await page.addStyleTag({ content: ':root { --cut-side: 44px; --cut-bottom: 21px; }' })
+      const safe = await page.locator('.toprow').boundingBox()
+      assert.ok(safe.x >= 44 && safe.x + safe.width <= height - 44, 'landscape cutouts')
+    }
     await fits(page, 'landscape')
     await tap('.avatar-nav')
     await page.locator('#scene[data-ready]').waitFor()
     if (legacy) assert.equal(await page.locator('#scene').getAttribute('data-engine'), 'software')
     await fits(page, 'avatar landscape')
+    const turn = await page.locator('#scene').evaluate(c => {
+      const send = (type, pointerId, clientX) => c.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, pointerId, clientX, pointerType: 'touch',
+      }))
+      const angle = () => JSON.parse(c.dataset.snapshot)[1]
+      const start = angle()
+      send('pointerdown', 11, 20)
+      send('pointermove', 11, 55)
+      const moved = angle()
+      send('pointermove', 12, 250)
+      send('pointercancel', 11, 55)
+      send('pointermove', 11, 80)
+      return start !== moved && moved === angle()
+    })
+    assert.ok(turn, 'turning the avatar respects touch identity and cancellation')
     await page.setViewportSize({ width, height })
+    if (name === 'iPhone') {
+      await page.addStyleTag({ content: ':root { --cut-side: 0px; --cut-top: 47px; --cut-bottom: 34px; }' })
+    }
     await fits(page, 'avatar portrait')
     assert.ok(await page.locator('.avselect select').first().evaluate(el =>
       parseFloat(getComputedStyle(el).fontSize) >= 16))
@@ -137,7 +177,13 @@ for (const [name, engine, device, width, height] of profiles) {
         })
         assert.ok(clean, 'only the original finger paints, and cancellation ends its stroke')
       }
-      await tap('.worldhead .row:first-child button:first-child')
+      if (i === 4) {
+        await tap('[data-piece="1"]')
+        await tap('[data-x="0"][data-y="0"]')
+        await page.getByRole('button', { name: 'Save invention' }).tap()
+        await page.getByRole('button', { name: 'Save changes' }).waitFor()
+      }
+      await page.getByRole('button', { name: 'Home', exact: true }).tap()
     }
     await tap('#original')
     await page.locator('#enterStudio').waitFor()
